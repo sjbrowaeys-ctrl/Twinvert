@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twinvert</title>
+<meta name="description" content="A mirror maze puzzle game: steer two characters at once, the right one mirrors every move.">
+<meta name="x-claude-search" content="Twinvert is a browser puzzle game where you steer two characters through two side-by-side mazes at once, and the right one mirrors every move. Play with arrow keys or by swiping, earn coins with stars, and unlock fourteen worlds with ice, buttons and doors, twist tiles and crumble tiles, plus twenty characters to customise. It has a daily puzzle and a time race, each with its own leaderboard, in warm and cool colours around a glowing mirror line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--warm:#2b1710;--cool:#0c2229;--wf:#3d2318;--cf:#123540;--ww:#ff8a4c;--cw:#36c6d6;--sun:#ffd166;--glow:#fff4e8;--ink:#fff8f2;--mute:#e4d6cc;--A:#ff5fa2;--B:#c8f25c;--coin:#ffcf4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;background:linear-gradient(90deg,var(--warm) 0 50%,var(--cool) 50% 100%);overflow-x:clip;-webkit-tap-highlight-color:transparent;transition:background .4s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;gap:12px;min-height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:700 clamp(28px,5vw,44px)/1.05 Fredoka,sans-serif;margin:0}
+h2{font:700 30px/1.1 Fredoka,sans-serif;margin:0 0 4px}
+h3{font:600 21px/1.2 Fredoka,sans-serif;margin:0 0 8px}
+.coins{display:inline-flex;align-items:center;gap:8px;font:600 20px Fredoka,sans-serif;padding:6px 14px;border-radius:99px;background:#0004}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c4,var(--coin) 55%,#c98a12);box-shadow:inset 0 0 0 2px #e9a81e;flex:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#ffffff14;font-weight:800}
+nav button[aria-selected=true]{background:var(--glow);color:#2b1710}
+section[hidden]{display:none}
+.sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lvl{font:600 18px/1.2 Fredoka,sans-serif;color:var(--mute)}
+.lvl b{color:var(--ink);font-size:22px}
+.hint{margin:0;color:var(--mute);min-height:1.5em;max-width:70ch}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:center;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 0;margin-top:8px}
+.mirror{align-self:stretch;justify-self:center;width:4px;border-radius:4px;background:var(--glow);box-shadow:0 0 10px 2px #fff,0 0 28px 6px #ffb38a,0 0 28px 10px #6fe6f5aa}
+.board{position:relative;width:100%;max-width:420px;justify-self:end;border-radius:14px;padding:6px;background:#0005}
+.board.r{justify-self:start}
+.grid{position:relative;display:grid;gap:3px}
+.t{aspect-ratio:1;border-radius:6px}
+.l .t{background-color:var(--wf)}.r .t{background-color:var(--cf)}
+.l .t.w{background:linear-gradient(160deg,#fff6 0,transparent 40%),var(--ww);box-shadow:inset 0 -4px 0 #0004}
+.r .t.w{background:linear-gradient(160deg,#fff6 0,transparent 40%),var(--cw);box-shadow:inset 0 -4px 0 #0004}
+.t.i{background-image:linear-gradient(135deg,#dff6ff55 0 20%,#bfeaff22 20% 45%,#ffffff44 45% 52%,#bfeaff22 52%)!important;box-shadow:inset 0 0 0 2px #cdf3ff66}
+.t.rot{background-image:conic-gradient(from 0deg,#fff0,#fffc 25%,#fff0 25% 50%,#fffc 75%,#fff0 75%);border-radius:50%;box-shadow:inset 0 0 0 4px #fff8}
+.t.cr{background-image:linear-gradient(35deg,transparent 46%,#0008 47% 51%,transparent 52%),linear-gradient(120deg,transparent 30%,#0008 31% 34%,transparent 35%),linear-gradient(80deg,transparent 60%,#0008 61% 64%,transparent 65%);box-shadow:inset 0 0 0 2px #ffb36b88}
+.t.cr.gone{background:#000a!important;box-shadow:inset 0 6px 10px #000}
+.mode{font:600 15px Fredoka,sans-serif;color:var(--glow);min-height:1.3em;text-align:center;margin:0}
+body.flip .mirror{box-shadow:0 0 10px 2px #fff,0 0 28px 8px #c8f25c,0 0 30px 12px #ff5fa2aa}
+.t.e{background-image:radial-gradient(circle,#fff 0 18%,transparent 19%),radial-gradient(circle,transparent 0 38%,var(--glow) 39% 50%,transparent 51%)}
+.l .t.e{box-shadow:0 0 14px #ffd16688 inset}.r .t.e{box-shadow:0 0 14px #9ef3ff88 inset}
+.t.btn{background-image:radial-gradient(circle,var(--k) 0 34%,#0006 35% 42%,transparent 43%)}
+.t.btn.on{background-image:radial-gradient(circle,#fff 0 14%,var(--k) 15% 30%,#0006 31% 38%,transparent 39%);box-shadow:0 0 16px var(--k) inset}
+.t.d{background:repeating-linear-gradient(45deg,var(--k) 0 6px,#0007 6px 11px);box-shadow:inset 0 0 0 3px var(--k)}
+.t.d.open{background:transparent;opacity:.75;border:2px dashed var(--k)}
+.fig{position:absolute;top:0;left:0;transition:transform .13s cubic-bezier(.3,.8,.4,1.2);z-index:2;pointer-events:none}
+.fig.slide{transition-duration:.26s;transition-timing-function:cubic-bezier(.2,.7,.3,1)}
+.fig svg{width:100%;height:100%;display:block;overflow:visible}
+.pup{transition:transform .12s}
+.fig.bump svg{animation:bump .22s}
+.fig.home svg{animation:hop .5s infinite alternate}
+@keyframes bump{30%{transform:translate(var(--bx),var(--by)) scale(.92)}}
+@keyframes hop{to{transform:translateY(-12%)}}
+.hintar{position:absolute;inset:-8%;display:none;place-items:center;transform:rotate(var(--rot,0deg))}
+.hintar::before{content:"";width:40%;height:30%;background:#fff;clip-path:polygon(50% 0,100% 100%,0 100%);transform:translateY(-135%)}
+.fig.hinted .hintar{display:grid;animation:nudge .7s infinite alternate}
+@keyframes nudge{to{inset:-14%}}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.bar button,.pad button,.btn2{min-height:46px;min-width:46px;padding:0 16px;border-radius:14px;border:0;background:#ffffff1c;font-weight:800;box-shadow:inset 0 -3px 0 #0004}
+.bar button:hover,.pad button:hover,.btn2:hover{background:#ffffff2e}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--glow)!important;color:#2b1710}
+#hintb b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;margin-left:6px;border-radius:12px;background:var(--glow);color:#2b1710;font-size:14px}
+.count{font:600 20px Fredoka,sans-serif;padding:0 8px}
+.count small{font:500 15px Nunito,sans-serif;color:var(--mute)}
+.pad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center}
+.pad button{font-size:22px;padding:0}
+.pad .u{grid-column:2}.pad .lf{grid-column:1;grid-row:2}.pad .dn{grid-column:2;grid-row:2}.pad .rt{grid-column:3;grid-row:2}
+@media (pointer:coarse){.pad{display:grid}.keys{display:none}}
+.keys{color:var(--mute);font-size:14px;text-align:center;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:10px}
+.card{border-radius:20px;padding:16px;background:#0005;display:flex;flex-direction:column;gap:10px}
+.card p{margin:0;color:var(--mute)}
+.swatch{height:74px;border-radius:14px;display:grid;grid-template-columns:1fr 4px 1fr;overflow:hidden}
+.swatch i{display:block}
+.swatch .m{background:var(--glow);box-shadow:0 0 12px #fff}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tiles button{border:0;border-radius:12px;min-height:58px;background:#ffffff1a;display:grid;place-items:center;padding:4px 2px;font:600 19px Fredoka,sans-serif;box-shadow:inset 0 -3px 0 #0004}
+.tiles button.cur{box-shadow:inset 0 0 0 3px var(--glow)}
+.st{font-size:13px;letter-spacing:1px;color:var(--sun);line-height:1}
+.st s,.big s{color:#ffffff35;text-decoration:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.price{display:inline-flex;align-items:center;gap:6px;font:600 18px Fredoka,sans-serif}
+.figpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.figpick button{border:0;border-radius:14px;background:#ffffff14;padding:8px;aspect-ratio:1;position:relative}
+.figpick button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--glow);background:#ffffff26}
+.figpick svg{width:100%;height:100%;display:block;overflow:visible}
+.figpick .lock{position:absolute;right:4px;bottom:2px;font-size:12px;font-weight:800;color:var(--coin)}
+.cols{display:flex;gap:8px;flex-wrap:wrap}
+.cols button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--c);box-shadow:inset 0 -4px 0 #0003}
+.cols button[aria-pressed=true]{border-color:var(--glow);box-shadow:0 0 0 3px #0006 inset}
+.note{font-size:14px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--glow);color:#2b1710;font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:22px;padding:22px;color:var(--ink);background:linear-gradient(90deg,#3a1f14 0 50%,#10303a 50%);max-width:min(480px,calc(100vw - 32px));width:100%;box-shadow:0 20px 60px #000a}
+dialog::backdrop{background:#000a}
+dialog p{color:var(--mute);margin:0 0 10px}
+.big{font-size:44px;letter-spacing:6px;color:var(--sun);text-align:center;margin:8px 0;line-height:1}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+#nick{flex:1;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:#0005;border:2px solid #ffffff30;border-radius:12px;padding:0 12px}
+#nick:focus{outline:none;border-color:var(--glow)}
+.board-rank{margin-top:16px;border-radius:20px;background:#0005;overflow:hidden}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid #ffffff14}
+.rk:first-child{border-top:0}
+.rk .n{font:700 22px Fredoka,sans-serif;text-align:center;color:var(--mute)}
+.rk:nth-child(1) .n{color:#ffd166}.rk:nth-child(2) .n{color:#dfe6ee}.rk:nth-child(3) .n{color:#e7a36a}
+.rk .who{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .who small{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.rk .sc{font:600 20px Fredoka,sans-serif;color:var(--sun)}
+.rk .mv{color:var(--mute);font-size:14px;text-align:right}
+.rk.me{background:#ffffff18}
+.empty{padding:20px;color:var(--mute);margin:0}
+.card .board-rank{margin-top:4px;background:#0004}
+.card .rk{grid-template-columns:36px minmax(0,1fr) auto;padding:10px 12px}
+.timer{font-variant-numeric:tabular-nums}
+.sw[hidden]{display:none}.sw{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.sw input{width:22px;height:22px;accent-color:#ffd166}
+@media (max-width:520px){.stage{grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr)}.board{padding:4px;border-radius:10px}.grid{gap:2px}.t{border-radius:4px}nav button{padding:0 12px}h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.fig,.pup{transition:none}.fig.bump svg,.fig.home svg,.fig.hinted .hintar{animation:none}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Twinvert</h1>
+    <div class="coins" title="Coins: 10 per new star"><span class="coin"></span><span id="coins">0</span></div>
+  </header>
+  <nav role="tablist" id="tabs">
+    <button role="tab" id="tab-play" data-t="play" aria-selected="true">Play</button>
+    <button role="tab" id="tab-worlds" data-t="worlds" aria-selected="false">Worlds</button>
+    <button role="tab" id="tab-chal" data-t="chal" aria-selected="false">Challenges</button>
+    <button role="tab" id="tab-rank" data-t="rank" aria-selected="false">Leaderboard</button>
+    <button role="tab" id="tab-shop" data-t="shop" aria-selected="false">Shop</button>
+    <button role="tab" id="tab-settings" data-t="settings" aria-selected="false">Settings</button>
+  </nav>
+
+  <section id="play">
+    <div class="sub"><div class="lvl" id="lvl"></div></div>
+    <p class="hint" id="hint"></p>
+    <div class="stage" id="stage">
+      <div class="board l"><div class="grid" id="gl"></div></div>
+      <div class="mirror"></div>
+      <div class="board r"><div class="grid" id="gr"></div></div>
+    </div>
+    <p class="mode" id="mode"></p>
+    <div class="bar">
+      <button id="undo" type="button" title="Undo (Z)">↶ Undo</button>
+      <span class="count" id="count"></span>
+      <button id="reset" type="button" title="Restart (R)">⟲ Restart</button>
+      <button id="hintb" type="button" title="Hint (H)">Hint<b id="hintn">2</b></button>
+      <button id="lvls" type="button">Levels</button>
+    </div>
+    <div class="pad" id="pad">
+      <button class="u" data-d="0" type="button" aria-label="Up">▲</button>
+      <button class="lf" data-d="2" type="button" aria-label="Left">◀</button>
+      <button class="dn" data-d="1" type="button" aria-label="Down">▼</button>
+      <button class="rt" data-d="3" type="button" aria-label="Right">▶</button>
+    </div>
+    <p class="keys">Arrow keys or WASD to move · Z undo · R restart · H hint · or swipe over the mazes</p>
+  </section>
+
+  <section id="worlds" hidden>
+    <h2>Worlds</h2>
+    <p class="note">Every world has its own look and new tiles. Get Lefty and Righty onto their exits at the same time; Righty does everything mirrored.</p>
+    <div class="cards" id="wcards"></div>
+  </section>
+
+  <section id="chal" hidden>
+    <h2>Challenges</h2>
+    <p class="note">New every day and the same for everyone. Hints are off here. The leaderboards show everyone who played today.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Daily puzzle</h3>
+        <p id="dailywhat">A new puzzle every day. Fewest moves wins; on a tie, the fastest time. The clock starts on your first move.</p>
+        <p class="note" id="dailyme"></p>
+        <div class="row"><button class="btn2 go" id="dailygo" type="button">Play</button></div>
+        <div class="board-rank" id="dailyrank"></div>
+      </div>
+      <div class="card">
+        <h3>Time race</h3>
+        <p>5 levels in a row, as fast as you can. Each level has a move limit: go over it and that level restarts while the clock keeps running.</p>
+        <p class="note" id="raceme"></p>
+        <div class="row"><button class="btn2 go" id="racego" type="button">Start the race</button></div>
+        <div class="board-rank" id="racerank"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rank" hidden>
+    <h2>Leaderboard</h2>
+    <p class="note" id="ranknote">Who collects the most stars? Everyone who signs in shows up here.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Your player name</h3>
+        <div class="row"><input id="nick" maxlength="20" placeholder="Pick a name" autocomplete="nickname"><button class="btn2 go" id="nicksave" type="button">Save</button></div>
+        <p class="note">Your name and score are visible to everyone who can open the game.</p>
+      </div>
+      <div class="card">
+        <h3>Play with friends</h3>
+        <p>Send your friends the link to this site. Once they sign in with Google under Settings, their scores show up here next to yours.</p>
+      </div>
+    </div>
+    <div class="board-rank" id="ranklist"></div>
+  </section>
+
+  <section id="shop" hidden>
+    <h2>Shop</h2>
+    <p class="note">You earn coins with stars: 10 coins for every new star. Or buy them below.</p>
+    <h3 style="margin-top:18px">Buy coins</h3>
+    <p class="note">Test version: nothing is charged, the coins are added for free. In the real version you pay the price shown.</p>
+    <div class="cards" id="ccards"></div>
+    <h3 style="margin-top:22px">Hints and worlds</h3>
+    <div class="cards" id="scards"></div>
+    <h3 style="margin-top:22px">Special characters</h3>
+    <div class="cards" id="fcards"></div>
+  </section>
+
+  <section id="settings" hidden>
+    <h2>Settings</h2>
+    <div class="cards">
+      <div class="card" id="acct">
+        <h3>Account</h3>
+        <p id="acctmsg">Your progress is saved on this device.</p>
+        <div class="row"><button class="btn2 go" id="signin" type="button" hidden>Sign in with Google</button><button class="btn2" id="signout" type="button" hidden>Sign out</button></div>
+        <label class="sw" id="syncrow" hidden><input type="checkbox" id="sync" checked> Save progress to my account</label>
+        <p class="note" id="syncstat"></p>
+      </div>
+      <div class="card">
+        <h3>Start over</h3>
+        <p>Erases all stars, coins, purchases and characters.</p>
+        <div class="row"><button class="btn2" id="wipe" type="button">Erase everything</button></div>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">Your characters</h3>
+    <div class="cards" id="figset"></div>
+  </section>
+</main>
+
+<dialog id="win">
+  <h2 id="wt">Solved!</h2>
+  <div class="big" id="wstars"></div>
+  <p id="wmsg"></p>
+  <div class="acts"><button class="btn2" id="again" type="button">Play again</button><button id="next" class="btn2 go" type="button">Next level</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- worlds and levels (every "min" checked with a breadth-first solver) ----------
+const WORLDS = [
+ {id:"w1", name:"Basics", desc:"Walls and exits: learn to mirror.", price:0, needs:null,
+  th:{warm:"#2b1710",cool:"#0c2229",wf:"#3d2318",cf:"#123540",ww:"#ff8a4c",cw:"#36c6d6"}, levels:[
+  {L:["..E..",".#.#.",".....",".#.#.","P...."],R:["..E..",".#.#.",".....",".#.#.","....P"],min:6,hint:"Righty is your mirror image: when you go right, Righty goes left. Bring both to their glowing exit."},
+  {L:["E..#.",".#...","..P..",".#.#.","....."],R:["..E#.","...#.","..P#.","...#.","....."],min:4,hint:"A wall stops one character while the other keeps walking. That's how you shift them against each other."},
+  {L:["EP...","....#","..#..",".#...","#..#."],R:["...#.","#.##.","..P..","#.E.#",".#.#."],min:8,hint:"You can walk over an exit. You only win when both stand on theirs at the same time."},
+  {L:["..#..#","...#.#","...#..","..###.","...#E.",".#..P."],R:["......","......","....#.","......",".....#","#.EP.."],min:11,hint:"Sometimes you have to go the wrong way first to line them up."},
+  {L:[".#.#..P","#......","###..#E","....#.#",".#..#.#","..#....","......."],R:[".##.#..",".E#....","P....#.","#.#.##.",".......",".###...","#....#."],min:14,hint:"The first big maze. Look for walls to push against."}]},
+ {id:"w2", name:"Buttons and doors", desc:"A button on one side opens a door on the other.", price:0, needs:"w1",
+  th:{warm:"#33141c",cool:"#0f1c33",wf:"#4a1f2a",cf:"#1a2d4d",ww:"#ff6b6b",cw:"#5b8cff"}, levels:[
+  {L:["#....",".#..#","E....",".P...",".a#.."],R:[".#...","E#.#.","AP...","#.#..","....#"],min:9,hint:"New: a button on the left opens the pink door on the right, but only while Lefty stands on it."},
+  {L:["..P##.","..E#.#","##...#","...#.#","#.....","..a..#"],R:[".P#.#.",".AE..#",".#.###",".####.","......",".#...."],min:12,hint:"Let Lefty wait on the button while a wall holds them in place."},
+  {L:["..#...",".....#","....E.",".....P",".###.#","#a...."],R:["##..#.","###...","..PA..","#.#E.#","#..#.#","#.###."],min:14,hint:"The door only has to be open the moment you step through. After that the button can be released."},
+  {L:["..#....","##.....","##..#.#","P.#.#..",".B..aE.","..#....","..#..##"],R:["...#.#.",".##..b.","#...#.#",".#..#..","..##...","###..P.","..EA..#"],min:15,hint:"Two colours: the pink button on the left opens the right side, the green button on the right opens the left side."},
+  {L:["#.##.##",".#.####","##.....","#.#..#.","#.#...#","...#..E",".P..Ba#"],R:[".##....","#...b..",".#....#","#EA.#..","##....#","..#....",".#.P..."],min:19,hint:"They take turns helping each other."}]},
+ {id:"w3", name:"Ice Cave", desc:"On ice you slide until you bump into something.", price:120, needs:null,
+  th:{warm:"#2a1c22",cool:"#08202e",wf:"#3b2a33",cf:"#123a50",ww:"#ffa07a",cw:"#a8ecff"}, levels:[
+  {L:["~#.~.","~#..#",".~~PE","..~~#","....#"],R:["#~~.#",".~#~.","#~.#.",".PE~~","...~#"],min:8,hint:"New: ice. Step on ice and you slide until you hit something or reach the end of the ice."},
+  {L:["..#E~P","..~~~#","~..~..",".~....","~.~.~.",".#.~~."],R:[".#....","EP#~~~",".~#~..",".~....","#~#~.#",".~...~"],min:10,hint:"Sliding goes far. Use walls as brakes."},
+  {L:["#.~..~","#.#~#.","...#~~","#..~~#","EP#~~#","...~.."],R:["~#~~..",".~~##.","E~..~.","P~.~.~","#...~#","~.~.##"],min:11,hint:"While one slides, the other takes just one step."},
+  {L:["#...~~~","#.~~#~E","~..~~~P","...~~.~","~#~.~..","~~#...#",".#.#~.."],R:[".~.#.~~","~......","~.#~..#",".~.#.~~","~E#...~","#.##~..","~~P~..#"],min:14,hint:"Check where each ice path ends before you step."},
+  {L:[".#~.E..",".P...~#","~~.##~.","~~.#.~.","~~#..~#",".~.#~#.","~.~#.#."],R:["#..#.~#","#.##.~~","~~.....","..~.##.","#..~P..","##~##E.","....~##"],min:18,hint:"The deepest tunnel of the cave."}]},
+ {id:"w4", name:"Night Garden", desc:"Ice, buttons and doors mixed together, under the stars.", price:150, needs:null,
+  th:{warm:"#221a0c",cool:"#0b2219",wf:"#352a12",cf:"#153a2a",ww:"#f2b84b",cw:"#4fd69c"}, levels:[
+  {L:["..#...",".....~","..#..P","#.#a..",".#.#.E","..#~.~"],R:[".##~#.","~...~.","~~#..~",".~.~..","#AP...","~E##.."],min:11,hint:"Welcome to the night garden. Everything you know comes together here."},
+  {L:[".~.#.P","#...#~",".a...E",".#..#.","##.#..","##.#.."],R:["#..##P",".##.EA","......",".~#~~.","~~#..#","#~..~."],min:13,hint:"The door is right next to the exit. Who holds the button?"},
+  {L:["#.#~..~","#.a..#.","~~...~.","#.~...~","P.~.~##","~~....#","E.#...~"],R:["~#..##~","...~PAE","#.~~#..","~~#.##~",".~.~#.#","~#..##~","#~#...."],min:15,hint:"Sliding and waiting at the same time."},
+  {L:["..##..a",".~.#...",".#..#BE","~.P...#",".#~.~#~","..#..~.","....~~."],R:["#AE##.#","##...~.","....~~.",".#..~#.",".P~b~..","#.#..~.",".~...#."],min:16,hint:"Two doors, two buttons, one mirror."},
+  {L:["#~~#.~~","~...~..","P~#.~#.",".~..#~.","#....a.","~...~#.","E.B.~~."],R:["~.~..bE","~.A~~.~","#..~##.","...###~",".~#~~..","..##~P~",".~.~#~."],min:21,hint:"The last puzzle of the garden."}]},
+ {id:"w5", name:"Desert", desc:"Big 8 by 8 mazes, walls only. Pure mirroring.", price:100, needs:null,
+  th:{"warm": "#3a2410", "cool": "#10283a", "wf": "#55361a", "cf": "#1b3b55", "ww": "#f5c26b", "cw": "#7fb8e6"}, levels:[
+  {"L": ["...##..#", "#.#.....", "...#....", "........", "....#...", "...#E#..", ".##...#P", ".#.#...."], "R": ["..#.....", "#......E", "##..###.", "#..#..P#", "#.......", "..#.....", "....#...", "#.#.#..."], "min": 16, "hint": "Wide plains, few walls. Plan your route ahead."},
+  {"L": [".......#", ".E.....#", "..##.#..", "....#...", "....#P.#", ".###.#.#", "..#..#.#", ".#.#...#"], "R": ["#.#.##.#", "..#.....", "#.#...P#", "#..#....", "#E......", "....#.#.", "......#.", "..#....."], "min": 18, "hint": "Every wall can save you. Look far ahead."},
+  {"L": [".#.#...#", "....#.#.", "##..#..#", "#.....#.", ".#E#....", "#.....#P", ".#..#..#", "...#...."], "R": ["..#...#P", "....#...", ".#......", "..#...##", "..##....", "..#####.", "#..#.#..", "...E...."], "min": 21, "hint": "The dunes are getting higher."},
+  {"L": ["##.E.##.", "##.#....", "#.####..", ".....##.", "#.P###..", "..#.#..#", ".....#..", ".##....."], "R": [".##.....", "....#...", ".#....#.", "..E#....", ".P...#..", "...#.#.#", "..#...#.", "..#....#"], "min": 24, "hint": "The exit is far away. Keep an eye on both."},
+  {"L": [".P...#..", "......##", "........", ".##.#.#.", "##..#...", "...#E...", "#..##...", "####.#.."], "R": ["#..##...", ".##.#.#.", "P.#...##", "........", "...#.#.#", "E....##.", "...#..##", "..#..#.."], "min": 30, "hint": "The deepest desert of all."}]},
+ {id:"w6", name:"Mirror Palace", desc:"New: twist tiles. Step on one and Righty mirrors up and down instead.", price:150, needs:null,
+  th:{"warm": "#331a2c", "cool": "#14223a", "wf": "#4a2640", "cf": "#203556", "ww": "#ff8fc8", "cw": "#8fb3ff"}, levels:[
+  {"L": ["...E.", "#....", "#.#.#", ".#..P", "...@."], "R": ["....P", "##.@.", ".....", ".....", "E...#"], "min": 9, "hint": "New: the twist tile. When a character lands on it, the mirror flips: Righty then mirrors up and down."},
+  {"L": ["..#..#", ".#...#", "......", "....E@", "...P.#", "......"], "R": [".#....", "#@..P#", "#....#", "......", "#..#..", "...#.E"], "min": 11, "hint": "Landing on a twist tile again flips the mirror back."},
+  {"L": [".P.###", "....#.", ".#..##", "...#..", "..#@..", "E....#"], "R": ["..#...", ".#..@.", "..E#..", ".#...#", "..##..", ".#.#P."], "min": 13, "hint": "Sometimes you have to twist first to get further."},
+  {"L": [".......", ".#@.###", "....#.#", "..#.##.", ".......", "....##.", "P.##E.."], "R": ["#E#....", ".....#.", "#..###.", "...###.", "#..#...", "...###.", "@...P#."], "min": 16, "hint": "Watch the mirror line: when it glows green, Righty mirrors up and down."},
+  {"L": ["..##...", ".E####@", ".#...#.", ".#....@", ".....P.", ".......", "...#..#"], "R": ["......E", ".##..#.", ".#.....", ".......", "#@#....", ".#@.P..", "....#.."], "min": 20, "hint": "Two twist tiles per side. Keep a close eye on the mirror."}]},
+ {id:"w7", name:"Volcano", desc:"New: crumble tiles. You can cross them only once, then they become a hole.", price:150, needs:null,
+  th:{"warm": "#3a120c", "cool": "#1d1c26", "wf": "#561d12", "cf": "#2c2b38", "ww": "#ff6a3d", "cw": "#a3a1b8"}, levels:[
+  {"L": ["..%.#", "P....", ".#...", "##%#.", "%.E.."], "R": ["..#..", "#...%", ".##%.", "..E.%", ".P#.#"], "min": 10, "hint": "New: crumble tiles. Once you step off, it collapses and nobody can cross it again."},
+  {"L": ["#..%..", "....#.", "......", ".###..", ".%...E", ".P%.#%"], "R": ["#%..%.", "..%...", "..E#.#", "..#...", "#P....", "%.#..#"], "min": 12, "hint": "Choose carefully which character uses the crumble tile."},
+  {"L": [".#...P", ".##%%.", ".#....", "%.##.#", "..E..#", ".###.%"], "R": [".##..%", ".....%", "#.P.##", ".#..%.", ".%E...", "..#..."], "min": 14, "hint": "A hole can also become a handy wall."},
+  {"L": [".%.EP#.", ".##%...", "##.#..#", "...#%..", ".#...##", ".....%#", "%...#.."], "R": ["E....P#", "......#", "%...%%.", "##.#.##", "%...#..", ".....#%", ".....##"], "min": 16, "hint": "Every crumble tile counts. Think before you step."},
+  {"L": ["...%...", "#...#..", "...E#..", "...#..#", ".%.#%##", ".....#.", "#%.%.P."], "R": ["....#.#", "......%", ".......", "%P...#.", "...#.E%", "..#.#..", "#..#%%#"], "min": 17, "hint": "The crater. You can't waste a single step here."}]},
+ {id:"w8", name:"Coral Reef", desc:"Ice and doors in big underwater mazes.", price:180, needs:null,
+  th:{"warm": "#123232", "cool": "#0a1f3a", "wf": "#1a4a4a", "cf": "#123158", "ww": "#ff9e7a", "cw": "#5fd3e8"}, levels:[
+  {"L": ["#~.~~.~", "#.E#~##", ".P.~.a~", ".~....#", ".~~..~.", "#~....~", ".#~#..#"], "R": ["~..#E.~", "~..A..~", "..#....", "#~~#.~.", ".#~##..", ".....##", "..P#~.."], "min": 14, "hint": "The reef is slippery. Sliding and buttons together."},
+  {"L": ["...P.#~", "..##~..", "#~~#E..", ".#..~..", ".~.#..a", "##.###.", "...~~#~"], "R": [".~.#.~.", ".##.~.~", ".P~A.E#", "~#..##.", "~......", "~#..##.", ".~.~#.~"], "min": 16, "hint": "Let the current carry you to the button."},
+  {"L": [".#~#.#~~", "P..##a~E", "~~.###.#", "..##~...", "..#...~#", ".....~##", "#.##..#~", "..#~.#~#"], "R": [".~#.....", ".~#..~.#", "~..#..#.", ".~.~#...", "E.#.#.##", "A~#....~", "P#.#..##", "#....###"], "min": 19, "hint": "A bigger reef with more passages."},
+  {"L": ["...#~...", "#.~.#~.~", "#.##E~.#", "~##~.~~.", "#~P#~.~#", "#.##~#.#", ".a#..#.#", "~B.~~#.~"], "R": ["..~~.###", "#~..#..~", "~.E...#.", ".b#.#.#.", "#...~.~.", "....~.#.", "~.~#A~.~", "#.#P~#.~"], "min": 22, "hint": "Two colours of doors under water."},
+  {"L": ["~#~..##.", "~~~~...#", ".~.~~...", ".~.~.E.~", "#~...#B#", "~..~#P..", "a#~..#~#", "~##..#~."], "R": ["E.#.....", "#A....##", "..~...#~", ".....~b.", ".##..~.~", "~~~.#..#", ".#...~~~", "~...#~P#"], "min": 28, "hint": "The deepest part of the reef."}]},
+ {id:"w9", name:"Crystal Castle", desc:"Twist tiles, buttons and doors in one castle.", price:200, needs:null,
+  th:{"warm": "#2a1f33", "cool": "#0f2a30", "wf": "#3d2d4a", "cf": "#18404a", "ww": "#e7b6ff", "cw": "#7ff0e0"}, levels:[
+  {"L": [".#....", "..#.a.", "#@.E..", ".P#...", ".#....", "......"], "R": ["#.....", "...@..", ".#E...", "#.##.#", ".P..A.", "..#..#"], "min": 12, "hint": "A button and a twist tile. Which comes first?"},
+  {"L": ["#a..@#", "#.....", "P.....", ".#.E..", "#..#..", ".#...#"], "R": ["..#..E", ".##...", "#..#A.", ".....#", ".#P..#", "..@..."], "min": 14, "hint": "Twisting also changes how you reach the button."},
+  {"L": [".###...", "##...E.", ".#.....", ".....@.", ".a.....", "#...#..", "#P...#."], "R": [".#..#.P", "..@#.#.", "......A", "..##...", "....#..", ".E.#...", "....#.#"], "min": 16, "hint": "The castle halls are getting longer."},
+  {"L": ["......#", "...aE.@", ".#.#B##", "#.#....", "#.#....", "....P..", "...##.."], "R": ["#...AE.", ".....##", "#..#...", ".....#.", ".....#.", ".......", "P@.#b.."], "min": 19, "hint": "Two doors and a twist tile."},
+  {"L": ["...B##.", "..#....", "..##.##", "P##...#", ".#...@.", "#.#.a..", "#.E.@#."], "R": ["......#", ".#...#E", ".....bA", "#..#..#", ".P.@...", ".###...", "####.@#"], "min": 22, "hint": "The throne room: everything comes together."}]},
+ {id:"w10", name:"Galaxy", desc:"Everything mixed: ice, twist tiles, crumble tiles and doors.", price:250, needs:null,
+  th:{"warm": "#1a1430", "cool": "#081a2a", "wf": "#2a2148", "cf": "#0f2c44", "ww": "#ffd166", "cw": "#9ef3ff"}, levels:[
+  {"L": ["E#.#.%", "...#@~", "#~~~%.", "...P..", ".#.#..", "~..##~"], "R": [".#%#..", "..~%.#", "#~..#.", "...##.", "....P.", "@E.#.~"], "min": 13, "hint": "Welcome to space. Everything is in here."},
+  {"L": ["#..~...", ".%#P~.~", "...~~E.", "%.#....", ".##~.#.", "~.@%#~.", "#......"], "R": ["~P##...", ".~...~~", ".~.%#..", "##....%", "......~", ".#@...E", ".~#..%."], "min": 13, "hint": "Slide past the stars, but watch out for crumbles."},
+  {"L": ["..%.#..", "....#.~", "#....~E", "P#@....", "~...~..", "##~...~", "%~%...#"], "R": [".%.@E#.", "...~~~%", "###~.#.", "...##P.", "#..##..", "~..%#..", "#.##~.#"], "min": 14, "hint": "A twist tile in space turns your whole world."},
+  {"L": ["~.@...#", ".~...%.", ".%....#", ".#.#%#.", "...#~.#", "P##~..E", "#..~##."], "R": ["~#..##.", "%.%...#", "..##@..", "###~#.%", ".##~~..", "......P", "....~~E"], "min": 16, "hint": "Almost at the edge of the universe."},
+  {"L": ["....~#~", "#..a..%", "....#.P", "E~#..#.", "#..#..~", ".##.#.~", "~.#.#~%"], "R": [".~..###", "A#..~##", "%.#%#.~", "E....~#", "#.##.~.", "...#.#~", "..P.#.#"], "min": 21, "hint": "The last puzzle of the galaxy."}]},
+ {id:"w11", name:"Storm Clouds", desc:"Big mazes with ice and twist tiles, high in the sky.", price:300, needs:null,
+  th:{"warm": "#2a2233", "cool": "#0e2236", "wf": "#3c3248", "cf": "#173450", "ww": "#ffb3c7", "cw": "#9fd8ff"}, levels:[
+  {"L": ["#~...~#.", "P....#..", "..~#..#.", ".~.@.~##", "~###.##E", "....#..~", "#.##.#..", "........"], "R": ["....~~.~", "..~~##~@", "#..~....", ".......~", "~#..#.#P", "#.....~#", "..#.E...", "~.#..##."], "min": 21, "hint": "Above the clouds everything is slippery and twisting."},
+  {"L": [".#~~#~#.", "###P..#.", "~.~~~.~@", ".#..###.", "####~~#.", "....#.#.", "#.#.#...", ".E#...#."], "R": [".#~#.P##", "#.##.~~#", "#.#...#.", "..~.###~", "E#~..~#~", "~.~#.#.~", ".#@.~~..", "~#..#~.#"], "min": 23, "hint": "The wind flips the mirror. Stay calm."},
+  {"L": [".~#~.~..", "~..@@#E#", "..~..~#.", ".~...#P.", ".~#.##.#", ".#.#.#~.", ".#...~#.", "....#~.."], "R": ["..~.....", ".~.#.~#.", "#.....##", "#@..@..~", ".P..~E.#", ".~...~##", "#....~.~", ".~....~#"], "min": 25, "hint": "Two twist tiles per side in the storm."},
+  {"L": ["#~.###~P", "~...#...", ".#..E#~#", "~####@~.", ".#.#.##.", ".#...~.~", "....#.~.", "....~#@."], "R": ["~#~E.#..", "...#.###", "#.@##..#", ".~.~.~~#", "#.~....#", "..~.~@.#", ".P..#..~", "~.#~~.~."], "min": 25, "hint": "The storm is getting stronger."},
+  {"L": ["~.#~..#.", ".~###.#.", "....~~~.", "##~@~..#", "~E#~.#@#", "~.....##", "..#....~", "#~~##P.."], "R": ["#@#~~...", "~#..~.#.", "#.~###..", "#..#.~..", "..#....#", ".#.#~@..", ".#.#....", "P#.E.~~."], "min": 25, "hint": "The eye of the storm."}]},
+ {id:"w12", name:"Echo Labyrinth", desc:"9 by 9 mazes with buttons and doors. Every step echoes.", price:350, needs:null,
+  th:{"warm": "#2b1d12", "cool": "#122430", "wf": "#3f2a18", "cf": "#1b3646", "ww": "#e8a25a", "cw": "#6fc3d8"}, levels:[
+  {"L": ["..##.#...", "...#..##.", "P#.......", ".#...#...", ".#.#.E..#", ".#.#...#.", "..#.#a##.", "#.....#..", "##....#.#"], "R": ["#.PA....#", ".#.##.#..", ".....#.E#", "......#..", "#######.#", ".#.#.....", "##.......", "..#....#.", "##..#..#."], "min": 23, "hint": "A big labyrinth. Find the button first."},
+  {"L": ["#....#...", "...#.....", ".........", "##.#..#..", ".#..#.E#.", "..a#.##.#", "P#.##....", "......#..", "##...#..."], "R": [".#.......", "..#......", "..PA...#.", ".##..##.#", ".##..#.#.", ".#.#.#...", "#E....#.#", "..##..#..", "......##."], "min": 25, "hint": "Long halls, one door."},
+  {"L": ["###...E..", ".#P....#.", ".......#.", "....##...", "..#..#.#.", "...#...#.", ".#....#..", ".a...##..", "..#.#..#."], "R": ["#.###...E", "##.#...#.", "#.##..#..", "..#..###.", "#......#.", ".....#A.#", "..#.#P...", "##.###...", "........."], "min": 29, "hint": "Hold the button while the other has a long way to go."},
+  {"L": ["...#.....", ".#.#..#E#", "#..#.#.#.", "#.#..#.a.", "....#...#", "...BP.#..", "###.###.#", ".#...#.##", ".#......."], "R": ["..#..##bE", "...#..A.#", "....#..##", ".#.#.....", "........#", "......###", "#.#.P###.", "#..#.#...", "..##..##."], "min": 30, "hint": "Two doors in a big labyrinth."},
+  {"L": ["....#....", "#.###.#..", ".E.Ba....", ".##....#.", "..#.#....", "#..#P...#", "..#.....#", ".##.#....", "#...#.#.#"], "R": [".#.##.#..", "..##..#.b", "..##.....", ".#E......", "#.#..A#..", "#...#.##.", "...##...#", "..#..##.#", "..#.P...."], "min": 32, "hint": "The heart of the labyrinth."}]},
+ {id:"w13", name:"Frozen Peaks", desc:"Wide ice fields and crumble tiles on the mountaintop.", price:400, needs:null,
+  th:{"warm": "#232836", "cool": "#0a2433", "wf": "#343c50", "cf": "#13394d", "ww": "#ffc7a8", "cw": "#c8f4ff"}, levels:[
+  {"L": ["#.#.~..E", "#..~~..#", "~.##...%", ".~.~..#.", "........", ".....%#.", "#~.#~#.#", ".P..~.~."], "R": ["~~#..~.P", "#..%.E#~", "##..~.#.", ".#%.~~##", ".#.#...#", "..#~~..#", ".#.~...#", "##.~...#"], "min": 21, "hint": "Crumble tiles on the ice. One chance per tile."},
+  {"L": ["~~.~.#P.", "..###~#.", "..##~...", "~..#.##.", ".E..%~~#", "#..~~#.#", ".~.#...%", "~.~##..."], "R": ["#..~.E.#", "...#~.~#", ".#..##.#", ".~.#..~~", "..~..~..", "..#.%#..", "#.~#%.##", ".#.P#.~#"], "min": 22, "hint": "Sliding right up to the edge of the cliff."},
+  {"L": [".~#.#...", ".......#", "...#...#", "E.#~...#", "#~~~.#..", "~.~.#...", ".....~#.", "~~#.P#.~"], "R": ["###.~~.~", "~~~~.#~#", ".~#..#.P", ".~~#.#.#", "........", "E~.##...", ".~~#...~", ".#~~#..."], "min": 27, "hint": "A wide ice field. Plan every slide."},
+  {"L": ["#.#..~..", ".##.####", "~~#~.E..", "P.~.##~#", "~##.##..", "#.#.~.~#", "#~~~###~", "#..####."], "R": ["~.~..#~~", "..#~.###", ".~...##.", ".~~#~...", ".###~~#.", ".##~###~", "..P#.~.~", "~.#.#E.~"], "min": 27, "hint": "The ice gets thicker, the passages narrower."},
+  {"L": ["##..~~.E", "~#~~.~..", "~~~.~~~.", "....~#~#", ".~~##.~.", "......#.", "..~...#~", ".####.P~"], "R": ["#.~##~~~", ".~~~##P.", "..~..#..", "~....#..", "#.~#.~.#", "..###...", ".....##~", ".~#~E~.#"], "min": 34, "hint": "The highest peak. Only the best mirrorers make it here."}]},
+ {id:"w14", name:"Heart of the Mirror", desc:"The hardest world: everything together in 9 by 9 mazes.", price:500, needs:null,
+  th:{"warm": "#2a0f1c", "cool": "#081c2c", "wf": "#3d1629", "cf": "#0f2d45", "ww": "#ff7aa8", "cw": "#7fe3ff"}, levels:[
+  {"L": ["..~~~...#", "~##.####.", "..~..a#.~", ".##.#.###", ".~##~#~#.", "#~...~.#.", "....E....", "#.P...~##", "...#@#..."], "R": ["...P..#.#", "......@##", "...~~##..", "~###A~#..", "#~.#...~E", "....#.~.~", ".~.#.....", "##..#~.~.", "####.#..."], "min": 28, "hint": "Welcome to the heart of the mirror."},
+  {"L": [".P...#..#", "~..~~~..#", "##.~E~#~.", "~.....~#.", ".##~##...", ".~~#....@", ".#~#.#.#a", "~#.~.~.##", "~..#~.#.~"], "R": ["..##..~#~", ".~#..E~..", "#..~.#..~", "##.#A..~.", ".###.#.#@", ".....#~~.", "....P.#.#", "#...###~.", ".....#..~"], "min": 29, "hint": "Ice, doors and a twist tile in a big maze."},
+  {"L": ["#.~......", "#..~~#..#", "a.E#~#.~.", "#.~.~.#~.", ".##.###.#", ".~.#~##..", "...###@..", ".P...#~..", "...#.~..."], "R": [".#..@.~..", "....#....", "#.##.##.#", "..#....#.", ".E#..#A.#", "#~~.#.#.~", "....#..P#", "~~...#~~.", "...##~..#"], "min": 34, "hint": "Every move counts here."},
+  {"L": ["#~.~#..#~", ".#......a", "..##.#@#.", ".....####", "#..##..#.", "#.~~P.#~.", "E##~..~~.", "....#.~.~", ".@~....~#"], "R": [".~~~@.#~#", "~#~.#~#..", "..~..~#E.", "~P..###.#", ".....#...", ".#..#.~##", "#.#..#.~.", ".~@#A~.~.", ".#~##..~~"], "min": 38, "hint": "Two twist tiles, even more passages."},
+  {"L": ["#~###..#.", "#~@#E.###", "~...#..#.", ".~.#..#~#", ".##~.#..~", "~P..~~#.~", "##.#..##~", "~...~.~..", "a##~~...."], "R": ["#..~~.#.~", "##.#..##~", "##...#...", ".#~.~~.#.", "#.~##~A#.", "~..#E.~##", "#~.P###~#", "....##...", "#.....@#."], "min": 42, "hint": "The very last puzzle. Good luck!"}]}
+];
+const FIGS = [
+ {id:"blob", name:"Blobby", price:0},
+ {id:"rond", name:"Marble", price:0},
+ {id:"druppel", name:"Droplet", price:30},
+ {id:"kat", name:"Cat", price:40},
+ {id:"beer", name:"Bear", price:40},
+ {id:"hart", name:"Heart", price:50},
+ {id:"kikker", name:"Frog", price:50},
+ {id:"konijn", name:"Bunny", price:60},
+ {id:"spook", name:"Ghost", price:60},
+ {id:"robot", name:"Robot", price:60},
+ {id:"slijm", name:"Slime", price:70},
+ {id:"pinguin", name:"Penguin", price:70},
+ {id:"wolk", name:"Cloud", price:80},
+ {id:"ster", name:"Star", price:80},
+ {id:"uil", name:"Owl", price:90},
+ {id:"pompoen", name:"Pumpkin", price:90},
+ {id:"alien", name:"Alien", price:100},
+ {id:"kroon", name:"King", price:100},
+ {id:"ninja", name:"Ninja", price:120},
+ {id:"diamant", name:"Diamond", price:150}
+];
+const COLORS = ["#ffd166","#ff8a4c","#ff5fa2","#ff6b6b","#c8f25c","#4fd69c","#9ef3ff","#5b8cff","#c9a7ff","#ffffff"];
+const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 10;
+const SHOP = [
+ {id:"h1", name:"1 hint token", desc:"Shows the best next 3 moves.", price:15, give:1},
+ {id:"h5", name:"5 hint tokens", desc:"Value pack: 1 token free.", price:60, give:5}
+];
+const PACKS = [
+ {id:"c1", coins:100, eur:"0.99", name:"Handful of coins"},
+ {id:"c2", coins:550, eur:"4.99", name:"Bag of coins", tag:"10% extra"},
+ {id:"c3", coins:1200, eur:"9.99", name:"Treasure chest", tag:"20% extra"}
+];
+const KEY = "spiegeldoolhof.v1";
+const DIRS = [[0,-1],[0,1],[-1,0],[1,0]];
+const KCOL = {A:"var(--A)",B:"var(--B)"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- saved progress ----------
+const fresh = () => ({best:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
+let save = fresh();
+function normalize(s) {
+  const f = fresh(); s = Object.assign(f, s || {});
+  s.owned = Object.assign(fresh().owned, s.owned || {});
+  s.look = Object.assign(fresh().look, s.look || {});
+  // version 1 stored best moves under "0".."9"
+  for (const k of Object.keys(s.best)) if (/^\d+$/.test(k)) {
+    const i = +k, nk = `${i < 5 ? "w1" : "w2"}-${i % 5}`;
+    if (s.best[nk] == null) { s.best[nk] = s.best[k]; s.coins += COINS_PER_STAR * starsFor(nk, s.best[k]); }
+    delete s.best[k];
+  }
+  return s;
+}
+let dirty = 0;
+function store() {
+  save.t = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+  pushRemote(); pushRank();
+}
+
+// ---------- rules ----------
+let mode = null, runT0 = 0, race = null, tick = null;
+let W = WORLDS[0], li = 0, P, hist = [], S, won = false, look = [[0,1],[0,1]], hintLeft = 0, hintDir = -1, tab = "play";
+const lvKey = (w, i) => `${w.id}-${i}`;
+const lvById = k => { const [w, i] = k.split("-"); const wd = WORLDS.find(x => x.id === w); return wd && wd.levels[+i]; };
+function starsFor(k, n) { const lv = lvById(k); if (!lv || n == null) return 0; return n <= lv.min ? 3 : n <= Math.ceil(lv.min * 1.4) ? 2 : 1; }
+function parse(lv) {
+  const rows = lv.L.length, cols = lv.L[0].length;
+  const B = [lv.L, lv.R].map(g => {
+    const b = {cells: [], walls: new Set(), ice: new Set(), rot: new Set(), crack: {}, doors: {}, buttons: {}, start: 0, exit: 0};
+    let nc = 0;
+    g.forEach((row, y) => [...row].forEach((c, x) => {
+      const k = y * cols + x; b.cells.push(c);
+      if (c === "#") b.walls.add(k);
+      else if (c === "~") b.ice.add(k);
+      else if (c === "@") b.rot.add(k);
+      else if (c === "%") b.crack[k] = nc++;
+      else if (c === "P") b.start = k;
+      else if (c === "E") b.exit = k;
+      else if (/[A-Z]/.test(c)) b.doors[k] = c;
+      else if (/[a-z]/.test(c)) b.buttons[k] = c.toUpperCase();
+    }));
+    return b;
+  });
+  return {rows, cols, B};
+}
+// state: positions, mirror mode (0 = left/right, 1 = up/down), crumbled tiles per board as bits
+const init = p => ({pos: [p.B[0].start, p.B[1].start], m: 0, br: [0, 0]});
+const skey = s => `${s.pos[0]},${s.pos[1]},${s.m},${s.br[0]},${s.br[1]}`;
+const atExits = (p, s) => s.pos[0] === p.B[0].exit && s.pos[1] === p.B[1].exit;
+const dirFor = (i, m, dx, dy) => i === 0 ? [dx, dy] : m ? [dx, -dy] : [-dx, dy];
+function openDoors(p, s) { return [0, 1].map(i => { const t = new Set(), b = p.B[1 - i].buttons[s.pos[1 - i]]; if (b) t.add(b); return t; }); }
+function step(p, s, dx, dy) {
+  const open = openDoors(p, s), pos = [], moved = [], slid = [], br = s.br.slice();
+  let flip = false;
+  for (let i = 0; i < 2; i++) {
+    const b = p.B[i], [ddx, ddy] = dirFor(i, s.m, dx, dy);
+    const free = k0 => { const x = k0 % p.cols, y = Math.floor(k0 / p.cols), nx = x + ddx, ny = y + ddy, k = ny * p.cols + nx;
+      if (nx < 0 || ny < 0 || nx >= p.cols || ny >= p.rows || b.walls.has(k)) return -1;
+      if (k in b.crack && (s.br[i] >> b.crack[k]) & 1) return -1;
+      const d = b.doors[k]; if (d && !open[i].has(d)) return -1; return k; };
+    let k = free(s.pos[i]), n, sl = false; const ok = k >= 0;
+    if (ok) while (b.ice.has(k) && (n = free(k)) >= 0) { k = n; sl = true; }
+    if (ok && s.pos[i] in b.crack) br[i] |= 1 << b.crack[s.pos[i]];
+    if (ok && b.rot.has(k)) flip = true;
+    pos.push(ok ? k : s.pos[i]); moved.push(ok); slid.push(sl);
+  }
+  return {s: {pos, m: flip ? s.m ^ 1 : s.m, br}, moved, slid, flip};
+}
+function bestDir(p, s0) {
+  if (atExits(p, s0)) return -1;
+  const first = new Map([[skey(s0), -1]]);
+  let q = [s0], n = 0;
+  while (q.length && n < 300000) {
+    const nq = [];
+    for (const s of q) for (let d = 0; d < 4; d++) {
+      const t = step(p, s, DIRS[d][0], DIRS[d][1]).s, k = skey(t);
+      if (first.has(k)) continue;
+      const fd = first.get(skey(s)) === -1 ? d : first.get(skey(s));
+      if (atExits(p, t)) return fd;
+      first.set(k, fd); nq.push(t); n++;
+    }
+    q = nq;
+  }
+  return -1;
+}
+function solveMin(p, cap) {
+  const s0 = init(p), seen = new Set([skey(s0)]);
+  let q = [s0], d = 0;
+  while (q.length) {
+    const nq = [];
+    for (const s of q) {
+      if (atExits(p, s)) return d;
+      for (let k = 0; k < 4; k++) { const t = step(p, s, DIRS[k][0], DIRS[k][1]).s, key = skey(t); if (!seen.has(key)) { seen.add(key); nq.push(t); } }
+    }
+    if (seen.size > cap) return -1;
+    q = nq; d++;
+  }
+  return -1;
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+// same seed gives the same level in every browser, so everyone plays the same daily level and race
+function genLevel(seedStr, o) {
+  const rnd = mulberry(hashStr(seedStr)), pick = a => a[Math.floor(rnd() * a.length)];
+  for (let t = 0; t < 4000; t++) {
+    const mk = () => Array.from({length: o.n}, () => Array.from({length: o.n}, () => rnd() < o.dens ? "#" : rnd() < (o.ice || 0) ? "~" : "."));
+    const L = mk(), R = mk(); let ok = true;
+    const put = (g, ch) => { const f = []; g.forEach((row, y) => row.forEach((c, x) => c === "." && f.push([x, y]))); if (!f.length) return false; const [x, y] = pick(f); g[y][x] = ch; return true; };
+    for (const g of [L, R]) { ok = ok && put(g, "P") && put(g, "E"); for (let i = 0; i < (o.rot || 0); i++) ok = ok && put(g, "@"); for (let i = 0; i < (o.crack || 0); i++) ok = ok && put(g, "%"); }
+    for (let i = 0; i < (o.pairs || 0); i++) { const [dg, bg] = i ? [L, R] : [R, L]; ok = ok && put(dg, "AB"[i]) && put(bg, "ab"[i]); }
+    if (!ok) continue;
+    const lv = {L: L.map(x => x.join("")), R: R.map(x => x.join(""))};
+    const m = solveMin(parse(lv), 60000);
+    if (m >= o.min && m <= o.max) { lv.min = m; return lv; }
+  }
+  return null;
+}
+const DAILY_CFG = [
+  {n:7,dens:.2,ice:.2,rot:1,crack:2,min:14,max:24,what:"everything mixed"},
+  {n:7,dens:.3,min:14,max:24,what:"walls"},
+  {n:7,dens:.24,pairs:1,min:14,max:24,what:"buttons and doors"},
+  {n:7,dens:.22,ice:.35,min:14,max:24,what:"ice"},
+  {n:7,dens:.22,rot:1,min:14,max:24,what:"twist tiles"},
+  {n:7,dens:.2,crack:4,min:14,max:24,what:"crumble tiles"},
+  {n:7,dens:.22,ice:.25,pairs:1,min:14,max:24,what:"ice and doors"}];
+const RACE_LEVELS = 5, RACE_SLACK = 3;
+const worldOpen = w => w.price ? save.owned.worlds.includes(w.id) : !w.needs || save.best[lvKey(WORLDS.find(x => x.id === w.needs), 4)] != null;
+const levelOpen = (w, i) => worldOpen(w) && (i === 0 || save.best[lvKey(w, i - 1)] != null);
+const worldStars = w => w.levels.reduce((a, _, i) => a + starsFor(lvKey(w, i), save.best[lvKey(w, i)]), 0);
+const starTxt = n => "★".repeat(n) + "<s>" + "★".repeat(3 - n) + "</s>";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function dailyLeft() { if (!save.hints || save.hints.day !== today()) save.hints = {day: today(), left: HINTS_PER_DAY}; return save.hints.left; }
+const tokens = () => dailyLeft() + save.extra;
+
+// ---------- figures ----------
+function star(cx, cy, r1, r2) { let d = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? r2 : r1, a = Math.PI / 5 * i - Math.PI / 2; d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + " " + (cy + r * Math.sin(a)).toFixed(1); } return d + "Z"; }
+function figSVG(s, c) {
+  const body = {
+    blob: `<rect x="11" y="16" width="78" height="74" rx="34"/>`,
+    rond: `<circle cx="50" cy="54" r="38"/>`,
+    kat: `<path d="M16 40 L20 6 L44 24Z M84 40 L80 6 L56 24Z"/><rect x="11" y="18" width="78" height="72" rx="32"/>`,
+    spook: `<path d="M14 92 V50 A36 36 0 0 1 86 50 V92 L74 82 L62 92 L50 82 L38 92 L26 82 Z"/>`,
+    robot: `<line x1="50" y1="22" x2="50" y2="6" stroke="${c}" stroke-width="5"/><circle cx="50" cy="6" r="6"/><rect x="12" y="22" width="76" height="68" rx="14"/>`,
+    ster: `<path d="${star(50, 56, 46, 24)}" stroke="${c}" stroke-width="12" stroke-linejoin="round"/>`,
+    kroon: `<rect x="11" y="20" width="78" height="70" rx="33"/>`,
+    druppel: `<path d="M50 4 C66 30 88 46 88 64 A38 30 0 0 1 12 64 C12 46 34 30 50 4Z"/>`,
+    beer: `<circle cx="22" cy="24" r="13"/><circle cx="78" cy="24" r="13"/><rect x="11" y="18" width="78" height="72" rx="34"/>`,
+    hart: `<path d="M50 94 C18 72 4 54 8 34 C12 14 38 10 50 28 C62 10 88 14 92 34 C96 54 82 72 50 94Z"/>`,
+    kikker: `<ellipse cx="50" cy="64" rx="42" ry="28"/><circle cx="31" cy="36" r="16"/><circle cx="69" cy="36" r="16"/>`,
+    konijn: `<ellipse cx="35" cy="20" rx="9" ry="20"/><ellipse cx="65" cy="20" rx="9" ry="20"/><rect x="13" y="30" width="74" height="62" rx="31"/>`,
+    slijm: `<path d="M10 72 Q10 18 50 18 Q90 18 90 72 L90 86 Q82 96 75 85 Q68 98 59 86 Q50 98 41 86 Q32 98 25 85 Q18 96 10 86Z"/>`,
+    pinguin: `<ellipse cx="50" cy="56" rx="36" ry="38"/>`,
+    wolk: `<circle cx="30" cy="60" r="22"/><circle cx="52" cy="44" r="28"/><circle cx="72" cy="60" r="22"/><rect x="18" y="58" width="66" height="30" rx="15"/>`,
+    uil: `<path d="M16 36 L12 8 L36 24Z M84 36 L88 8 L64 24Z"/><rect x="12" y="18" width="76" height="74" rx="30"/>`,
+    pompoen: `<ellipse cx="32" cy="60" rx="22" ry="32"/><ellipse cx="68" cy="60" rx="22" ry="32"/><ellipse cx="50" cy="60" rx="26" ry="34"/>`,
+    alien: `<line x1="34" y1="22" x2="24" y2="4" stroke="${c}" stroke-width="4"/><line x1="66" y1="22" x2="76" y2="4" stroke="${c}" stroke-width="4"/><circle cx="24" cy="5" r="5"/><circle cx="76" cy="5" r="5"/><ellipse cx="50" cy="56" rx="42" ry="36"/>`,
+    ninja: `<rect x="11" y="16" width="78" height="74" rx="34"/>`,
+    diamant: `<path d="M30 12 H70 L92 38 L50 94 L8 38Z"/>`
+  }[s] || "";
+  const extra = s === "kroon" ? `<path d="M28 24 L30 2 L41 14 L50 0 L59 14 L70 2 L72 24Z" fill="#ffd34d" stroke="#c98a12" stroke-width="2"/>` :
+    s === "robot" ? `<rect x="34" y="72" width="32" height="8" rx="3" fill="#0004"/>` :
+    s === "kat" || s === "beer" || s === "konijn" ? `<path d="M44 70 Q50 76 56 70" stroke="#0006" stroke-width="3" fill="none"/>` :
+    s === "pinguin" ? `<ellipse cx="50" cy="66" rx="22" ry="24" fill="#fff" opacity=".85"/><path d="M44 62 L56 62 L50 72Z" fill="#ff9f1c"/>` :
+    s === "uil" ? `<path d="M45 64 L55 64 L50 74Z" fill="#ff9f1c"/>` :
+    s === "pompoen" ? `<path d="M48 30 Q46 18 54 12" stroke="#3a8a3a" stroke-width="6" fill="none"/><path d="M38 74 L44 70 L50 76 L56 70 L62 74" stroke="#0007" stroke-width="3" fill="none"/>` :
+    s === "ninja" ? `<rect x="11" y="40" width="78" height="22" fill="#26222c"/><path d="M88 44 L100 36 L98 50 Z M88 52 L100 60 L96 48Z" fill="#26222c"/>` :
+    s === "diamant" ? `<path d="M30 12 L40 38 L50 12 L60 38 L70 12 M8 38 H92 M40 38 L50 94 L60 38" stroke="#fff6" stroke-width="2" fill="none"/>` :
+    s === "beer" ? `<circle cx="22" cy="24" r="6" fill="#0003"/><circle cx="78" cy="24" r="6" fill="#0003"/>` : "";
+  const ey = {ster: 56, robot: 50, kikker: 36, druppel: 62, hart: 44, wolk: 56, pinguin: 40, uil: 50, pompoen: 52, alien: 54, diamant: 46, konijn: 56}[s] || 52;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="30" ry="5" fill="#0005"/><g fill="${c}">${body}</g>
+    <ellipse cx="36" cy="34" rx="16" ry="9" fill="#fff" opacity=".35"/>${extra}
+    <circle cx="37" cy="${ey}" r="10.5" fill="#fff"/><circle cx="63" cy="${ey}" r="10.5" fill="#fff"/>
+    <g class="pup"><circle cx="37" cy="${ey}" r="5.5" fill="#1d1410"/><circle cx="63" cy="${ey}" r="5.5" fill="#1d1410"/></g></svg>`;
+}
+
+// ---------- play ----------
+function theme(w) { const r = document.body.style; for (const [k, v] of Object.entries(w.th)) r.setProperty("--" + k, v); }
+function build() {
+  P = parse(W.levels[li]); theme(W);
+  [$("gl"), $("gr")].forEach((g, i) => {
+    g.style.gridTemplateColumns = `repeat(${P.cols},minmax(0,1fr))`;
+    const lk = i ? save.look.R : save.look.L;
+    g.innerHTML = P.B[i].cells.map((c, k) => {
+      let cls = "t", st = "";
+      if (c === "#") cls += " w";
+      else if (c === "~") cls += " i";
+      else if (c === "@") cls += " rot";
+      else if (c === "%") cls += " cr";
+      else if (c === "E") cls += " e";
+      else if (c === "P" || c === ".") {}
+      else if (/[A-Z]/.test(c)) { cls += " d"; st = `--k:${KCOL[c]}`; }
+      else if (/[a-z]/.test(c)) { cls += " btn"; st = `--k:${KCOL[c.toUpperCase()]}`; }
+      return `<div class="${cls}" data-k="${k}" style="${st}"></div>`;
+    }).join("") + `<div class="fig" id="f${i}">${figSVG(lk.s, lk.c)}<div class="hintar"></div></div>`;
+  });
+  const b = save.best[lvKey(W, li)];
+  if (mode === "daily") $("lvl").innerHTML = `<b>Daily puzzle · ${esc(today())}</b>`;
+  else if (mode === "race") $("lvl").innerHTML = `<b>Time race · level ${li + 1} of ${RACE_LEVELS}</b>`;
+  else $("lvl").innerHTML = `<b>${esc(W.name)} · level ${li + 1}</b> &nbsp;${b == null ? "not solved yet" : starTxt(starsFor(lvKey(W, li), b))}`;
+  $("hint").textContent = W.levels[li].hint;
+  sizeBoards();
+}
+function sizeBoards() {
+  const avail = Math.max(220, innerHeight - 360);
+  const mw = Math.min(420, avail * P.cols / P.rows);
+  document.querySelectorAll(".board").forEach(b => b.style.maxWidth = mw + "px");
+  place(false);
+}
+function place(anim = true, slid = [false, false]) {
+  const open = openDoors(P, S);
+  document.body.classList.toggle("flip", S.m === 1);
+  $("mode").textContent = S.m ? "Righty now mirrors up and down" : (Object.values(P.B).some(b => b.rot.size) ? "Righty mirrors left and right" : "");
+  for (let i = 0; i < 2; i++) {
+    const g = $(i ? "gr" : "gl"), f = $("f" + i), cell = g.children[S.pos[i]];
+    if (!f || !cell) continue;
+    f.style.transition = anim ? "" : "none";
+    f.classList.toggle("slide", !!slid[i]);
+    f.style.width = cell.offsetWidth + "px"; f.style.height = cell.offsetHeight + "px";
+    f.style.transform = `translate(${cell.offsetLeft}px,${cell.offsetTop}px)`;
+    const [lx, ly] = look[i], pu = f.querySelector(".pup");
+    if (pu) pu.style.transform = `translate(${lx * 3}px,${ly * 3}px)`;
+    f.classList.toggle("home", won);
+    f.classList.toggle("hinted", hintDir >= 0);
+    if (hintDir >= 0) { const [mx, my] = dirFor(i, S.m, ...DIRS[hintDir]); f.style.setProperty("--rot", (my ? (my < 0 ? 0 : 180) : (mx > 0 ? 90 : -90)) + "deg"); }
+    g.querySelectorAll(".d").forEach(d => d.classList.toggle("open", open[i].has(P.B[i].cells[d.dataset.k]) || S.pos[i] == d.dataset.k));
+    g.querySelectorAll(".btn").forEach(b => b.classList.toggle("on", S.pos[i] == b.dataset.k));
+    g.querySelectorAll(".cr").forEach(c => c.classList.toggle("gone", !!((S.br[i] >> P.B[i].crack[c.dataset.k]) & 1)));
+  }
+  showCount();
+  $("undo").disabled = !hist.length;
+  const t = tokens();
+  $("hintn").textContent = hintLeft > 0 ? "aan" : t;
+  $("hintb").disabled = won;
+  $("hintb").title = t > 0 ? `Hint (H) · ${dailyLeft()} free left today, ${save.extra} bought` : "No hints left: buy some in the shop";
+  $("coins").textContent = save.coins;
+}
+const fmtMs = ms => { const t = Math.max(0, ms) / 1000, m = Math.floor(t / 60), sec = t - m * 60; return `${m}:${sec < 10 ? "0" : ""}${sec.toFixed(1)}`; };
+const clockT0 = () => mode === "race" ? race && race.t0 : runT0;
+function showCount() {
+  const n = hist.length, lv = W.levels[li], t0 = clockT0();
+  const clock = mode ? ` <small class="timer">· ${fmtMs(t0 ? (won && mode === "daily" ? runEnd : Date.now()) - t0 : 0)}</small>` : "";
+  $("count").innerHTML = mode === "race" ? `${n} / ${lv.limit} moves${clock}` : `${n} ${n === 1 ? "move" : "moves"} <small>· goal ${lv.min}</small>${clock}`;
+}
+let runEnd = 0;
+function startTick() { clearInterval(tick); tick = setInterval(() => { if (mode && clockT0() && !(mode === "daily" && won)) showCount(); }, 100); }
+function load(w, i, keep) {
+  mode = w.mode || null; if (mode !== "race") race = mode ? race : null;
+  if (mode === "daily" && !keep) { runT0 = 0; runEnd = 0; }
+  W = w; li = i; won = false; look = [[0,1],[0,1]]; hintLeft = 0; hintDir = -1;
+  P = parse(W.levels[li]);
+  if (!keep) { hist = []; S = init(P); }
+  build(); snap();
+}
+function bump(i, dx, dy) {
+  const f = $("f" + i); f.style.setProperty("--bx", dx * 14 + "%"); f.style.setProperty("--by", dy * 14 + "%");
+  f.classList.remove("bump"); void f.offsetWidth; f.classList.add("bump");
+}
+function refreshHint() { hintDir = hintLeft > 0 && !won ? bestDir(P, S) : -1; if (hintDir < 0) hintLeft = 0; }
+function move(d) {
+  if (tab !== "play" || won || $("win").open) return;
+  if (mode === "daily" && dailyDone()) { toast("You already played today's daily puzzle."); return; }
+  if (mode === "daily" && !runT0) { runT0 = Date.now(); save.dailyRun = {date: today(), t0: runT0}; store(); startTick(); }
+  if (mode === "race" && !race.t0) { race.t0 = Date.now(); startTick(); }
+  const [dx, dy] = DIRS[d], r = step(P, S, dx, dy);
+  look = [dirFor(0, S.m, dx, dy), dirFor(1, S.m, dx, dy)];
+  if (!r.moved[0]) bump(0, ...look[0]);
+  if (!r.moved[1]) bump(1, ...look[1]);
+  if (!r.moved[0] && !r.moved[1]) { place(); return; }
+  hist.push(S); S = r.s;
+  if (r.flip) toast(S.m ? "Twist tile! Righty now mirrors up and down." : "Twist tile! Righty mirrors left and right again.");
+  if (hintLeft > 0) { if (d === hintDir) hintLeft--; else hintLeft = 0; }
+  if (atExits(P, S)) finish();
+  else if (mode === "race" && hist.length >= W.levels[li].limit) {
+    toast(`Move limit of ${W.levels[li].limit} reached. This level restarts.`);
+    hist = []; S = init(P); place(false); snap(); return;
+  }
+  refreshHint();
+  if (hintDir < 0 && !won) $("hint").textContent = W.levels[li].hint;
+  place(true, r.slid); snap();
+}
+function finish() {
+  won = true;
+  if (mode === "daily") return finishDaily();
+  if (mode === "race") return finishRace();
+  const k = lvKey(W, li), n = hist.length, prev = save.best[k];
+  const before = starsFor(k, prev), s = starsFor(k, n);
+  if (prev == null || n < prev) save.best[k] = n;
+  const gain = Math.max(0, s - before) * COINS_PER_STAR;
+  save.coins += gain; store();
+  const m = W.levels[li].min;
+  $("wstars").innerHTML = starTxt(s);
+  $("wt").textContent = s === 3 ? "Perfectly mirrored!" : "Solved!";
+  $("wmsg").textContent = (s === 3 ? `In ${n} moves, the minimum.` : `In ${n} moves. It can be done in ${m}.`) +
+    (gain ? ` You earn ${gain} coins.` : "");
+  $("again").textContent = "Play again"; $("again").hidden = false;
+  const last = li === W.levels.length - 1;
+  $("next").textContent = last ? "To the worlds" : "Next level";
+  setTimeout(() => { try { $("win").showModal(); } catch (e) {} $("next").focus(); }, 520);
+}
+function undo() { if (!hist.length || $("win").open) return;
+  if (mode === "daily") { $("hint").textContent = "No undo in the daily puzzle. You can restart, but the clock keeps running."; return; } won = false; S = hist.pop(); refreshHint(); place(); snap(); }
+function reset() { if ($("win").open || (mode === "daily" && won)) return; won = false; hist = []; S = init(P); look = [[0,1],[0,1]]; refreshHint(); place(); snap(); }
+function useHint() {
+  if (tab !== "play" || won || $("win").open || hintLeft > 0) return;
+  if (mode) { $("hint").textContent = "Hints are off in challenges."; return; }
+  if (bestDir(P, S) < 0) { $("hint").textContent = "You can't win from here. Undo a few moves or restart."; return; }
+  if (tokens() <= 0) { $("hint").textContent = "You're out of hint tokens. You get 2 new ones tomorrow, or buy some in the shop."; return; }
+  if (dailyLeft() > 0) save.hints.left--; else save.extra--;
+  store();
+  hintLeft = HINT_MOVES; refreshHint();
+  $("hint").textContent = `Follow the arrows: the best next ${HINT_MOVES} moves.`;
+  place(); snap();
+}
+
+// ---------- tabs ----------
+function show(t) {
+  tab = t;
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
+  ["play", "worlds", "chal", "rank", "shop", "settings"].forEach(s => $(s).hidden = s !== t);
+  if (t === "worlds") renderWorlds();
+  if (t === "shop") renderShop();
+  if (t === "rank") renderRank();
+  if (t === "chal") renderChal();
+  if (t === "settings") renderSettings();
+  if (t === "play") requestAnimationFrame(() => sizeBoards());
+  $("coins").textContent = save.coins;
+  snap();
+}
+function swatch(w) { return `<div class="swatch" style="background:${w.th.warm}"><i style="background:linear-gradient(135deg,${w.th.wf},${w.th.ww})"></i><i class="m"></i><i style="background:linear-gradient(225deg,${w.th.cf},${w.th.cw})"></i></div>`; }
+function renderWorlds() {
+  $("wcards").innerHTML = WORLDS.map(w => {
+    const open = worldOpen(w);
+    const lock = w.price ? `<div class="row"><span class="price"><span class="coin"></span>${w.price}</span><button class="btn2" data-shop="1" type="button">Go to the shop</button></div>` :
+      w.needs ? `<p class="note">First solve the last level of ${esc(WORLDS.find(x => x.id === w.needs).name)}.</p>` : "";
+    return `<div class="card">${swatch(w)}<div class="row"><h3>${esc(w.name)}</h3><span class="st">${worldStars(w)} / ${w.levels.length * 3} ★</span></div><p>${esc(w.desc)}</p>
+      ${open ? `<div class="tiles">${w.levels.map((_, i) => { const ok = levelOpen(w, i), k = lvKey(w, i);
+        return `<button type="button" data-w="${w.id}" data-i="${i}" class="${W === w && li === i ? "cur" : ""}" ${ok ? "" : "disabled"} aria-label="${esc(w.name)} level ${i + 1}">${i + 1}<span class="st">${ok ? starTxt(starsFor(k, save.best[k])) : "–"}</span></button>`; }).join("")}</div>` : lock}</div>`;
+  }).join("");
+}
+function buy(price, label, fn) {
+  if (save.coins < price) { toast(`You need ${price - save.coins} more coins.`); return; }
+  save.coins -= price; fn(); store(); toast(`${label} bought!`); $("coins").textContent = save.coins; renderShop();
+}
+function renderShop() {
+  const items = SHOP.map(s => `<div class="card"><h3>${s.name}</h3><p>${s.desc}</p><div class="row"><span class="price"><span class="coin"></span>${s.price}</span><button class="btn2 go" type="button" data-buy="${s.id}" ${save.coins < s.price ? "disabled" : ""}>Buy</button></div></div>`);
+  const worlds = WORLDS.filter(w => w.price).map(w => { const own = save.owned.worlds.includes(w.id);
+    return `<div class="card">${swatch(w)}<h3>World: ${esc(w.name)}</h3><p>${esc(w.desc)} ${w.levels.length} levels.</p><div class="row"><span class="price"><span class="coin"></span>${w.price}</span>${own ? `<button class="btn2" type="button" data-playw="${w.id}">Play</button>` : `<button class="btn2 go" type="button" data-buyw="${w.id}" ${save.coins < w.price ? "disabled" : ""}>Buy</button>`}</div></div>`; });
+  $("ccards").innerHTML = PACKS.map(c => `<div class="card"><div class="row"><h3>${c.name}</h3>${c.tag ? `<span class="st">${c.tag}</span>` : ""}</div><div class="row"><span class="price"><span class="coin"></span>${c.coins}</span><span class="note">real version: € ${c.eur}</span></div><button class="btn2 go" type="button" data-pack="${c.id}">Add for free (test)</button></div>`).join("");
+  $("scards").innerHTML = `<div class="card"><h3>Your hints</h3><p>${dailyLeft()} free today (2 every day) and ${save.extra} bought. Bought tokens never expire.</p></div>` + items.join("") + worlds.join("");
+  $("fcards").innerHTML = FIGS.filter(f => f.price).map(f => { const own = save.owned.figs.includes(f.id);
+    return `<div class="card"><div class="row"><div style="width:72px;height:72px">${figSVG(f.id, save.look.L.c)}</div><div style="width:72px;height:72px">${figSVG(f.id, save.look.R.c)}</div></div><h3>${f.name}</h3><div class="row"><span class="price"><span class="coin"></span>${f.price}</span>${own ? `<button class="btn2" type="button" data-wear="${f.id}">Choose in settings</button>` : `<button class="btn2 go" type="button" data-buyf="${f.id}" ${save.coins < f.price ? "disabled" : ""}>Buy</button>`}</div></div>`; }).join("");
+}
+function renderSettings() {
+  $("figset").innerHTML = [["L", "Lefty"], ["R", "Righty"]].map(([side, nm]) => {
+    const lk = save.look[side];
+    return `<div class="card"><div class="row"><h3>${nm}</h3><div style="width:64px;height:64px">${figSVG(lk.s, lk.c)}</div></div>
+      <div class="figpick">${FIGS.map(f => { const own = save.owned.figs.includes(f.id);
+        return `<button type="button" data-side="${side}" data-fig="${f.id}" aria-pressed="${lk.s === f.id}" aria-label="${f.name}${own ? "" : ", for sale"}" title="${f.name}">${figSVG(f.id, lk.c)}${own ? "" : `<span class="lock">${f.price}</span>`}</button>`; }).join("")}</div>
+      <div class="cols">${COLORS.map(c => `<button type="button" data-side="${side}" data-col="${c}" style="--c:${c}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}"></button>`).join("")}</div></div>`;
+  }).join("");
+  renderAcct();
+}
+let toastT;
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+function snap() { try { window.claude?.hot?.snapshot?.(() => ({tab, w: W.id, li, hist, S})); } catch (e) {} }
+
+// ---------- account (your Claude account, through the page's database) ----------
+let db = null, uid = null, me = null, docRef = null, syncState = "lokaal", writing = false, again = false;
+function merge(a, b) {
+  const newer = (b.t || 0) > (a.t || 0) ? b : a, m = normalize(JSON.parse(JSON.stringify(newer)));
+  for (const s of [a, b]) {
+    for (const [k, v] of Object.entries(s.best || {})) if (m.best[k] == null || v < m.best[k]) m.best[k] = v;
+    for (const x of s.owned?.worlds || []) if (!m.owned.worlds.includes(x)) m.owned.worlds.push(x);
+    for (const x of s.owned?.figs || []) if (!m.owned.figs.includes(x)) m.owned.figs.push(x);
+  }
+  return m;
+}
+async function pushRemote() {
+  if (!docRef || save.sync === false) return;
+  if (writing) { again = true; return; }
+  writing = true; syncState = "bezig";
+  try { await docRef.set(JSON.parse(JSON.stringify(save))); syncState = "ok"; }
+  catch (e) { syncState = "fout"; }
+  writing = false; renderAcct();
+  if (again) { again = false; pushRemote(); }
+}
+function renderAcct() {
+  const on = !!(db && uid);
+  $("signin").hidden = !db || on; $("signout").hidden = !on; $("syncrow").hidden = !on;
+  if (!db) { $("acctmsg").textContent = "Your progress is saved on this device. Accounts are offline right now."; $("syncstat").textContent = ""; return; }
+  if (!on) { $("acctmsg").textContent = "Your progress is saved on this device. Sign in to keep it in your account, play on other devices and appear on the leaderboards."; $("syncstat").textContent = ""; return; }
+  $("acctmsg").textContent = `You are signed in as ${me || "a player"}.`;
+  $("sync").checked = save.sync !== false;
+  $("syncstat").textContent = save.sync === false ? "Your progress stays on this device only." :
+    syncState === "fout" ? "Saving to your account failed. Your progress is still on this device." :
+    syncState === "bezig" ? "Saving..." : "Stars, coins, purchases and characters are saved to your account and available on your other devices.";
+}
+let auth = null;
+function connect() {
+  const cfg = window.FIREBASE_CONFIG;
+  if (!cfg || !window.firebase) { renderAcct(); return; }
+  try {
+    firebase.initializeApp(cfg);
+    db = firebase.firestore(); auth = firebase.auth();
+  } catch (e) { db = null; renderAcct(); return; }
+  watchRank(); watchChal();
+  auth.onAuthStateChanged(async u => {
+    uid = u ? u.uid : null; me = u ? u.displayName : null;
+    docRef = uid ? db.doc(`data/users/${uid}/progress`) : null;
+    lastRank = ""; lastChal = "";
+    if (uid && !save.nick && me) { save.nick = me.split(" ")[0].slice(0, 20); }
+    if (uid && save.sync !== false) {
+      try {
+        const sn = await docRef.get();
+        if (sn.exists) {
+          save = merge(save, sn.data());
+          try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+          const w = W, i = li; if (!mode && !won && !hist.length) load(w, i); else place(false);
+        }
+        await pushRemote();
+      } catch (e) { syncState = "fout"; }
+    }
+    if (uid) { pushRank(); pushChal(); }
+    renderAcct();
+    if (tab === "settings") renderSettings();
+    if (tab === "rank") renderRank();
+    if (tab === "chal") renderChal();
+    $("coins").textContent = save.coins;
+  });
+}
+$("signin").addEventListener("click", async () => {
+  try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+  catch (e) { toast("Signing in didn't work. Please try again."); }
+});
+$("signout").addEventListener("click", () => auth && auth.signOut());
+
+// ---------- daily level and time race ----------
+const cache = {};
+function dailyWorld() {
+  const d = today(), key = "daily-" + d;
+  if (!cache[key]) {
+    const dt = new Date(), cfg = DAILY_CFG[dt.getDay()];
+    const lv = genLevel(key, cfg) || genLevel(key + "-b", {n:6,dens:.25,min:8,max:30});
+    lv.hint = `Today: ${cfg.what}. You get one attempt: no undo, and you can restart but the clock keeps running. Fewest moves wins, then the fastest time.`;
+    cache[key] = {id: "daily", mode: "daily", name: "Daily puzzle", th: WORLDS[hashStr(d) % WORLDS.length].th, levels: [lv]};
+  }
+  return cache[key];
+}
+function raceWorld() {
+  const d = today(), key = "race-" + d;
+  if (!cache[key]) {
+    const levels = [];
+    for (let i = 0; i < RACE_LEVELS; i++) {
+      const lv = genLevel(`${key}-${i}`, {n: 6, dens: .24, ice: i > 2 ? .2 : 0, pairs: i === 4 ? 1 : 0, min: 6 + i, max: 9 + i}) || genLevel(`${key}-${i}-b`, {n:5,dens:.2,min:4,max:20});
+      lv.limit = lv.min + RACE_SLACK;
+      lv.hint = `At most ${lv.limit} moves (it can be done in ${lv.min}). Speed counts!`;
+      levels.push(lv);
+    }
+    cache[key] = {id: "race", mode: "race", name: "Time race", th: WORLDS[(hashStr(d) + 3) % WORLDS.length].th, levels};
+  }
+  return cache[key];
+}
+const dailyDone = () => !!(save.daily && save.daily.date === today());
+function startDaily() {
+  if (dailyDone()) { toast("You already played today's daily puzzle. A new one comes tomorrow!"); return; }
+  load(dailyWorld(), 0);
+  // an attempt that was already started keeps its clock
+  if (save.dailyRun && save.dailyRun.date === today()) { runT0 = save.dailyRun.t0; startTick(); }
+  show("play");
+}
+function startRace() { const w = raceWorld(); race = {t0: 0}; mode = "race"; load(w, 0); show("play"); }
+function finishDaily() {
+  runEnd = Date.now(); clearInterval(tick);
+  const n = hist.length, ms = runEnd - runT0, d = today(), lv = W.levels[0];
+  const prev = null, better = true;
+  const gain = 20; save.coins += gain;
+  save.daily = {date: d, moves: n, ms}; save.dailyRun = null;
+  store(); pushChal();
+  const s = n <= lv.min ? 3 : n <= Math.ceil(lv.min * 1.4) ? 2 : 1;
+  $("wstars").innerHTML = starTxt(s);
+  $("wt").textContent = "Daily puzzle solved!";
+  $("wmsg").textContent = `${n} moves in ${fmtMs(ms)}.` + (n > lv.min ? ` It can be done in ${lv.min}.` : " The minimum!") + ` You earn ${gain} coins. A new puzzle comes tomorrow.`;
+  $("next").textContent = "To the leaderboard"; $("again").hidden = true;
+  setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 520);
+}
+function finishRace() {
+  if (li < RACE_LEVELS - 1) { toast(`Level ${li + 1} solved!`); setTimeout(() => load(W, li + 1), 350); return; }
+  const ms = Date.now() - race.t0, d = today(); clearInterval(tick);
+  const prev = save.race && save.race.date === d ? save.race : null;
+  const better = !prev || ms < prev.ms;
+  let gain = 0;
+  if (!prev) { gain = 20; save.coins += gain; }
+  if (better) save.race = {date: d, ms};
+  store(); pushChal();
+  $("wstars").innerHTML = "";
+  $("wt").textContent = better ? "New race record!" : "Finish!";
+  $("wmsg").textContent = `5 levels in ${fmtMs(ms)}.` + (gain ? ` You earn ${gain} coins.` : "") + (prev && !better ? ` Your best today: ${fmtMs(prev.ms)}.` : "");
+  $("next").textContent = "To the leaderboard"; $("again").textContent = "Race again"; $("again").hidden = false;
+  race.t0 = 0;
+  setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 520);
+}
+let dailyRows = [], raceRows = [], lastChal = "";
+async function pushChal() {
+  if (!db || !uid) return;
+  const d = today(), nick = (save.nick || "").slice(0, 20);
+  const jobs = [];
+  if (save.daily && save.daily.date === d) jobs.push(["daily", {date: d, moves: save.daily.moves, ms: save.daily.ms, nick}]);
+  if (save.race && save.race.date === d) jobs.push(["race", {date: d, ms: save.race.ms, nick}]);
+  for (const [c, row] of jobs) {
+    const j = c + JSON.stringify(row); if (lastChal.includes(j)) continue;
+    try { await db.doc(`${c}/${uid}`).set(row); lastChal += j; } catch (e) {}
+  }
+}
+async function board(el, rows, main, sub) {
+  if (!db) { el.innerHTML = `<p class="empty">The leaderboard is offline right now.</p>`; return; }
+  let names = {};
+  try { if (rankUser && rows.length) names = await rankUser.profiles(rows.map(x => x.id)) || {}; } catch (e) {}
+  el.innerHTML = rows.length ? rows.map((x, i) => `<div class="rk${x.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(x.nick || names[x.id]?.name || "Player")}${x.id === uid ? " (you)" : ""}<small>${esc(sub(x))}</small></span><span class="sc">${esc(main(x))}</span></div>`).join("")
+    : `<p class="empty">Nobody yet today. Be the first!</p>`;
+}
+function renderChal() {
+  const d = today(), dw = dailyWorld();
+  $("dailywhat").textContent = `Today: ${DAILY_CFG[new Date().getDay()].what}, it can be done in ${dw.levels[0].min} moves. Fewest moves wins; on a tie, the fastest time.`;
+  $("dailyme").textContent = dailyDone() ? `Your result today: ${save.daily.moves} moves in ${fmtMs(save.daily.ms)}. A new puzzle comes tomorrow.` :
+    save.dailyRun && save.dailyRun.date === d ? "You already started: the clock is running. Keep going!" : "You can play it once a day. The clock starts on your first move and keeps running, even if you restart. No undo. Solve it for 20 coins.";
+  $("dailygo").disabled = dailyDone();
+  $("dailygo").textContent = dailyDone() ? "Back tomorrow" : save.dailyRun && save.dailyRun.date === d ? "Continue" : "Play";
+  $("raceme").textContent = save.race && save.race.date === d ? `Your best today: ${fmtMs(save.race.ms)}.` : "You haven't raced today yet. First finish: 20 coins.";
+  const dr = dailyRows.filter(x => x.date === d && Number.isFinite(x.moves)).sort((a, b) => a.moves - b.moves || a.ms - b.ms);
+  const rr = raceRows.filter(x => x.date === d && Number.isFinite(x.ms)).sort((a, b) => a.ms - b.ms);
+  board($("dailyrank"), dr, x => `${x.moves} moves`, x => fmtMs(x.ms));
+  board($("racerank"), rr, x => fmtMs(x.ms), () => "5 levels");
+}
+function watchChal() {
+  const d = today();
+  db.collection("daily").where("date", "==", d).onSnapshot(sn => { dailyRows = sn.docs.map(x => Object.assign({id: x.id}, x.data())); if (tab === "chal") renderChal(); }, () => {});
+  db.collection("race").where("date", "==", d).onSnapshot(sn => { raceRows = sn.docs.map(x => Object.assign({id: x.id}, x.data())); if (tab === "chal") renderChal(); }, () => {});
+}
+
+// ---------- ranking with friends (shared db collection "ranking", one row per player) ----------
+let rankRows = [], rankUser = null, rankState = "wacht", lastRank = "";
+function summary() {
+  let stars = 0, done = 0, moves = 0;
+  for (const w of WORLDS) w.levels.forEach((_, i) => { const k = lvKey(w, i), b = save.best[k]; if (b != null) { done++; moves += b; stars += starsFor(k, b); } });
+  return {stars, done, moves};
+}
+async function pushRank() {
+  if (!db || !uid) return;
+  const row = Object.assign({nick: (save.nick || "").slice(0, 20)}, summary());
+  const j = JSON.stringify(row); if (j === lastRank) return;
+  lastRank = j;
+  try { await db.doc(`ranking/${uid}`).set(Object.assign(row, {t: Date.now()})); rankState = "ok"; }
+  catch (e) { rankState = "alleen-lezen"; lastRank = ""; }
+  if (tab === "rank") renderRank();
+}
+async function renderRank() {
+  $("nick").value = document.activeElement === $("nick") ? $("nick").value : (save.nick || "");
+  const el = $("ranklist");
+  if (!db) { el.innerHTML = `<p class="empty">The leaderboard is offline right now.</p>`; return; }
+  if (rankState === "wacht" && !rankRows.length) { el.innerHTML = `<p class="empty">Loading leaderboard...</p>`; return; }
+  const rows = rankRows.slice().sort((a, b) => b.stars - a.stars || b.done - a.done || a.moves - b.moves);
+  let names = {};
+  try { if (rankUser) names = await rankUser.profiles(rows.map(r => r.id)) || {}; } catch (e) {}
+  el.innerHTML = rows.length ? rows.map((r, i) => {
+    const nm = r.nick || names[r.id]?.name || "Player";
+    return `<div class="rk${r.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(nm)}${r.id === uid ? " (you)" : ""}<small>${Number(r.done) || 0} levels solved</small></span><span class="sc">${Number(r.stars) || 0} ★</span><span class="mv">${Number(r.moves) || 0}<br>moves</span></div>`;
+  }).join("") : `<p class="empty">Nobody on the leaderboard yet. Solve a level to be the first.</p>`;
+  if (rankState === "alleen-lezen" || (db && !uid)) el.insertAdjacentHTML("beforeend", `<p class="empty">Sign in under Settings to put your own score on the leaderboard.</p>`);
+}
+function watchRank() {
+  let timer = setTimeout(() => { if (rankState === "wacht") { rankState = "traag"; if (tab === "rank") $("ranklist").innerHTML = `<p class="empty">The leaderboard can't be reached yet.</p>`; } }, 10000);
+  db.collection("ranking").onSnapshot(snap => {
+    rankRows = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+    if (!snap.metadata.fromCache) { clearTimeout(timer); if (rankState === "wacht" || rankState === "traag") rankState = "ok"; }
+    if (tab === "rank") renderRank();
+  }, () => { clearTimeout(timer); rankState = "fout"; if (tab === "rank") $("ranklist").innerHTML = `<p class="empty">The leaderboard couldn't load.</p>`; });
+}
+
+// ---------- events ----------
+$("dailygo").addEventListener("click", startDaily);
+$("racego").addEventListener("click", startRace);
+$("nicksave").addEventListener("click", () => { save.nick = $("nick").value.trim().slice(0, 20); store(); toast("Name saved."); renderRank(); });
+$("nick").addEventListener("keydown", e => { if (e.key === "Enter") $("nicksave").click(); });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.t); });
+$("undo").addEventListener("click", undo);
+$("reset").addEventListener("click", reset);
+$("hintb").addEventListener("click", useHint);
+$("lvls").addEventListener("click", () => show("worlds"));
+$("pad").addEventListener("click", e => { const b = e.target.closest("button"); if (b) move(+b.dataset.d); });
+$("wcards").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.shop) return show("shop");
+  const w = WORLDS.find(x => x.id === b.dataset.w); if (w) { load(w, +b.dataset.i); show("play"); }
+});
+$("shop").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.pack) { const c = PACKS.find(x => x.id === d.pack); save.coins += c.coins; store(); toast(`${c.coins} coins added (test, free).`); renderShop(); $("coins").textContent = save.coins; }
+  if (d.buy) { const s = SHOP.find(x => x.id === d.buy); buy(s.price, s.name, () => save.extra += s.give); }
+  if (d.buyw) { const w = WORLDS.find(x => x.id === d.buyw); buy(w.price, `World ${w.name}`, () => save.owned.worlds.push(w.id)); }
+  if (d.buyf) { const f = FIGS.find(x => x.id === d.buyf); buy(f.price, f.name, () => save.owned.figs.push(f.id)); }
+  if (d.playw) { load(WORLDS.find(x => x.id === d.playw), 0); show("play"); }
+  if (d.wear) show("settings");
+});
+$("figset").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const lk = save.look[b.dataset.side];
+  if (b.dataset.fig) {
+    if (!save.owned.figs.includes(b.dataset.fig)) { const f = FIGS.find(x => x.id === b.dataset.fig); toast(`${f.name} is in the shop for ${f.price} coins.`); return; }
+    lk.s = b.dataset.fig;
+  }
+  if (b.dataset.col) lk.c = b.dataset.col;
+  store(); renderSettings(); build();
+});
+$("sync").addEventListener("change", e => { save.sync = e.target.checked; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (x) {} if (save.sync) pushRemote(); renderAcct(); });
+let wipeArm = false;
+$("wipe").addEventListener("click", () => {
+  if (!wipeArm) { wipeArm = true; $("wipe").textContent = "Sure? Click again"; setTimeout(() => { wipeArm = false; $("wipe").textContent = "Erase everything"; }, 4000); return; }
+  wipeArm = false; $("wipe").textContent = "Erase everything";
+  const s = save.sync; save = fresh(); save.sync = s; store(); load(WORLDS[0], 0); renderSettings(); toast("Everything erased.");
+});
+$("again").addEventListener("click", () => { $("win").close(); won = false; if (mode === "race") startRace(); else reset(); });
+$("next").addEventListener("click", () => {
+  $("win").close();
+  if (mode) { won = false; show("chal"); return; }
+  if (li === W.levels.length - 1) { won = false; place(); show("worlds"); } else load(W, li + 1);
+});
+$("win").addEventListener("cancel", e => { e.preventDefault(); $("win").close(); won = false; place(); });
+const KEYS = {ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowRight:3,KeyD:3};
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || tab !== "play" || e.target.closest?.("input")) return;
+  if (e.code in KEYS) { e.preventDefault(); move(KEYS[e.code]); }
+  else if (e.code === "KeyZ" || e.code === "Backspace") { e.preventDefault(); undo(); }
+  else if (e.code === "KeyR") reset();
+  else if (e.code === "KeyH") useHint();
+});
+let sx = null, sy = 0;
+const stage = $("stage");
+stage.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
+stage.addEventListener("pointerup", e => {
+  if (sx == null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0));
+});
+stage.addEventListener("pointercancel", () => sx = null);
+const ro = new ResizeObserver(() => P && tab === "play" && place(false)); ro.observe(stage);
+addEventListener("resize", () => P && tab === "play" && sizeBoards());
+
+function start(d) {
+  try { save = normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { save = fresh(); }
+  let w = null, i = 0;
+  if (d && d.w) { w = WORLDS.find(x => x.id === d.w); i = d.li | 0; }
+  if (w && w.levels[i] && d.S && Array.isArray(d.S.pos) && levelOpen(w, i)) { W = w; li = i; hist = d.hist || []; S = d.S; load(w, i, true); show(d.tab || "play"); }
+  else {
+    // first unsolved open level
+    let found = null;
+    for (const wd of WORLDS) { if (!worldOpen(wd)) continue; const j = wd.levels.findIndex((_, k) => save.best[lvKey(wd, k)] == null); if (j >= 0) { found = [wd, j]; break; } }
+    load(...(found || [WORLDS[0], 0])); show("play");
+  }
+  connect();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
