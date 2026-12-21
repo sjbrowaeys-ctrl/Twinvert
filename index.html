@@ -217,9 +217,9 @@ dialog p{color:var(--mute);margin:0 0 10px}
 
   <section id="shop" hidden>
     <h2>Shop</h2>
-    <p class="note">You earn coins with stars: 10 coins for every new star. Or buy them below.</p>
+    <p class="note">You earn coins with stars: 10 coins for every new star.</p>
     <h3 style="margin-top:18px">Buy coins</h3>
-    <p class="note">Test version: nothing is charged, the coins are added for free. In the real version you pay the price shown.</p>
+    <p class="note">Buying coins is coming soon. Until then you earn coins by playing: 10 per new star and 20 for each daily challenge.</p>
     <div class="cards" id="ccards"></div>
     <h3 style="margin-top:22px">Hints and worlds</h3>
     <div class="cards" id="scards"></div>
@@ -748,7 +748,7 @@ function renderShop() {
   const items = SHOP.map(s => `<div class="card"><h3>${s.name}</h3><p>${s.desc}</p><div class="row"><span class="price"><span class="coin"></span>${s.price}</span><button class="btn2 go" type="button" data-buy="${s.id}" ${save.coins < s.price ? "disabled" : ""}>Buy</button></div></div>`);
   const worlds = WORLDS.filter(w => w.price).map(w => { const own = save.owned.worlds.includes(w.id);
     return `<div class="card">${swatch(w)}<h3>World: ${esc(w.name)}</h3><p>${esc(w.desc)} ${w.levels.length} levels.</p><div class="row"><span class="price"><span class="coin"></span>${w.price}</span>${own ? `<button class="btn2" type="button" data-playw="${w.id}">Play</button>` : `<button class="btn2 go" type="button" data-buyw="${w.id}" ${save.coins < w.price ? "disabled" : ""}>Buy</button>`}</div></div>`; });
-  $("ccards").innerHTML = PACKS.map(c => `<div class="card"><div class="row"><h3>${c.name}</h3>${c.tag ? `<span class="st">${c.tag}</span>` : ""}</div><div class="row"><span class="price"><span class="coin"></span>${c.coins}</span><span class="note">real version: € ${c.eur}</span></div><button class="btn2 go" type="button" data-pack="${c.id}">Add for free (test)</button></div>`).join("");
+  $("ccards").innerHTML = PACKS.map(c => `<div class="card"><div class="row"><h3>${c.name}</h3>${c.tag ? `<span class="st">${c.tag}</span>` : ""}</div><div class="row"><span class="price"><span class="coin"></span>${c.coins}</span><span class="note">€ ${c.eur}</span></div><button class="btn2" type="button" disabled>Coming soon</button></div>`).join("");
   $("scards").innerHTML = `<div class="card"><h3>Your hints</h3><p>${dailyLeft()} free today (2 every day) and ${save.extra} bought. Bought tokens never expire.</p></div>` + items.join("") + worlds.join("");
   $("fcards").innerHTML = FIGS.filter(f => f.price).map(f => { const own = save.owned.figs.includes(f.id);
     return `<div class="card"><div class="row"><div style="width:72px;height:72px">${figSVG(f.id, save.look.L.c)}</div><div style="width:72px;height:72px">${figSVG(f.id, save.look.R.c)}</div></div><h3>${f.name}</h3><div class="row"><span class="price"><span class="coin"></span>${f.price}</span>${own ? `<button class="btn2" type="button" data-wear="${f.id}">Choose in settings</button>` : `<button class="btn2 go" type="button" data-buyf="${f.id}" ${save.coins < f.price ? "disabled" : ""}>Buy</button>`}</div></div>`; }).join("");
@@ -998,7 +998,6 @@ $("wcards").addEventListener("click", e => {
 $("shop").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.pack) { const c = PACKS.find(x => x.id === d.pack); save.coins += c.coins; store(); toast(`${c.coins} coins added (test, free).`); renderShop(); $("coins").textContent = save.coins; }
   if (d.buy) { const s = SHOP.find(x => x.id === d.buy); buy(s.price, s.name, () => save.extra += s.give); }
   if (d.buyw) { const w = WORLDS.find(x => x.id === d.buyw); buy(w.price, `World ${w.name}`, () => save.owned.worlds.push(w.id)); }
   if (d.buyf) { const f = FIGS.find(x => x.id === d.buyf); buy(f.price, f.name, () => save.owned.figs.push(f.id)); }
