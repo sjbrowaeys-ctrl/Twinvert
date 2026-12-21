@@ -15,7 +15,12 @@ initializeApp();
 const db = getFirestore();
 setGlobalOptions({ region: "europe-west1", maxInstances: 5 });
 
-const SITE_URL = "https://sjbrowaeys-ctrl.github.io/Twinvert/";
+// where players come back after paying: the page they paid from, if it is one of ours
+const SITES = ["https://sjbrowaeys-ctrl.github.io/Twinvert/", "https://twinvert.web.app/", "https://twinvert.firebaseapp.com/"];
+const siteFor = req => {
+  const origin = req.rawRequest?.headers?.origin || "";
+  return SITES.find(u => u.startsWith(origin + "/")) || SITES[0];
+};
 const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
 const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 const CHALLENGE_COINS = 20;
@@ -114,7 +119,7 @@ exports.createCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async req => {
   const uid = signedIn(req);
   const pack = G.PACKS.find(x => x.id === req.data?.pack);
   if (!pack) throw new HttpsError("not-found", "Unknown coin pack.");
-  const stripe = new Stripe(STRIPE_SECRET_KEY.value());
+  const stripe = new Stripe(STRIPE_SECRET_KEY.value()), site = siteFor(req);
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     line_items: [{
@@ -123,8 +128,8 @@ exports.createCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async req => {
     }],
     client_reference_id: uid,
     metadata: { uid, pack: pack.id },
-    success_url: `${SITE_URL}?paid=ok`,
-    cancel_url: `${SITE_URL}?paid=cancel`,
+    success_url: `${site}?paid=ok`,
+    cancel_url: `${site}?paid=cancel`,
   });
   return { url: session.url };
 });

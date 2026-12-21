@@ -1,4 +1,9 @@
 {
+  "hosting": {
+    "site": "twinvert",
+    "public": ".",
+    "ignore": ["firebase.json", ".firebaserc", "firestore.rules", "README.md", "SETUP.md", "functions/**", "tools/**", "**/.*", "**/node_modules/**"]
+  },
   "firestore": { "rules": "firestore.rules" },
   "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", "test.js", ".git"] }]
 }

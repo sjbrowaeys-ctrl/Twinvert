@@ -1,7 +1,10 @@
 # Twinvert setup
 
-The game is a static page (`index.html`) hosted on GitHub Pages:
-https://sjbrowaeys-ctrl.github.io/Twinvert/
+The game is a static page (`index.html`). It is hosted in two places:
+- Firebase Hosting: https://twinvert.web.app/ (`firebase deploy --only hosting` after changes)
+- GitHub Pages: https://sjbrowaeys-ctrl.github.io/Twinvert/ (updates by itself on every push)
+
+Both domains must be listed under Authentication > Settings > Authorized domains.
 
 Firebase (project `twinvert-95323`) adds Google sign-in, leaderboards, the coin wallet and Stripe payments.
 
