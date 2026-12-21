@@ -1,0 +1,160 @@
+// Twinvert server: the coin wallet and Stripe payments.
+// Coins, bought hint tokens, worlds and characters live in wallets/{uid}. Only these functions
+// write there (see firestore.rules), so players can't give themselves coins.
+"use strict";
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+const { setGlobalOptions } = require("firebase-functions/v2");
+const { defineSecret } = require("firebase-functions/params");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const Stripe = require("stripe");
+const V = require("./verify");
+const { G } = V;
+
+initializeApp();
+const db = getFirestore();
+setGlobalOptions({ region: "europe-west1", maxInstances: 5 });
+
+const SITE_URL = "https://sjbrowaeys-ctrl.github.io/Twinvert/";
+const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
+const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
+const CHALLENGE_COINS = 20;
+const START_FIGS = ["blob", "rond"];
+
+const fresh = () => ({ coins: 0, extra: 0, worlds: [], figs: START_FIGS.slice(), best: {}, claims: {} });
+const signedIn = req => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first.");
+  return req.auth.uid;
+};
+// read, change and save a wallet in one transaction
+function withWallet(uid, fn) {
+  const ref = db.doc(`wallets/${uid}`);
+  return db.runTransaction(async t => {
+    const sn = await t.get(ref);
+    const w = Object.assign(fresh(), sn.exists ? sn.data() : {});
+    const out = fn(w);
+    w.t = Date.now();
+    t.set(ref, w);
+    return Object.assign({ coins: w.coins, extra: w.extra }, out);
+  });
+}
+const cents = pack => Math.round(Number(pack.eur) * 100);
+
+// Stars earned in normal levels: the client sends its moves, the server replays them.
+exports.claimLevels = onCall(async req => {
+  const uid = signedIn(req);
+  const items = Array.isArray(req.data?.items) ? req.data.items.slice(0, 80) : [];
+  const checked = items.map(it => {
+    const f = V.levelByKey(it && it.k);
+    return f && V.solves(f.lv, it.p) ? { k: it.k, n: it.p.length, ...f } : null;
+  }).filter(Boolean);
+  return withWallet(uid, w => {
+    let gain = 0;
+    for (const c of checked) {
+      if (c.world.price && !w.worlds.includes(c.world.id)) continue;
+      const prev = w.best[c.k];
+      gain += Math.max(0, V.stars(c.lv, c.n) - V.stars(c.lv, prev)) * G.COINS_PER_STAR;
+      if (prev == null || c.n < prev) w.best[c.k] = c.n;
+    }
+    w.coins += gain;
+    return { gain };
+  });
+});
+
+// 20 coins for the first daily puzzle and the first time race of the day.
+exports.claimChallenge = onCall({ timeoutSeconds: 120, memory: "512MiB" }, async req => {
+  const uid = signedIn(req);
+  const { type, date } = req.data || {};
+  if (type !== "daily" && type !== "race") throw new HttpsError("invalid-argument", "Unknown challenge.");
+  if (!V.dateIsCurrent(date)) throw new HttpsError("failed-precondition", "That challenge is not from today.");
+  const snap = await db.doc(`wallets/${uid}`).get();
+  if (snap.exists && snap.data().claims?.[type] === date) return { gain: 0, coins: snap.data().coins };
+  const ok = type === "daily" ? V.solvesDaily(date, req.data.path) : V.solvesRace(date, req.data.paths);
+  if (!ok) throw new HttpsError("invalid-argument", "Those moves don't solve today's challenge.");
+  return withWallet(uid, w => {
+    if (w.claims[type] === date) return { gain: 0 };
+    w.claims[type] = date;
+    w.coins += CHALLENGE_COINS;
+    return { gain: CHALLENGE_COINS };
+  });
+});
+
+// Spend coins on hint tokens, worlds or characters.
+exports.buy = onCall(async req => {
+  const uid = signedIn(req);
+  const { kind, id } = req.data || {};
+  const item = kind === "hint" ? G.SHOP.find(x => x.id === id)
+    : kind === "world" ? G.WORLDS.find(x => x.id === id && x.price)
+    : kind === "fig" ? G.FIGS.find(x => x.id === id && x.price) : null;
+  if (!item) throw new HttpsError("not-found", "That item doesn't exist.");
+  return withWallet(uid, w => {
+    if (kind === "world" && w.worlds.includes(id)) return { bought: false, owned: true };
+    if (kind === "fig" && w.figs.includes(id)) return { bought: false, owned: true };
+    if (w.coins < item.price) throw new HttpsError("failed-precondition", `You need ${item.price - w.coins} more coins.`);
+    w.coins -= item.price;
+    if (kind === "hint") w.extra += item.give;
+    if (kind === "world") w.worlds.push(id);
+    if (kind === "fig") w.figs.push(id);
+    return { bought: true };
+  });
+});
+
+// A bought hint token was used (the 2 free daily hints stay in the browser).
+exports.useHint = onCall(async req => {
+  const uid = signedIn(req);
+  return withWallet(uid, w => {
+    if (w.extra <= 0) throw new HttpsError("failed-precondition", "No bought hint tokens left.");
+    w.extra -= 1;
+    return {};
+  });
+});
+
+// Start a Stripe payment for a coin pack. The page sends the player to the returned url.
+exports.createCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async req => {
+  const uid = signedIn(req);
+  const pack = G.PACKS.find(x => x.id === req.data?.pack);
+  if (!pack) throw new HttpsError("not-found", "Unknown coin pack.");
+  const stripe = new Stripe(STRIPE_SECRET_KEY.value());
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    line_items: [{
+      quantity: 1,
+      price_data: { currency: "eur", unit_amount: cents(pack), product_data: { name: `Twinvert: ${pack.name} (${pack.coins} coins)` } },
+    }],
+    client_reference_id: uid,
+    metadata: { uid, pack: pack.id },
+    success_url: `${SITE_URL}?paid=ok`,
+    cancel_url: `${SITE_URL}?paid=cancel`,
+  });
+  return { url: session.url };
+});
+
+// Stripe calls this after a payment. Coins are added once per payment, only when Stripe signed the message.
+exports.stripeWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET] }, async (req, res) => {
+  const stripe = new Stripe(STRIPE_SECRET_KEY.value());
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(req.rawBody, req.headers["stripe-signature"], STRIPE_WEBHOOK_SECRET.value());
+  } catch (e) {
+    res.status(400).send("Bad signature");
+    return;
+  }
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const s = event.data.object;
+    const pack = G.PACKS.find(x => x.id === s.metadata?.pack);
+    const uid = s.metadata?.uid;
+    if (s.payment_status === "paid" && pack && uid && s.currency === "eur" && s.amount_total === cents(pack)) {
+      const payRef = db.doc(`payments/${s.id}`), walRef = db.doc(`wallets/${uid}`);
+      await db.runTransaction(async t => {
+        const [p, wsn] = await Promise.all([t.get(payRef), t.get(walRef)]);
+        if (p.exists) return; // already credited
+        const w = Object.assign(fresh(), wsn.exists ? wsn.data() : {});
+        w.coins += pack.coins;
+        w.t = Date.now();
+        t.set(payRef, { uid, pack: pack.id, coins: pack.coins, amount: s.amount_total, at: FieldValue.serverTimestamp() });
+        t.set(walRef, w);
+      });
+    }
+  }
+  res.json({ received: true });
+});

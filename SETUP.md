@@ -1,31 +1,58 @@
-# Twinvert
+# Twinvert setup
 
-A mirror maze puzzle game: steer two characters through two side-by-side mazes at once. Lefty moves the way you press, Righty does everything mirrored. Get both onto their exits at the same time.
+The game is a static page (`index.html`) hosted on GitHub Pages:
+https://sjbrowaeys-ctrl.github.io/Twinvert/
 
-Everything runs in the browser from `index.html`. No build step.
+Firebase (project `twinvert-95323`) adds Google sign-in, leaderboards, the coin wallet and Stripe payments.
 
-## Run it locally
+## Files
 
-Open `index.html` in a browser, or serve the folder:
+- `index.html`: the whole game.
+- `firebase-config.js`: the Firebase web config (public by design).
+- `firestore.rules`: database security rules.
+- `functions/`: the server (Cloud Functions, region europe-west1).
+  - `index.js`: the wallet (`claimLevels`, `claimChallenge`, `buy`, `useHint`) and Stripe (`createCheckout`, `stripeWebhook`).
+  - `verify.js`: replays a player's moves with the real rules before coins are given.
+  - `game.js`: levels, prices and rules, generated from `index.html`. After changing levels, prices or rules, run `node tools/build-functions.mjs` and deploy the functions again.
+  - `test.js`: `npm test` inside `functions/` checks that all levels and today's challenges verify.
 
-```
-npx serve .
-```
+## How coins work
 
-## Accounts and leaderboards (Firebase)
+Coins, bought hint tokens, bought worlds and characters are stored in `wallets/{uid}`. Players can read their own wallet, but only the functions can change it:
 
-1. Create a project at https://console.firebase.google.com and add a **Web app**.
-2. Paste its config into `firebase-config.js` (`window.FIREBASE_CONFIG = { apiKey: ..., projectId: ..., ... }`).
-3. In **Authentication**, enable the **Google** sign-in provider and add your site's domain under *Authorized domains*.
-4. In **Firestore Database**, create a database and publish the rules from `firestore.rules`.
+- Stars give coins only after the server replays the moves of the level.
+- The daily puzzle and time race give 20 coins once per day, also after replaying the moves.
+- Shop purchases are checked against the server's prices.
+- Coin packs are paid with Stripe Checkout. Stripe calls `stripeWebhook`, which checks Stripe's signature and the amount, and adds the coins once per payment (`payments/{sessionId}`).
 
-Without a config the game still works fully; progress is then stored only in the browser.
+Without signing in the game still works, but the shop needs an account. Stars earned while signed out are turned into coins after signing in.
 
-## Hosting
+## First deploy
 
-Any static host works (Netlify, Vercel, Cloudflare Pages, Firebase Hosting). Point it at this folder with no build command.
+1. Firebase console: switch the project to the **Blaze** plan and set a budget alert.
+2. Firebase console: Authentication > Sign-in method > enable **Google**. Under Settings > Authorized domains, add `sjbrowaeys-ctrl.github.io`.
+3. Firebase console: create the **Firestore** database (production mode, e.g. europe-west1).
+4. On your computer: install Node.js LTS, then:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   git clone https://github.com/sjbrowaeys-ctrl/Twinvert
+   cd Twinvert/functions
+   npm install
+   cd ..
+   firebase functions:secrets:set STRIPE_SECRET_KEY      (paste the Stripe secret key, sk_test_... first)
+   firebase functions:secrets:set STRIPE_WEBHOOK_SECRET  (type "later" for now)
+   firebase deploy --only functions,firestore:rules
+   ```
+5. Stripe dashboard > Developers > Webhooks > Add endpoint:
+   - URL: `https://europe-west1-twinvert-95323.cloudfunctions.net/stripeWebhook`
+   - Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`
+6. Copy the endpoint's signing secret (`whsec_...`), then:
+   ```
+   firebase functions:secrets:set STRIPE_WEBHOOK_SECRET
+   firebase deploy --only functions
+   ```
+7. Test a purchase with card `4242 4242 4242 4242` (any future date, any CVC).
+8. Going live: in Stripe switch to live mode, repeat steps 4 (only the two `secrets:set` lines, with `sk_live_...`), 5 and 6 with the live keys, and deploy again.
 
-## Still to do before a public launch
-
-- The coin packs in the shop are free test buttons. Real payments need a payment provider (for example Stripe or Mollie) and a small server function that adds coins only after a successful payment.
-- Coins and purchases are stored by the client, so a determined player could edit them. Move them to a server function when real money is involved.
+Enable Bancontact and other methods under Stripe > Settings > Payment methods. Checkout shows the methods that are switched on there.

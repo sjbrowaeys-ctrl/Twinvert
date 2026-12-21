@@ -5,6 +5,16 @@ service cloud.firestore {
     match /data/users/{uid}/{doc=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Coins, bought hint tokens, worlds and characters: the player can read them,
+    // but only the server (Cloud Functions) can change them.
+    match /wallets/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    // Stripe payments, only for the server.
+    match /payments/{id} {
+      allow read, write: if false;
+    }
     // Leaderboards: everyone can read, each player writes only their own row.
     match /ranking/{uid} {
       allow read: if true;

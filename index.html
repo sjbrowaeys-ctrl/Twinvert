@@ -129,6 +129,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 </head>
 <body>
@@ -217,9 +218,9 @@ dialog p{color:var(--mute);margin:0 0 10px}
 
   <section id="shop" hidden>
     <h2>Shop</h2>
-    <p class="note">You earn coins with stars: 10 coins for every new star.</p>
+    <p class="note">You earn coins with stars: 10 coins for every new star, and 20 for each daily challenge. <span id="shopacct"></span></p>
     <h3 style="margin-top:18px">Buy coins</h3>
-    <p class="note">Buying coins is coming soon. Until then you earn coins by playing: 10 per new star and 20 for each daily challenge.</p>
+    <p class="note">Payments are handled securely by Stripe (card, Bancontact and more). Your coins are added to your account right after paying.</p>
     <div class="cards" id="ccards"></div>
     <h3 style="margin-top:22px">Hints and worlds</h3>
     <div class="cards" id="scards"></div>
@@ -399,7 +400,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- saved progress ----------
-const fresh = () => ({best:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
+const fresh = () => ({best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
 let save = fresh();
 function normalize(s) {
   const f = fresh(); s = Object.assign(f, s || {});
@@ -422,7 +423,7 @@ function store() {
 
 // ---------- rules ----------
 let mode = null, runT0 = 0, race = null, tick = null;
-let W = WORLDS[0], li = 0, P, hist = [], S, won = false, look = [[0,1],[0,1]], hintLeft = 0, hintDir = -1, tab = "play";
+let W = WORLDS[0], li = 0, P, hist = [], moves = [], S, won = false, look = [[0,1],[0,1]], hintLeft = 0, hintDir = -1, tab = "play";
 const lvKey = (w, i) => `${w.id}-${i}`;
 const lvById = k => { const [w, i] = k.split("-"); const wd = WORLDS.find(x => x.id === w); return wd && wd.levels[+i]; };
 function starsFor(k, n) { const lv = lvById(k); if (!lv || n == null) return 0; return n <= lv.min ? 3 : n <= Math.ceil(lv.min * 1.4) ? 2 : 1; }
@@ -652,6 +653,7 @@ function load(w, i, keep) {
   W = w; li = i; won = false; look = [[0,1],[0,1]]; hintLeft = 0; hintDir = -1;
   P = parse(W.levels[li]);
   if (!keep) { hist = []; S = init(P); }
+  if (moves.length !== hist.length) moves = [];
   build(); snap();
 }
 function bump(i, dx, dy) {
@@ -669,13 +671,13 @@ function move(d) {
   if (!r.moved[0]) bump(0, ...look[0]);
   if (!r.moved[1]) bump(1, ...look[1]);
   if (!r.moved[0] && !r.moved[1]) { place(); return; }
-  hist.push(S); S = r.s;
+  hist.push(S); moves.push(d); S = r.s;
   if (r.flip) toast(S.m ? "Twist tile! Righty now mirrors up and down." : "Twist tile! Righty mirrors left and right again.");
   if (hintLeft > 0) { if (d === hintDir) hintLeft--; else hintLeft = 0; }
   if (atExits(P, S)) finish();
   else if (mode === "race" && hist.length >= W.levels[li].limit) {
     toast(`Move limit of ${W.levels[li].limit} reached. This level restarts.`);
-    hist = []; S = init(P); place(false); snap(); return;
+    hist = []; moves = []; S = init(P); place(false); snap(); return;
   }
   refreshHint();
   if (hintDir < 0 && !won) $("hint").textContent = W.levels[li].hint;
@@ -687,9 +689,11 @@ function finish() {
   if (mode === "race") return finishRace();
   const k = lvKey(W, li), n = hist.length, prev = save.best[k];
   const before = starsFor(k, prev), s = starsFor(k, n);
-  if (prev == null || n < prev) save.best[k] = n;
+  const path = moves.length === n ? moves.join("") : null;
+  if (prev == null || n < prev) { save.best[k] = n; if (path) save.paths[k] = path; }
   const gain = Math.max(0, s - before) * COINS_PER_STAR;
   save.coins += gain; store();
+  if (gain && path) claimLevels([{k, p: path}]);
   const m = W.levels[li].min;
   $("wstars").innerHTML = starTxt(s);
   $("wt").textContent = s === 3 ? "Perfectly mirrored!" : "Solved!";
@@ -701,14 +705,14 @@ function finish() {
   setTimeout(() => { try { $("win").showModal(); } catch (e) {} $("next").focus(); }, 520);
 }
 function undo() { if (!hist.length || $("win").open) return;
-  if (mode === "daily") { $("hint").textContent = "No undo in the daily puzzle. You can restart, but the clock keeps running."; return; } won = false; S = hist.pop(); refreshHint(); place(); snap(); }
-function reset() { if ($("win").open || (mode === "daily" && won)) return; won = false; hist = []; S = init(P); look = [[0,1],[0,1]]; refreshHint(); place(); snap(); }
+  if (mode === "daily") { $("hint").textContent = "No undo in the daily puzzle. You can restart, but the clock keeps running."; return; } won = false; S = hist.pop(); moves.pop(); refreshHint(); place(); snap(); }
+function reset() { if ($("win").open || (mode === "daily" && won)) return; won = false; hist = []; moves = []; S = init(P); look = [[0,1],[0,1]]; refreshHint(); place(); snap(); }
 function useHint() {
   if (tab !== "play" || won || $("win").open || hintLeft > 0) return;
   if (mode) { $("hint").textContent = "Hints are off in challenges."; return; }
   if (bestDir(P, S) < 0) { $("hint").textContent = "You can't win from here. Undo a few moves or restart."; return; }
   if (tokens() <= 0) { $("hint").textContent = "You're out of hint tokens. You get 2 new ones tomorrow, or buy some in the shop."; return; }
-  if (dailyLeft() > 0) save.hints.left--; else save.extra--;
+  if (dailyLeft() > 0) save.hints.left--; else { save.extra--; if (uid && fns) call("useHint").catch(() => {}); }
   store();
   hintLeft = HINT_MOVES; refreshHint();
   $("hint").textContent = `Follow the arrows: the best next ${HINT_MOVES} moves.`;
@@ -740,15 +744,26 @@ function renderWorlds() {
         return `<button type="button" data-w="${w.id}" data-i="${i}" class="${W === w && li === i ? "cur" : ""}" ${ok ? "" : "disabled"} aria-label="${esc(w.name)} level ${i + 1}">${i + 1}<span class="st">${ok ? starTxt(starsFor(k, save.best[k])) : "–"}</span></button>`; }).join("")}</div>` : lock}</div>`;
   }).join("");
 }
-function buy(price, label, fn) {
+async function buy(kind, id, price, label) {
+  if (!uid || !fns) { toast("Sign in under Settings to use the shop."); return; }
   if (save.coins < price) { toast(`You need ${price - save.coins} more coins.`); return; }
-  save.coins -= price; fn(); store(); toast(`${label} bought!`); $("coins").textContent = save.coins; renderShop();
+  shopBusy = true; renderShop();
+  try { await call("buy", {kind, id}); toast(`${label} bought!`); }
+  catch (e) { toast(e.message || "Buying didn't work. Please try again."); }
+  shopBusy = false; renderShop();
+}
+async function buyPack(id, btn) {
+  if (!uid || !fns) { toast("Sign in under Settings to buy coins."); return; }
+  btn.disabled = true; btn.textContent = "Opening payment...";
+  try { const r = await call("createCheckout", {pack: id}); location.href = r.url; }
+  catch (e) { toast("The payment page couldn't open. Please try again."); renderShop(); }
 }
 function renderShop() {
   const items = SHOP.map(s => `<div class="card"><h3>${s.name}</h3><p>${s.desc}</p><div class="row"><span class="price"><span class="coin"></span>${s.price}</span><button class="btn2 go" type="button" data-buy="${s.id}" ${save.coins < s.price ? "disabled" : ""}>Buy</button></div></div>`);
   const worlds = WORLDS.filter(w => w.price).map(w => { const own = save.owned.worlds.includes(w.id);
     return `<div class="card">${swatch(w)}<h3>World: ${esc(w.name)}</h3><p>${esc(w.desc)} ${w.levels.length} levels.</p><div class="row"><span class="price"><span class="coin"></span>${w.price}</span>${own ? `<button class="btn2" type="button" data-playw="${w.id}">Play</button>` : `<button class="btn2 go" type="button" data-buyw="${w.id}" ${save.coins < w.price ? "disabled" : ""}>Buy</button>`}</div></div>`; });
-  $("ccards").innerHTML = PACKS.map(c => `<div class="card"><div class="row"><h3>${c.name}</h3>${c.tag ? `<span class="st">${c.tag}</span>` : ""}</div><div class="row"><span class="price"><span class="coin"></span>${c.coins}</span><span class="note">€ ${c.eur}</span></div><button class="btn2" type="button" disabled>Coming soon</button></div>`).join("");
+  $("ccards").innerHTML = PACKS.map(c => `<div class="card"><div class="row"><h3>${c.name}</h3>${c.tag ? `<span class="st">${c.tag}</span>` : ""}</div><div class="row"><span class="price"><span class="coin"></span>${c.coins}</span></div><button class="btn2 go" type="button" data-pack="${c.id}" ${shopBusy ? "disabled" : ""}>Buy for € ${c.eur}</button></div>`).join("");
+  $("shopacct").textContent = uid ? "" : "Sign in under Settings to use the shop: your coins and purchases are kept safe in your account.";
   $("scards").innerHTML = `<div class="card"><h3>Your hints</h3><p>${dailyLeft()} free today (2 every day) and ${save.extra} bought. Bought tokens never expire.</p></div>` + items.join("") + worlds.join("");
   $("fcards").innerHTML = FIGS.filter(f => f.price).map(f => { const own = save.owned.figs.includes(f.id);
     return `<div class="card"><div class="row"><div style="width:72px;height:72px">${figSVG(f.id, save.look.L.c)}</div><div style="width:72px;height:72px">${figSVG(f.id, save.look.R.c)}</div></div><h3>${f.name}</h3><div class="row"><span class="price"><span class="coin"></span>${f.price}</span>${own ? `<button class="btn2" type="button" data-wear="${f.id}">Choose in settings</button>` : `<button class="btn2 go" type="button" data-buyf="${f.id}" ${save.coins < f.price ? "disabled" : ""}>Buy</button>`}</div></div>`; }).join("");
@@ -798,25 +813,58 @@ function renderAcct() {
     syncState === "fout" ? "Saving to your account failed. Your progress is still on this device." :
     syncState === "bezig" ? "Saving..." : "Stars, coins, purchases and characters are saved to your account and available on your other devices.";
 }
-let auth = null;
+let auth = null, fns = null, wallet = null, walletOff = null, shopBusy = false;
+// coins, bought hints, worlds and characters live on the server (wallets/{uid}) and only change through these calls
+const call = async (name, data) => (await fns.httpsCallable(name)(data || {})).data;
+function applyWallet() {
+  if (!uid || !wallet) return;
+  save.coins = wallet.coins || 0; save.extra = wallet.extra || 0;
+  save.owned = {worlds: (wallet.worlds || []).slice(), figs: [...new Set(["blob", "rond", ...(wallet.figs || [])])]};
+  for (const [k, v] of Object.entries(wallet.best || {})) if (save.best[k] == null || v < save.best[k]) save.best[k] = v;
+  for (const side of ["L", "R"]) if (!save.owned.figs.includes(save.look[side].s)) save.look[side].s = "blob";
+  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+  $("coins").textContent = save.coins;
+  if (tab === "shop") renderShop();
+  if (tab === "worlds") renderWorlds();
+  if (tab === "settings") renderSettings();
+  if (tab === "play") place(false);
+}
+async function claimLevels(items) {
+  if (!uid || !fns || !items.length) return;
+  for (let i = 0; i < items.length; i += 80) { try { await call("claimLevels", {items: items.slice(i, i + 80)}); } catch (e) {} }
+}
+async function claimChallenge(data) { if (uid && fns) { try { await call("claimChallenge", data); } catch (e) {} } }
+// stars earned before signing in (or on another device) are checked and turned into coins once
+function claimAllLevels() { claimLevels(Object.entries(save.paths || {}).filter(([k]) => !wallet || !wallet.best || wallet.best[k] == null || save.best[k] < wallet.best[k]).map(([k, p]) => ({k, p}))); }
 function connect() {
   const cfg = window.FIREBASE_CONFIG;
   if (!cfg || !window.firebase) { renderAcct(); return; }
   try {
     firebase.initializeApp(cfg);
     db = firebase.firestore(); auth = firebase.auth();
+    fns = firebase.functions ? firebase.app().functions("europe-west1") : null;
   } catch (e) { db = null; renderAcct(); return; }
   watchRank(); watchChal();
   auth.onAuthStateChanged(async u => {
     uid = u ? u.uid : null; me = u ? u.displayName : null;
     docRef = uid ? db.doc(`data/users/${uid}/progress`) : null;
+    if (walletOff) { walletOff(); walletOff = null; }
+    wallet = null;
+    if (uid) {
+      let first = true;
+      walletOff = db.doc(`wallets/${uid}`).onSnapshot(sn => {
+        wallet = sn.exists ? sn.data() : {coins: 0, extra: 0, worlds: [], figs: [], best: {}};
+        applyWallet();
+        if (first) { first = false; claimAllLevels(); }
+      }, () => {});
+    }
     lastRank = ""; lastChal = "";
     if (uid && !save.nick && me) { save.nick = me.split(" ")[0].slice(0, 20); }
     if (uid && save.sync !== false) {
       try {
         const sn = await docRef.get();
         if (sn.exists) {
-          save = merge(save, sn.data());
+          save = merge(save, sn.data()); applyWallet();
           try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
           const w = W, i = li; if (!mode && !won && !hist.length) load(w, i); else place(false);
         }
@@ -836,6 +884,13 @@ $("signin").addEventListener("click", async () => {
   catch (e) { toast("Signing in didn't work. Please try again."); }
 });
 $("signout").addEventListener("click", () => auth && auth.signOut());
+{
+  const paid = new URLSearchParams(location.search).get("paid");
+  if (paid) {
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => toast(paid === "ok" ? "Thank you! Your coins are added to your account in a moment." : "Payment cancelled. Nothing was charged."), 600);
+  }
+}
 
 // ---------- daily level and time race ----------
 const cache = {};
@@ -871,7 +926,7 @@ function startDaily() {
   if (save.dailyRun && save.dailyRun.date === today()) { runT0 = save.dailyRun.t0; startTick(); }
   show("play");
 }
-function startRace() { const w = raceWorld(); race = {t0: 0}; mode = "race"; load(w, 0); show("play"); }
+function startRace() { const w = raceWorld(); race = {t0: 0, paths: []}; mode = "race"; load(w, 0); show("play"); }
 function finishDaily() {
   runEnd = Date.now(); clearInterval(tick);
   const n = hist.length, ms = runEnd - runT0, d = today(), lv = W.levels[0];
@@ -879,6 +934,7 @@ function finishDaily() {
   const gain = 20; save.coins += gain;
   save.daily = {date: d, moves: n, ms}; save.dailyRun = null;
   store(); pushChal();
+  if (moves.length === n) claimChallenge({type: "daily", date: d, path: moves.join("")});
   const s = n <= lv.min ? 3 : n <= Math.ceil(lv.min * 1.4) ? 2 : 1;
   $("wstars").innerHTML = starTxt(s);
   $("wt").textContent = "Daily puzzle solved!";
@@ -887,6 +943,7 @@ function finishDaily() {
   setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 520);
 }
 function finishRace() {
+  (race.paths = race.paths || [])[li] = moves.join("");
   if (li < RACE_LEVELS - 1) { toast(`Level ${li + 1} solved!`); setTimeout(() => load(W, li + 1), 350); return; }
   const ms = Date.now() - race.t0, d = today(); clearInterval(tick);
   const prev = save.race && save.race.date === d ? save.race : null;
@@ -895,6 +952,7 @@ function finishRace() {
   if (!prev) { gain = 20; save.coins += gain; }
   if (better) save.race = {date: d, ms};
   store(); pushChal();
+  if (gain) claimChallenge({type: "race", date: d, paths: race.paths.slice()});
   $("wstars").innerHTML = "";
   $("wt").textContent = better ? "New race record!" : "Finish!";
   $("wmsg").textContent = `5 levels in ${fmtMs(ms)}.` + (gain ? ` You earn ${gain} coins.` : "") + (prev && !better ? ` Your best today: ${fmtMs(prev.ms)}.` : "");
@@ -998,9 +1056,10 @@ $("wcards").addEventListener("click", e => {
 $("shop").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.buy) { const s = SHOP.find(x => x.id === d.buy); buy(s.price, s.name, () => save.extra += s.give); }
-  if (d.buyw) { const w = WORLDS.find(x => x.id === d.buyw); buy(w.price, `World ${w.name}`, () => save.owned.worlds.push(w.id)); }
-  if (d.buyf) { const f = FIGS.find(x => x.id === d.buyf); buy(f.price, f.name, () => save.owned.figs.push(f.id)); }
+  if (d.buy) { const s = SHOP.find(x => x.id === d.buy); buy("hint", s.id, s.price, s.name); }
+  if (d.buyw) { const w = WORLDS.find(x => x.id === d.buyw); buy("world", w.id, w.price, `World ${w.name}`); }
+  if (d.buyf) { const f = FIGS.find(x => x.id === d.buyf); buy("fig", f.id, f.price, f.name); }
+  if (d.pack) buyPack(d.pack, b);
   if (d.playw) { load(WORLDS.find(x => x.id === d.playw), 0); show("play"); }
   if (d.wear) show("settings");
 });
