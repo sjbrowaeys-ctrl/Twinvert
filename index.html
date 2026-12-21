@@ -263,11 +263,21 @@ dialog p{color:var(--mute);margin:0 0 10px}
 const WORLDS = [
  {id:"w1", name:"Basics", desc:"Walls and exits: learn to mirror.", price:0, needs:null,
   th:{warm:"#2b1710",cool:"#0c2229",wf:"#3d2318",cf:"#123540",ww:"#ff8a4c",cw:"#36c6d6"}, levels:[
-  {L:["..E..",".#.#.",".....",".#.#.","P...."],R:["..E..",".#.#.",".....",".#.#.","....P"],min:6,hint:"Righty is your mirror image: when you go right, Righty goes left. Bring both to their glowing exit."},
+  {L:["...", "..E", ".P."],R:["E..", ".P.", "..."],min:2,hint:"Righty is your mirror image: when you go right, Righty goes left. Bring both to their glowing exit."},
+  {L:["...", "#.E", "P.."],R:["E..", "..P", "..."],min:3,hint:"Both move at the same time. Find a path that works for both of them."},
+  {L:["#...", "P...", ".E..", "..##"],R:[".P..", "..E.", "....", "#..."],min:4,hint:"The exits aren't mirrored this time. Let a wall or the edge stop one character while the other keeps going."},
   {L:["E..#.",".#...","..P..",".#.#.","....."],R:["..E#.","...#.","..P#.","...#.","....."],min:4,hint:"A wall stops one character while the other keeps walking. That's how you shift them against each other."},
+  {L:["..#P", ".#..", ".#E.", "...."],R:[".E#.", "#P..", "#...", ".#.."],min:5,hint:"Bump one character against a wall to line them up."},
+  {L:["..E..",".#.#.",".....",".#.#.","P...."],R:["..E..",".#.#.",".....",".#.#.","....P"],min:6,hint:"A bigger maze. Look for walls on both sides."},
+  {L:["...E.", "....#", "#P##.", ".##..", ".##.."],R:[".....", "E.P..", "..#.#", "#....", "....."],min:6,hint:"The edge of the maze works like a wall too."},
+  {L:[".....", ".....", "..E..", ".#P..", "#...."],R:["..E.#", "#.#..", ".....", "...P.", "....."],min:7,hint:"Take your time: count the steps each one still needs."},
   {L:["EP...","....#","..#..",".#...","#..#."],R:["...#.","#.##.","..P..","#.E.#",".#.#."],min:8,hint:"You can walk over an exit. You only win when both stand on theirs at the same time."},
+  {L:[".#.P.", "E....", "#....", ".....", ".#..."],R:["..#.#", "..P..", "..#..", "#.#..", ".E..#"],min:8,hint:"Sometimes one character has to wait against a wall for several moves."},
+  {L:["#.#...", ".#.##.", "....##", "#.....", ".P##.E", ".#...."],R:["##..#.", ".#.#..", ".....P", "......", "E.....", ".....#"],min:9,hint:"Six by six: more room and more choices."},
+  {L:[".##...", "....#.", "......", ".....P", ".#....", "..E..#"],R:["...#..", "#.##..", ".....P", "...E..", "......", "###..."],min:10,hint:"Look where Righty has to go first, then plan Lefty's path."},
   {L:["..#..#","...#.#","...#..","..###.","...#E.",".#..P."],R:["......","......","....#.","......",".....#","#.EP.."],min:11,hint:"Sometimes you have to go the wrong way first to line them up."},
-  {L:[".#.#..P","#......","###..#E","....#.#",".#..#.#","..#....","......."],R:[".##.#..",".E#....","P....#.","#.#.##.",".......",".###...","#....#."],min:14,hint:"The first big maze. Look for walls to push against."}]},
+  {L:["...#.#", ".....#", "...E##", "......", "......", "..P..."],R:[".....#", ".#.E..", "##.#.#", "....#.", "#.....", ".#..#P"],min:12,hint:"Almost there. Use everything you've learned."},
+  {L:[".#.#..P","#......","###..#E","....#.#",".#..#.#","..#....","......."],R:[".##.#..",".E#....","P....#.","#.#.##.",".......",".###...","#....#."],min:14,hint:"The final test of this world. Look for walls to push against."}]},
  {id:"w2", name:"Buttons and doors", desc:"A button on one side opens a door on the other.", price:0, needs:"w1",
   th:{warm:"#33141c",cool:"#0f1c33",wf:"#4a1f2a",cf:"#1a2d4d",ww:"#ff6b6b",cw:"#5b8cff"}, levels:[
   {L:["#....",".#..#","E....",".P...",".a#.."],R:[".#...","E#.#.","AP...","#.#..","....#"],min:9,hint:"New: a button on the left opens the pink door on the right, but only while Lefty stands on it."},
@@ -275,62 +285,62 @@ const WORLDS = [
   {L:["..#...",".....#","....E.",".....P",".###.#","#a...."],R:["##..#.","###...","..PA..","#.#E.#","#..#.#","#.###."],min:14,hint:"The door only has to be open the moment you step through. After that the button can be released."},
   {L:["..#....","##.....","##..#.#","P.#.#..",".B..aE.","..#....","..#..##"],R:["...#.#.",".##..b.","#...#.#",".#..#..","..##...","###..P.","..EA..#"],min:15,hint:"Two colours: the pink button on the left opens the right side, the green button on the right opens the left side."},
   {L:["#.##.##",".#.####","##.....","#.#..#.","#.#...#","...#..E",".P..Ba#"],R:[".##....","#...b..",".#....#","#EA.#..","##....#","..#....",".#.P..."],min:19,hint:"They take turns helping each other."}]},
- {id:"w3", name:"Ice Cave", desc:"On ice you slide until you bump into something.", price:120, needs:null,
+ {id:"w3", name:"Ice Cave", desc:"On ice you slide until you bump into something.", price:100, needs:null,
   th:{warm:"#2a1c22",cool:"#08202e",wf:"#3b2a33",cf:"#123a50",ww:"#ffa07a",cw:"#a8ecff"}, levels:[
   {L:["~#.~.","~#..#",".~~PE","..~~#","....#"],R:["#~~.#",".~#~.","#~.#.",".PE~~","...~#"],min:8,hint:"New: ice. Step on ice and you slide until you hit something or reach the end of the ice."},
   {L:["..#E~P","..~~~#","~..~..",".~....","~.~.~.",".#.~~."],R:[".#....","EP#~~~",".~#~..",".~....","#~#~.#",".~...~"],min:10,hint:"Sliding goes far. Use walls as brakes."},
   {L:["#.~..~","#.#~#.","...#~~","#..~~#","EP#~~#","...~.."],R:["~#~~..",".~~##.","E~..~.","P~.~.~","#...~#","~.~.##"],min:11,hint:"While one slides, the other takes just one step."},
   {L:["#...~~~","#.~~#~E","~..~~~P","...~~.~","~#~.~..","~~#...#",".#.#~.."],R:[".~.#.~~","~......","~.#~..#",".~.#.~~","~E#...~","#.##~..","~~P~..#"],min:14,hint:"Check where each ice path ends before you step."},
   {L:[".#~.E..",".P...~#","~~.##~.","~~.#.~.","~~#..~#",".~.#~#.","~.~#.#."],R:["#..#.~#","#.##.~~","~~.....","..~.##.","#..~P..","##~##E.","....~##"],min:18,hint:"The deepest tunnel of the cave."}]},
- {id:"w4", name:"Night Garden", desc:"Ice, buttons and doors mixed together, under the stars.", price:150, needs:null,
-  th:{warm:"#221a0c",cool:"#0b2219",wf:"#352a12",cf:"#153a2a",ww:"#f2b84b",cw:"#4fd69c"}, levels:[
-  {L:["..#...",".....~","..#..P","#.#a..",".#.#.E","..#~.~"],R:[".##~#.","~...~.","~~#..~",".~.~..","#AP...","~E##.."],min:11,hint:"Welcome to the night garden. Everything you know comes together here."},
-  {L:[".~.#.P","#...#~",".a...E",".#..#.","##.#..","##.#.."],R:["#..##P",".##.EA","......",".~#~~.","~~#..#","#~..~."],min:13,hint:"The door is right next to the exit. Who holds the button?"},
-  {L:["#.#~..~","#.a..#.","~~...~.","#.~...~","P.~.~##","~~....#","E.#...~"],R:["~#..##~","...~PAE","#.~~#..","~~#.##~",".~.~#.#","~#..##~","#~#...."],min:15,hint:"Sliding and waiting at the same time."},
-  {L:["..##..a",".~.#...",".#..#BE","~.P...#",".#~.~#~","..#..~.","....~~."],R:["#AE##.#","##...~.","....~~.",".#..~#.",".P~b~..","#.#..~.",".~...#."],min:16,hint:"Two doors, two buttons, one mirror."},
-  {L:["#~~#.~~","~...~..","P~#.~#.",".~..#~.","#....a.","~...~#.","E.B.~~."],R:["~.~..bE","~.A~~.~","#..~##.","...###~",".~#~~..","..##~P~",".~.~#~."],min:21,hint:"The last puzzle of the garden."}]},
- {id:"w5", name:"Desert", desc:"Big 8 by 8 mazes, walls only. Pure mirroring.", price:100, needs:null,
-  th:{"warm": "#3a2410", "cool": "#10283a", "wf": "#55361a", "cf": "#1b3b55", "ww": "#f5c26b", "cw": "#7fb8e6"}, levels:[
-  {"L": ["...##..#", "#.#.....", "...#....", "........", "....#...", "...#E#..", ".##...#P", ".#.#...."], "R": ["..#.....", "#......E", "##..###.", "#..#..P#", "#.......", "..#.....", "....#...", "#.#.#..."], "min": 16, "hint": "Wide plains, few walls. Plan your route ahead."},
-  {"L": [".......#", ".E.....#", "..##.#..", "....#...", "....#P.#", ".###.#.#", "..#..#.#", ".#.#...#"], "R": ["#.#.##.#", "..#.....", "#.#...P#", "#..#....", "#E......", "....#.#.", "......#.", "..#....."], "min": 18, "hint": "Every wall can save you. Look far ahead."},
-  {"L": [".#.#...#", "....#.#.", "##..#..#", "#.....#.", ".#E#....", "#.....#P", ".#..#..#", "...#...."], "R": ["..#...#P", "....#...", ".#......", "..#...##", "..##....", "..#####.", "#..#.#..", "...E...."], "min": 21, "hint": "The dunes are getting higher."},
-  {"L": ["##.E.##.", "##.#....", "#.####..", ".....##.", "#.P###..", "..#.#..#", ".....#..", ".##....."], "R": [".##.....", "....#...", ".#....#.", "..E#....", ".P...#..", "...#.#.#", "..#...#.", "..#....#"], "min": 24, "hint": "The exit is far away. Keep an eye on both."},
-  {"L": [".P...#..", "......##", "........", ".##.#.#.", "##..#...", "...#E...", "#..##...", "####.#.."], "R": ["#..##...", ".##.#.#.", "P.#...##", "........", "...#.#.#", "E....##.", "...#..##", "..#..#.."], "min": 30, "hint": "The deepest desert of all."}]},
- {id:"w6", name:"Mirror Palace", desc:"New: twist tiles. Step on one and Righty mirrors up and down instead.", price:150, needs:null,
+ {id:"w6", name:"Mirror Palace", desc:"New: twist tiles. Step on one and Righty mirrors up and down instead.", price:120, needs:null,
   th:{"warm": "#331a2c", "cool": "#14223a", "wf": "#4a2640", "cf": "#203556", "ww": "#ff8fc8", "cw": "#8fb3ff"}, levels:[
   {"L": ["...E.", "#....", "#.#.#", ".#..P", "...@."], "R": ["....P", "##.@.", ".....", ".....", "E...#"], "min": 9, "hint": "New: the twist tile. When a character lands on it, the mirror flips: Righty then mirrors up and down."},
   {"L": ["..#..#", ".#...#", "......", "....E@", "...P.#", "......"], "R": [".#....", "#@..P#", "#....#", "......", "#..#..", "...#.E"], "min": 11, "hint": "Landing on a twist tile again flips the mirror back."},
   {"L": [".P.###", "....#.", ".#..##", "...#..", "..#@..", "E....#"], "R": ["..#...", ".#..@.", "..E#..", ".#...#", "..##..", ".#.#P."], "min": 13, "hint": "Sometimes you have to twist first to get further."},
   {"L": [".......", ".#@.###", "....#.#", "..#.##.", ".......", "....##.", "P.##E.."], "R": ["#E#....", ".....#.", "#..###.", "...###.", "#..#...", "...###.", "@...P#."], "min": 16, "hint": "Watch the mirror line: when it glows green, Righty mirrors up and down."},
   {"L": ["..##...", ".E####@", ".#...#.", ".#....@", ".....P.", ".......", "...#..#"], "R": ["......E", ".##..#.", ".#.....", ".......", "#@#....", ".#@.P..", "....#.."], "min": 20, "hint": "Two twist tiles per side. Keep a close eye on the mirror."}]},
- {id:"w7", name:"Volcano", desc:"New: crumble tiles. You can cross them only once, then they become a hole.", price:150, needs:null,
+ {id:"w7", name:"Volcano", desc:"New: crumble tiles. You can cross them only once, then they become a hole.", price:140, needs:null,
   th:{"warm": "#3a120c", "cool": "#1d1c26", "wf": "#561d12", "cf": "#2c2b38", "ww": "#ff6a3d", "cw": "#a3a1b8"}, levels:[
   {"L": ["..%.#", "P....", ".#...", "##%#.", "%.E.."], "R": ["..#..", "#...%", ".##%.", "..E.%", ".P#.#"], "min": 10, "hint": "New: crumble tiles. Once you step off, it collapses and nobody can cross it again."},
   {"L": ["#..%..", "....#.", "......", ".###..", ".%...E", ".P%.#%"], "R": ["#%..%.", "..%...", "..E#.#", "..#...", "#P....", "%.#..#"], "min": 12, "hint": "Choose carefully which character uses the crumble tile."},
   {"L": [".#...P", ".##%%.", ".#....", "%.##.#", "..E..#", ".###.%"], "R": [".##..%", ".....%", "#.P.##", ".#..%.", ".%E...", "..#..."], "min": 14, "hint": "A hole can also become a handy wall."},
   {"L": [".%.EP#.", ".##%...", "##.#..#", "...#%..", ".#...##", ".....%#", "%...#.."], "R": ["E....P#", "......#", "%...%%.", "##.#.##", "%...#..", ".....#%", ".....##"], "min": 16, "hint": "Every crumble tile counts. Think before you step."},
   {"L": ["...%...", "#...#..", "...E#..", "...#..#", ".%.#%##", ".....#.", "#%.%.P."], "R": ["....#.#", "......%", ".......", "%P...#.", "...#.E%", "..#.#..", "#..#%%#"], "min": 17, "hint": "The crater. You can't waste a single step here."}]},
- {id:"w8", name:"Coral Reef", desc:"Ice and doors in big underwater mazes.", price:180, needs:null,
-  th:{"warm": "#123232", "cool": "#0a1f3a", "wf": "#1a4a4a", "cf": "#123158", "ww": "#ff9e7a", "cw": "#5fd3e8"}, levels:[
-  {"L": ["#~.~~.~", "#.E#~##", ".P.~.a~", ".~....#", ".~~..~.", "#~....~", ".#~#..#"], "R": ["~..#E.~", "~..A..~", "..#....", "#~~#.~.", ".#~##..", ".....##", "..P#~.."], "min": 14, "hint": "The reef is slippery. Sliding and buttons together."},
-  {"L": ["...P.#~", "..##~..", "#~~#E..", ".#..~..", ".~.#..a", "##.###.", "...~~#~"], "R": [".~.#.~.", ".##.~.~", ".P~A.E#", "~#..##.", "~......", "~#..##.", ".~.~#.~"], "min": 16, "hint": "Let the current carry you to the button."},
-  {"L": [".#~#.#~~", "P..##a~E", "~~.###.#", "..##~...", "..#...~#", ".....~##", "#.##..#~", "..#~.#~#"], "R": [".~#.....", ".~#..~.#", "~..#..#.", ".~.~#...", "E.#.#.##", "A~#....~", "P#.#..##", "#....###"], "min": 19, "hint": "A bigger reef with more passages."},
-  {"L": ["...#~...", "#.~.#~.~", "#.##E~.#", "~##~.~~.", "#~P#~.~#", "#.##~#.#", ".a#..#.#", "~B.~~#.~"], "R": ["..~~.###", "#~..#..~", "~.E...#.", ".b#.#.#.", "#...~.~.", "....~.#.", "~.~#A~.~", "#.#P~#.~"], "min": 22, "hint": "Two colours of doors under water."},
-  {"L": ["~#~..##.", "~~~~...#", ".~.~~...", ".~.~.E.~", "#~...#B#", "~..~#P..", "a#~..#~#", "~##..#~."], "R": ["E.#.....", "#A....##", "..~...#~", ".....~b.", ".##..~.~", "~~~.#..#", ".#...~~~", "~...#~P#"], "min": 28, "hint": "The deepest part of the reef."}]},
- {id:"w9", name:"Crystal Castle", desc:"Twist tiles, buttons and doors in one castle.", price:200, needs:null,
+ {id:"w4", name:"Night Garden", desc:"Ice, buttons and doors mixed together, under the stars.", price:160, needs:null,
+  th:{warm:"#221a0c",cool:"#0b2219",wf:"#352a12",cf:"#153a2a",ww:"#f2b84b",cw:"#4fd69c"}, levels:[
+  {L:["..#...",".....~","..#..P","#.#a..",".#.#.E","..#~.~"],R:[".##~#.","~...~.","~~#..~",".~.~..","#AP...","~E##.."],min:11,hint:"Welcome to the night garden. Everything you know comes together here."},
+  {L:[".~.#.P","#...#~",".a...E",".#..#.","##.#..","##.#.."],R:["#..##P",".##.EA","......",".~#~~.","~~#..#","#~..~."],min:13,hint:"The door is right next to the exit. Who holds the button?"},
+  {L:["#.#~..~","#.a..#.","~~...~.","#.~...~","P.~.~##","~~....#","E.#...~"],R:["~#..##~","...~PAE","#.~~#..","~~#.##~",".~.~#.#","~#..##~","#~#...."],min:15,hint:"Sliding and waiting at the same time."},
+  {L:["..##..a",".~.#...",".#..#BE","~.P...#",".#~.~#~","..#..~.","....~~."],R:["#AE##.#","##...~.","....~~.",".#..~#.",".P~b~..","#.#..~.",".~...#."],min:16,hint:"Two doors, two buttons, one mirror."},
+  {L:["#~~#.~~","~...~..","P~#.~#.",".~..#~.","#....a.","~...~#.","E.B.~~."],R:["~.~..bE","~.A~~.~","#..~##.","...###~",".~#~~..","..##~P~",".~.~#~."],min:21,hint:"The last puzzle of the garden."}]},
+ {id:"w9", name:"Crystal Castle", desc:"Twist tiles, buttons and doors in one castle.", price:180, needs:null,
   th:{"warm": "#2a1f33", "cool": "#0f2a30", "wf": "#3d2d4a", "cf": "#18404a", "ww": "#e7b6ff", "cw": "#7ff0e0"}, levels:[
   {"L": [".#....", "..#.a.", "#@.E..", ".P#...", ".#....", "......"], "R": ["#.....", "...@..", ".#E...", "#.##.#", ".P..A.", "..#..#"], "min": 12, "hint": "A button and a twist tile. Which comes first?"},
   {"L": ["#a..@#", "#.....", "P.....", ".#.E..", "#..#..", ".#...#"], "R": ["..#..E", ".##...", "#..#A.", ".....#", ".#P..#", "..@..."], "min": 14, "hint": "Twisting also changes how you reach the button."},
   {"L": [".###...", "##...E.", ".#.....", ".....@.", ".a.....", "#...#..", "#P...#."], "R": [".#..#.P", "..@#.#.", "......A", "..##...", "....#..", ".E.#...", "....#.#"], "min": 16, "hint": "The castle halls are getting longer."},
   {"L": ["......#", "...aE.@", ".#.#B##", "#.#....", "#.#....", "....P..", "...##.."], "R": ["#...AE.", ".....##", "#..#...", ".....#.", ".....#.", ".......", "P@.#b.."], "min": 19, "hint": "Two doors and a twist tile."},
   {"L": ["...B##.", "..#....", "..##.##", "P##...#", ".#...@.", "#.#.a..", "#.E.@#."], "R": ["......#", ".#...#E", ".....bA", "#..#..#", ".P.@...", ".###...", "####.@#"], "min": 22, "hint": "The throne room: everything comes together."}]},
- {id:"w10", name:"Galaxy", desc:"Everything mixed: ice, twist tiles, crumble tiles and doors.", price:250, needs:null,
+ {id:"w10", name:"Galaxy", desc:"Everything mixed: ice, twist tiles, crumble tiles and doors.", price:200, needs:null,
   th:{"warm": "#1a1430", "cool": "#081a2a", "wf": "#2a2148", "cf": "#0f2c44", "ww": "#ffd166", "cw": "#9ef3ff"}, levels:[
   {"L": ["E#.#.%", "...#@~", "#~~~%.", "...P..", ".#.#..", "~..##~"], "R": [".#%#..", "..~%.#", "#~..#.", "...##.", "....P.", "@E.#.~"], "min": 13, "hint": "Welcome to space. Everything is in here."},
   {"L": ["#..~...", ".%#P~.~", "...~~E.", "%.#....", ".##~.#.", "~.@%#~.", "#......"], "R": ["~P##...", ".~...~~", ".~.%#..", "##....%", "......~", ".#@...E", ".~#..%."], "min": 13, "hint": "Slide past the stars, but watch out for crumbles."},
   {"L": ["..%.#..", "....#.~", "#....~E", "P#@....", "~...~..", "##~...~", "%~%...#"], "R": [".%.@E#.", "...~~~%", "###~.#.", "...##P.", "#..##..", "~..%#..", "#.##~.#"], "min": 14, "hint": "A twist tile in space turns your whole world."},
   {"L": ["~.@...#", ".~...%.", ".%....#", ".#.#%#.", "...#~.#", "P##~..E", "#..~##."], "R": ["~#..##.", "%.%...#", "..##@..", "###~#.%", ".##~~..", "......P", "....~~E"], "min": 16, "hint": "Almost at the edge of the universe."},
   {"L": ["....~#~", "#..a..%", "....#.P", "E~#..#.", "#..#..~", ".##.#.~", "~.#.#~%"], "R": [".~..###", "A#..~##", "%.#%#.~", "E....~#", "#.##.~.", "...#.#~", "..P.#.#"], "min": 21, "hint": "The last puzzle of the galaxy."}]},
+ {id:"w8", name:"Coral Reef", desc:"Ice and doors in big underwater mazes.", price:220, needs:null,
+  th:{"warm": "#123232", "cool": "#0a1f3a", "wf": "#1a4a4a", "cf": "#123158", "ww": "#ff9e7a", "cw": "#5fd3e8"}, levels:[
+  {"L": ["#~.~~.~", "#.E#~##", ".P.~.a~", ".~....#", ".~~..~.", "#~....~", ".#~#..#"], "R": ["~..#E.~", "~..A..~", "..#....", "#~~#.~.", ".#~##..", ".....##", "..P#~.."], "min": 14, "hint": "The reef is slippery. Sliding and buttons together."},
+  {"L": ["...P.#~", "..##~..", "#~~#E..", ".#..~..", ".~.#..a", "##.###.", "...~~#~"], "R": [".~.#.~.", ".##.~.~", ".P~A.E#", "~#..##.", "~......", "~#..##.", ".~.~#.~"], "min": 16, "hint": "Let the current carry you to the button."},
+  {"L": [".#~#.#~~", "P..##a~E", "~~.###.#", "..##~...", "..#...~#", ".....~##", "#.##..#~", "..#~.#~#"], "R": [".~#.....", ".~#..~.#", "~..#..#.", ".~.~#...", "E.#.#.##", "A~#....~", "P#.#..##", "#....###"], "min": 19, "hint": "A bigger reef with more passages."},
+  {"L": ["...#~...", "#.~.#~.~", "#.##E~.#", "~##~.~~.", "#~P#~.~#", "#.##~#.#", ".a#..#.#", "~B.~~#.~"], "R": ["..~~.###", "#~..#..~", "~.E...#.", ".b#.#.#.", "#...~.~.", "....~.#.", "~.~#A~.~", "#.#P~#.~"], "min": 22, "hint": "Two colours of doors under water."},
+  {"L": ["~#~..##.", "~~~~...#", ".~.~~...", ".~.~.E.~", "#~...#B#", "~..~#P..", "a#~..#~#", "~##..#~."], "R": ["E.#.....", "#A....##", "..~...#~", ".....~b.", ".##..~.~", "~~~.#..#", ".#...~~~", "~...#~P#"], "min": 28, "hint": "The deepest part of the reef."}]},
+ {id:"w5", name:"Desert", desc:"Big 8 by 8 mazes, walls only. Pure mirroring.", price:250, needs:null,
+  th:{"warm": "#3a2410", "cool": "#10283a", "wf": "#55361a", "cf": "#1b3b55", "ww": "#f5c26b", "cw": "#7fb8e6"}, levels:[
+  {"L": ["...##..#", "#.#.....", "...#....", "........", "....#...", "...#E#..", ".##...#P", ".#.#...."], "R": ["..#.....", "#......E", "##..###.", "#..#..P#", "#.......", "..#.....", "....#...", "#.#.#..."], "min": 16, "hint": "Wide plains, few walls. Plan your route ahead."},
+  {"L": [".......#", ".E.....#", "..##.#..", "....#...", "....#P.#", ".###.#.#", "..#..#.#", ".#.#...#"], "R": ["#.#.##.#", "..#.....", "#.#...P#", "#..#....", "#E......", "....#.#.", "......#.", "..#....."], "min": 18, "hint": "Every wall can save you. Look far ahead."},
+  {"L": [".#.#...#", "....#.#.", "##..#..#", "#.....#.", ".#E#....", "#.....#P", ".#..#..#", "...#...."], "R": ["..#...#P", "....#...", ".#......", "..#...##", "..##....", "..#####.", "#..#.#..", "...E...."], "min": 21, "hint": "The dunes are getting higher."},
+  {"L": ["##.E.##.", "##.#....", "#.####..", ".....##.", "#.P###..", "..#.#..#", ".....#..", ".##....."], "R": [".##.....", "....#...", ".#....#.", "..E#....", ".P...#..", "...#.#.#", "..#...#.", "..#....#"], "min": 24, "hint": "The exit is far away. Keep an eye on both."},
+  {"L": [".P...#..", "......##", "........", ".##.#.#.", "##..#...", "...#E...", "#..##...", "####.#.."], "R": ["#..##...", ".##.#.#.", "P.#...##", "........", "...#.#.#", "E....##.", "...#..##", "..#..#.."], "min": 30, "hint": "The deepest desert of all."}]},
  {id:"w11", name:"Storm Clouds", desc:"Big mazes with ice and twist tiles, high in the sky.", price:300, needs:null,
   th:{"warm": "#2a2233", "cool": "#0e2236", "wf": "#3c3248", "cf": "#173450", "ww": "#ffb3c7", "cw": "#9fd8ff"}, levels:[
   {"L": ["#~...~#.", "P....#..", "..~#..#.", ".~.@.~##", "~###.##E", "....#..~", "#.##.#..", "........"], "R": ["....~~.~", "..~~##~@", "#..~....", ".......~", "~#..#.#P", "#.....~#", "..#.E...", "~.#..##."], "min": 21, "hint": "Above the clouds everything is slippery and twisting."},
@@ -338,20 +348,20 @@ const WORLDS = [
   {"L": [".~#~.~..", "~..@@#E#", "..~..~#.", ".~...#P.", ".~#.##.#", ".#.#.#~.", ".#...~#.", "....#~.."], "R": ["..~.....", ".~.#.~#.", "#.....##", "#@..@..~", ".P..~E.#", ".~...~##", "#....~.~", ".~....~#"], "min": 25, "hint": "Two twist tiles per side in the storm."},
   {"L": ["#~.###~P", "~...#...", ".#..E#~#", "~####@~.", ".#.#.##.", ".#...~.~", "....#.~.", "....~#@."], "R": ["~#~E.#..", "...#.###", "#.@##..#", ".~.~.~~#", "#.~....#", "..~.~@.#", ".P..#..~", "~.#~~.~."], "min": 25, "hint": "The storm is getting stronger."},
   {"L": ["~.#~..#.", ".~###.#.", "....~~~.", "##~@~..#", "~E#~.#@#", "~.....##", "..#....~", "#~~##P.."], "R": ["#@#~~...", "~#..~.#.", "#.~###..", "#..#.~..", "..#....#", ".#.#~@..", ".#.#....", "P#.E.~~."], "min": 25, "hint": "The eye of the storm."}]},
- {id:"w12", name:"Echo Labyrinth", desc:"9 by 9 mazes with buttons and doors. Every step echoes.", price:350, needs:null,
-  th:{"warm": "#2b1d12", "cool": "#122430", "wf": "#3f2a18", "cf": "#1b3646", "ww": "#e8a25a", "cw": "#6fc3d8"}, levels:[
-  {"L": ["..##.#...", "...#..##.", "P#.......", ".#...#...", ".#.#.E..#", ".#.#...#.", "..#.#a##.", "#.....#..", "##....#.#"], "R": ["#.PA....#", ".#.##.#..", ".....#.E#", "......#..", "#######.#", ".#.#.....", "##.......", "..#....#.", "##..#..#."], "min": 23, "hint": "A big labyrinth. Find the button first."},
-  {"L": ["#....#...", "...#.....", ".........", "##.#..#..", ".#..#.E#.", "..a#.##.#", "P#.##....", "......#..", "##...#..."], "R": [".#.......", "..#......", "..PA...#.", ".##..##.#", ".##..#.#.", ".#.#.#...", "#E....#.#", "..##..#..", "......##."], "min": 25, "hint": "Long halls, one door."},
-  {"L": ["###...E..", ".#P....#.", ".......#.", "....##...", "..#..#.#.", "...#...#.", ".#....#..", ".a...##..", "..#.#..#."], "R": ["#.###...E", "##.#...#.", "#.##..#..", "..#..###.", "#......#.", ".....#A.#", "..#.#P...", "##.###...", "........."], "min": 29, "hint": "Hold the button while the other has a long way to go."},
-  {"L": ["...#.....", ".#.#..#E#", "#..#.#.#.", "#.#..#.a.", "....#...#", "...BP.#..", "###.###.#", ".#...#.##", ".#......."], "R": ["..#..##bE", "...#..A.#", "....#..##", ".#.#.....", "........#", "......###", "#.#.P###.", "#..#.#...", "..##..##."], "min": 30, "hint": "Two doors in a big labyrinth."},
-  {"L": ["....#....", "#.###.#..", ".E.Ba....", ".##....#.", "..#.#....", "#..#P...#", "..#.....#", ".##.#....", "#...#.#.#"], "R": [".#.##.#..", "..##..#.b", "..##.....", ".#E......", "#.#..A#..", "#...#.##.", "...##...#", "..#..##.#", "..#.P...."], "min": 32, "hint": "The heart of the labyrinth."}]},
- {id:"w13", name:"Frozen Peaks", desc:"Wide ice fields and crumble tiles on the mountaintop.", price:400, needs:null,
+ {id:"w13", name:"Frozen Peaks", desc:"Wide ice fields and crumble tiles on the mountaintop.", price:350, needs:null,
   th:{"warm": "#232836", "cool": "#0a2433", "wf": "#343c50", "cf": "#13394d", "ww": "#ffc7a8", "cw": "#c8f4ff"}, levels:[
   {"L": ["#.#.~..E", "#..~~..#", "~.##...%", ".~.~..#.", "........", ".....%#.", "#~.#~#.#", ".P..~.~."], "R": ["~~#..~.P", "#..%.E#~", "##..~.#.", ".#%.~~##", ".#.#...#", "..#~~..#", ".#.~...#", "##.~...#"], "min": 21, "hint": "Crumble tiles on the ice. One chance per tile."},
   {"L": ["~~.~.#P.", "..###~#.", "..##~...", "~..#.##.", ".E..%~~#", "#..~~#.#", ".~.#...%", "~.~##..."], "R": ["#..~.E.#", "...#~.~#", ".#..##.#", ".~.#..~~", "..~..~..", "..#.%#..", "#.~#%.##", ".#.P#.~#"], "min": 22, "hint": "Sliding right up to the edge of the cliff."},
   {"L": [".~#.#...", ".......#", "...#...#", "E.#~...#", "#~~~.#..", "~.~.#...", ".....~#.", "~~#.P#.~"], "R": ["###.~~.~", "~~~~.#~#", ".~#..#.P", ".~~#.#.#", "........", "E~.##...", ".~~#...~", ".#~~#..."], "min": 27, "hint": "A wide ice field. Plan every slide."},
   {"L": ["#.#..~..", ".##.####", "~~#~.E..", "P.~.##~#", "~##.##..", "#.#.~.~#", "#~~~###~", "#..####."], "R": ["~.~..#~~", "..#~.###", ".~...##.", ".~~#~...", ".###~~#.", ".##~###~", "..P#.~.~", "~.#.#E.~"], "min": 27, "hint": "The ice gets thicker, the passages narrower."},
   {"L": ["##..~~.E", "~#~~.~..", "~~~.~~~.", "....~#~#", ".~~##.~.", "......#.", "..~...#~", ".####.P~"], "R": ["#.~##~~~", ".~~~##P.", "..~..#..", "~....#..", "#.~#.~.#", "..###...", ".....##~", ".~#~E~.#"], "min": 34, "hint": "The highest peak. Only the best mirrorers make it here."}]},
+ {id:"w12", name:"Echo Labyrinth", desc:"9 by 9 mazes with buttons and doors. Every step echoes.", price:400, needs:null,
+  th:{"warm": "#2b1d12", "cool": "#122430", "wf": "#3f2a18", "cf": "#1b3646", "ww": "#e8a25a", "cw": "#6fc3d8"}, levels:[
+  {"L": ["..##.#...", "...#..##.", "P#.......", ".#...#...", ".#.#.E..#", ".#.#...#.", "..#.#a##.", "#.....#..", "##....#.#"], "R": ["#.PA....#", ".#.##.#..", ".....#.E#", "......#..", "#######.#", ".#.#.....", "##.......", "..#....#.", "##..#..#."], "min": 23, "hint": "A big labyrinth. Find the button first."},
+  {"L": ["#....#...", "...#.....", ".........", "##.#..#..", ".#..#.E#.", "..a#.##.#", "P#.##....", "......#..", "##...#..."], "R": [".#.......", "..#......", "..PA...#.", ".##..##.#", ".##..#.#.", ".#.#.#...", "#E....#.#", "..##..#..", "......##."], "min": 25, "hint": "Long halls, one door."},
+  {"L": ["###...E..", ".#P....#.", ".......#.", "....##...", "..#..#.#.", "...#...#.", ".#....#..", ".a...##..", "..#.#..#."], "R": ["#.###...E", "##.#...#.", "#.##..#..", "..#..###.", "#......#.", ".....#A.#", "..#.#P...", "##.###...", "........."], "min": 29, "hint": "Hold the button while the other has a long way to go."},
+  {"L": ["...#.....", ".#.#..#E#", "#..#.#.#.", "#.#..#.a.", "....#...#", "...BP.#..", "###.###.#", ".#...#.##", ".#......."], "R": ["..#..##bE", "...#..A.#", "....#..##", ".#.#.....", "........#", "......###", "#.#.P###.", "#..#.#...", "..##..##."], "min": 30, "hint": "Two doors in a big labyrinth."},
+  {"L": ["....#....", "#.###.#..", ".E.Ba....", ".##....#.", "..#.#....", "#..#P...#", "..#.....#", ".##.#....", "#...#.#.#"], "R": [".#.##.#..", "..##..#.b", "..##.....", ".#E......", "#.#..A#..", "#...#.##.", "...##...#", "..#..##.#", "..#.P...."], "min": 32, "hint": "The heart of the labyrinth."}]},
  {id:"w14", name:"Heart of the Mirror", desc:"The hardest world: everything together in 9 by 9 mazes.", price:500, needs:null,
   th:{"warm": "#2a0f1c", "cool": "#081c2c", "wf": "#3d1629", "cf": "#0f2d45", "ww": "#ff7aa8", "cw": "#7fe3ff"}, levels:[
   {"L": ["..~~~...#", "~##.####.", "..~..a#.~", ".##.#.###", ".~##~#~#.", "#~...~.#.", "....E....", "#.P...~##", "...#@#..."], "R": ["...P..#.#", "......@##", "...~~##..", "~###A~#..", "#~.#...~E", "....#.~.~", ".~.#.....", "##..#~.~.", "####.#..."], "min": 28, "hint": "Welcome to the heart of the mirror."},
@@ -400,9 +410,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- saved progress ----------
-const fresh = () => ({best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
+const fresh = () => ({v:2, best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
 let save = fresh();
 function normalize(s) {
+  const ver = (s && s.v) || 1;
   const f = fresh(); s = Object.assign(f, s || {});
   s.owned = Object.assign(fresh().owned, s.owned || {});
   s.look = Object.assign(fresh().look, s.look || {});
@@ -412,6 +423,14 @@ function normalize(s) {
     if (s.best[nk] == null) { s.best[nk] = s.best[k]; s.coins += COINS_PER_STAR * starsFor(nk, s.best[k]); }
     delete s.best[k];
   }
+  // version 2 put 10 easier levels into Basics: the old 5 moved to these places
+  if (ver < 2) {
+    const MOVE = {"w1-0": "w1-5", "w1-1": "w1-3", "w1-2": "w1-8", "w1-3": "w1-12", "w1-4": "w1-14"}, nb = {}, np = {};
+    for (const [k, v] of Object.entries(s.best)) nb[MOVE[k] || k] = v;
+    for (const [k, v] of Object.entries(s.paths || {})) np[MOVE[k] || k] = v;
+    s.best = nb; s.paths = np;
+  }
+  s.v = 2;
   return s;
 }
 let dirty = 0;
@@ -528,7 +547,7 @@ const DAILY_CFG = [
   {n:7,dens:.2,crack:4,min:14,max:24,what:"crumble tiles"},
   {n:7,dens:.22,ice:.25,pairs:1,min:14,max:24,what:"ice and doors"}];
 const RACE_LEVELS = 5, RACE_SLACK = 3;
-const worldOpen = w => w.price ? save.owned.worlds.includes(w.id) : !w.needs || save.best[lvKey(WORLDS.find(x => x.id === w.needs), 4)] != null;
+const worldOpen = w => w.price ? save.owned.worlds.includes(w.id) : !w.needs || (n => save.best[lvKey(n, n.levels.length - 1)] != null)(WORLDS.find(x => x.id === w.needs));
 const levelOpen = (w, i) => worldOpen(w) && (i === 0 || save.best[lvKey(w, i - 1)] != null);
 const worldStars = w => w.levels.reduce((a, _, i) => a + starsFor(lvKey(w, i), save.best[lvKey(w, i)]), 0);
 const starTxt = n => "★".repeat(n) + "<s>" + "★".repeat(3 - n) + "</s>";
@@ -785,7 +804,9 @@ function snap() { try { window.claude?.hot?.snapshot?.(() => ({tab, w: W.id, li,
 // ---------- account (your Claude account, through the page's database) ----------
 let db = null, uid = null, me = null, docRef = null, syncState = "lokaal", writing = false, again = false;
 function merge(a, b) {
-  const newer = (b.t || 0) > (a.t || 0) ? b : a, m = normalize(JSON.parse(JSON.stringify(newer)));
+  const clone = x => normalize(JSON.parse(JSON.stringify(x || {})));
+  a = clone(a); b = clone(b);
+  const newer = (b.t || 0) > (a.t || 0) ? b : a, m = clone(newer);
   for (const s of [a, b]) {
     for (const [k, v] of Object.entries(s.best || {})) if (m.best[k] == null || v < m.best[k]) m.best[k] = v;
     for (const x of s.owned?.worlds || []) if (!m.owned.worlds.includes(x)) m.owned.worlds.push(x);

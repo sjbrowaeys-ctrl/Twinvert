@@ -5,7 +5,7 @@ const G = require("./game");
 const PATH_RE = /^[0-3]{1,800}$/;
 
 function levelByKey(k) {
-  const m = /^(w\d{1,2})-(\d)$/.exec(String(k));
+  const m = /^(w\d{1,2})-(\d{1,2})$/.exec(String(k));
   if (!m) return null;
   const w = G.WORLDS.find(x => x.id === m[1]);
   const lv = w && w.levels[+m[2]];
