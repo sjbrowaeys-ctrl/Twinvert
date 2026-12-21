@@ -26,6 +26,14 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#ffffff14;font-weight:800}
 nav button[aria-selected=true]{background:var(--glow);color:#2b1710}
 section[hidden]{display:none}
+.guide{max-width:820px;line-height:1.55}
+.guide h3{font:600 21px Fredoka,sans-serif;margin:22px 0 6px}
+.guide p,.guide li{color:var(--mute)}
+.guide b{color:inherit}
+.guide table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0;background:#0004;border-radius:14px;overflow:hidden}
+.guide th,.guide td{text-align:left;padding:7px 10px;border-bottom:1px solid #fff1;vertical-align:top}
+.guide th{color:inherit}
+.guide ul,.guide ol{padding-left:22px}
 .sub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .lvl{font:600 18px/1.2 Fredoka,sans-serif;color:var(--mute)}
 .lvl b{color:var(--ink);font-size:22px}
@@ -145,6 +153,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <button role="tab" id="tab-rank" data-t="rank" aria-selected="false">Leaderboard</button>
     <button role="tab" id="tab-shop" data-t="shop" aria-selected="false">Shop</button>
     <button role="tab" id="tab-settings" data-t="settings" aria-selected="false">Settings</button>
+    <button role="tab" id="tab-guide" data-t="guide" aria-selected="false">Guide</button>
   </nav>
 
   <section id="play">
@@ -246,6 +255,92 @@ dialog p{color:var(--mute);margin:0 0 10px}
     </div>
     <h3 style="margin-top:22px">Your characters</h3>
     <div class="cards" id="figset"></div>
+  </section>
+  <section id="guide" class="guide" hidden>
+    <h2>Game guide</h2>
+    <p>Twinvert is a puzzle game in which you steer two characters through two mazes at once, and the right one does everything mirrored. Your goal in every level is to bring both characters onto their glowing exits at the same moment. <b>Lefty</b> walks on the left in warm colours, <b>Righty</b> on the right in cool colours, and every move you make is applied to both. There are 14 worlds with 15 levels each, a daily puzzle, a daily time race, three leaderboards, a shop and 20 characters.</p>
+
+    <h3>Controls</h3>
+    <table>
+      <tr><th>Action</th><th>Keyboard</th><th>Touch screen</th></tr>
+      <tr><td>Move</td><td>Arrow keys or W A S D</td><td>Swipe over the mazes</td></tr>
+      <tr><td>Undo the last move</td><td>Z</td><td>Undo button</td></tr>
+      <tr><td>Restart the level</td><td>R</td><td>Restart button</td></tr>
+      <tr><td>Use a hint</td><td>H</td><td>Hint button</td></tr>
+      <tr><td>Choose a level</td><td></td><td>Levels button or the Worlds tab</td></tr>
+    </table>
+
+    <h3>Core rules</h3>
+    <p>One press moves both characters one step, and Righty mirrors left and right: press left and Lefty goes left while Righty goes right. Up and down stay the same, unless a twist tile has flipped the mirror.</p>
+    <ul>
+      <li><b>Walls stop each character separately.</b> If a wall or the edge blocks one of them, that one stays put while the other still moves. Use this to shift them against each other until they line up.</li>
+      <li><b>A move only counts when at least one character moves.</b></li>
+      <li><b>You win</b> the moment both stand on their own exit at the same time. You may walk over an exit on the way.</li>
+      <li><b>Undo and restart</b> are always allowed in normal levels.</li>
+    </ul>
+
+    <h3>Special tiles</h3>
+    <table>
+      <tr><th>Tile</th><th>What it does</th><th>First in</th></tr>
+      <tr><td>Button and door</td><td>A coloured door is open only while the character on the <b>other</b> side stands on the button of the same colour. Park one character on its button, then walk the other through.</td><td>Buttons and doors</td></tr>
+      <tr><td>Ice</td><td>You slide in that direction until a wall, a closed door, a hole or the edge stops you.</td><td>Ice Cave</td></tr>
+      <tr><td>Twist tile</td><td>Landing on it flips the mirror: Righty now mirrors up and down instead of left and right. Land on one again to flip back. The label under the mazes shows the mode.</td><td>Mirror Palace</td></tr>
+      <tr><td>Crumble tile</td><td>Once a character steps off it, it breaks into a hole that works like a wall. Cross each one only once.</td><td>Volcano</td></tr>
+    </table>
+
+    <h3>Stars</h3>
+    <p>Every level has a goal: the fewest moves it can be solved in. <b>3 stars</b> when you match the goal, <b>2 stars</b> with at most 40% more moves, <b>1 star</b> otherwise. Only your best result counts. Solving a level unlocks the next one; finishing Basics unlocks Buttons and doors. The other worlds are unlocked in the shop.</p>
+
+    <h3>The 14 worlds</h3>
+    <table>
+      <tr><th>World</th><th>What's in it</th><th>Moves</th><th>Price</th></tr>
+      <tr><td>Basics</td><td>Walls and exits</td><td>2–14</td><td>Free</td></tr>
+      <tr><td>Buttons and doors</td><td>Buttons and doors</td><td>6–20</td><td>Free</td></tr>
+      <tr><td>Ice Cave</td><td>Ice</td><td>8–22</td><td>100</td></tr>
+      <tr><td>Mirror Palace</td><td>Twist tiles</td><td>9–24</td><td>120</td></tr>
+      <tr><td>Volcano</td><td>Crumble tiles</td><td>10–26</td><td>140</td></tr>
+      <tr><td>Night Garden</td><td>Ice, buttons and doors</td><td>11–28</td><td>160</td></tr>
+      <tr><td>Crystal Castle</td><td>Twist tiles and doors</td><td>12–30</td><td>180</td></tr>
+      <tr><td>Galaxy</td><td>Everything mixed</td><td>13–31</td><td>200</td></tr>
+      <tr><td>Coral Reef</td><td>Ice and doors, big mazes</td><td>14–34</td><td>220</td></tr>
+      <tr><td>Desert</td><td>Big mazes, walls only</td><td>16–36</td><td>250</td></tr>
+      <tr><td>Frozen Peaks</td><td>Ice and crumble tiles</td><td>21–34</td><td>300</td></tr>
+      <tr><td>Storm Clouds</td><td>Ice and twist tiles</td><td>21–38</td><td>350</td></tr>
+      <tr><td>Echo Labyrinth</td><td>Doors in huge mazes</td><td>23–44</td><td>400</td></tr>
+      <tr><td>Heart of the Mirror</td><td>Everything, the hardest</td><td>28–50</td><td>500</td></tr>
+    </table>
+
+    <h3>Hints</h3>
+    <p>A hint shows arrows for the best next 3 moves. You get 2 free hints every day; extra hint tokens cost 15 coins (1) or 60 coins (5) and never expire. Hints are off in challenges.</p>
+
+    <h3>Challenges</h3>
+    <ul>
+      <li><b>Daily puzzle:</b> one new puzzle a day, the same for everyone, with a theme per weekday. You get one attempt: no undo, and the clock keeps running even if you restart. Fewest moves wins, then the fastest time. Solving it gives 20 coins.</li>
+      <li><b>Time race:</b> 5 small levels in a row, each with a move limit (goal + 3). Going over restarts that level, but the clock runs on. Race as often as you like; your best time counts. Your first finish of the day gives 20 coins.</li>
+    </ul>
+
+    <h3>Leaderboards and friends</h3>
+    <p>The overall leaderboard ranks most stars, then most levels solved, then fewest moves. The daily puzzle and time race each have their own leaderboard for today. Sign in with Google under Settings to put your score on them, and send friends the link to play together. You can set a nickname on the Leaderboard tab.</p>
+
+    <h3>Coins, shop and characters</h3>
+    <p>You earn 10 coins for every new star and 20 for each daily challenge. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 20 characters (Blobby and Marble are free, the others cost 30 to 150 coins) in one of 10 colours, chosen under Settings. Coin packs (100 for €0.99, 550 for €4.99, 1,200 for €9.99) are paid safely through Stripe.</p>
+
+    <h3>Saving</h3>
+    <p>Without an account your progress is saved in this browser. Signed in, it is also saved to your account and works on all your devices. Coins and purchases are kept on the game's server.</p>
+
+    <h3>Tips</h3>
+    <ol>
+      <li>Compare where each character must go. If the routes are mirror images, just walk; if not, you need a wall to hold one still.</li>
+      <li>Every bump against a wall shifts the two one step against each other. Count the shifts you need.</li>
+      <li>The edge of the maze works like a wall.</li>
+      <li>Sometimes going the wrong way first lines them up.</li>
+      <li>Doors: park one character on the button first.</li>
+      <li>Ice: check where the slide ends before you step on.</li>
+      <li>Twist tiles: plan which part of the route you do in which mirror mode.</li>
+      <li>Crumble tiles: cross each one only once, and only when you must.</li>
+      <li>Solve a level first, then replay it for 3 stars.</li>
+      <li>Stuck? Undo a few moves instead of restarting, and save your hints for the hardest levels.</li>
+    </ol>
   </section>
 </main>
 
@@ -880,7 +975,7 @@ function useHint() {
 function show(t) {
   tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
-  ["play", "worlds", "chal", "rank", "shop", "settings"].forEach(s => $(s).hidden = s !== t);
+  ["play", "worlds", "chal", "rank", "shop", "settings", "guide"].forEach(s => $(s).hidden = s !== t);
   if (t === "worlds") renderWorlds();
   if (t === "shop") renderShop();
   if (t === "rank") renderRank();
