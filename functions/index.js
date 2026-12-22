@@ -166,7 +166,7 @@ exports.stripeWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_
           w.figs = [...new Set([...w.figs, ...G.FIGS.filter(x => x.price).map(x => x.id)])];
         }
         w.coins += pack ? pack.coins : 0;
-        w.vip = true; // any real purchase makes the player a Supporter, for good
+        if (pack) w.vip = true; // a coin pack or the bundle makes the player a Supporter, for good
         w.t = Date.now();
         t.set(payRef, { uid, pack: pack ? pack.id : null, fig: fig ? fig.id : null, coins: pack ? pack.coins : 0, amount: s.amount_total, at: FieldValue.serverTimestamp() });
         t.set(walRef, w);
