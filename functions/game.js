@@ -276,7 +276,7 @@ const PACKS = [
  {id:"c1", coins:250, eur:"0.99", name:"Handful of coins"},
  {id:"c2", coins:1400, eur:"4.99", name:"Bag of coins", tag:"10% extra"},
  {id:"c3", coins:3000, eur:"9.99", name:"Treasure chest", tag:"20% extra"},
- {id:"all", coins:0, eur:"19.99", name:"Everything bundle", tag:"best value", all:true}
+ {id:"all", coins:0, eur:"29.99", name:"Everything bundle", tag:"all at once", all:true}
 ];
 
 function parse(lv) {
