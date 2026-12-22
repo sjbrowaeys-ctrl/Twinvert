@@ -124,7 +124,7 @@ exports.createCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async req => {
     mode: "payment",
     line_items: [{
       quantity: 1,
-      price_data: { currency: "eur", unit_amount: cents(pack), product_data: { name: `Twinvert: ${pack.name} (${pack.coins} coins)` } },
+      price_data: { currency: "eur", unit_amount: cents(pack), product_data: { name: pack.all ? "Twinvert: Everything bundle (all worlds and characters)" : `Twinvert: ${pack.name} (${pack.coins} coins)` } },
     }],
     client_reference_id: uid,
     metadata: { uid, pack: pack.id },
@@ -154,6 +154,11 @@ exports.stripeWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_
         const [p, wsn] = await Promise.all([t.get(payRef), t.get(walRef)]);
         if (p.exists) return; // already credited
         const w = Object.assign(fresh(), wsn.exists ? wsn.data() : {});
+        if (pack.all) {
+          // the Everything bundle: every paid world and character
+          w.worlds = [...new Set([...w.worlds, ...G.WORLDS.filter(x => x.price).map(x => x.id)])];
+          w.figs = [...new Set([...w.figs, ...G.FIGS.filter(x => x.price).map(x => x.id)])];
+        }
         w.coins += pack.coins;
         w.t = Date.now();
         t.set(payRef, { uid, pack: pack.id, coins: pack.coins, amount: s.amount_total, at: FieldValue.serverTimestamp() });
