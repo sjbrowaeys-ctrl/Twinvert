@@ -164,6 +164,8 @@ button:disabled{opacity:.45;cursor:default}
 .pgift.coins{grid-template-columns:auto;font:700 14px Fredoka,sans-serif;text-align:center}
 .pgift.coins .coin{margin:0 auto}
 .pgift.world .swatch{width:48px;height:48px}
+.betabar{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#ff8a4c22;border:1px solid #ff8a4c88;font-size:14px}
+.betabar b{background:#ff8a4c;color:#1d1410;border-radius:8px;padding:1px 8px;margin-right:8px}
 .cols button.buyc{position:relative;opacity:.55}
 .cols button.buyc span{position:absolute;inset:auto 0 -2px 0;font:800 11px Nunito,sans-serif;color:#1d1410;background:var(--coin,#ffd34d);border-radius:8px;padding:0 3px;width:max-content;margin:auto}
 .cols button.vipc{color:#fff;font-size:16px;line-height:1}
@@ -218,6 +220,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <h1>Twinvert</h1>
     <div class="coins" title="Coins: 5 per new star"><span class="coin"></span><span id="coins">0</span></div>
   </header>
+  <div class="betabar" id="betabar" hidden><b>Beta</b> Everything is free to test: buying costs no real money. When the real version starts, all progress, coins and purchases from the beta are reset.</div>
   <nav role="tablist" id="tabs">
     <button role="tab" id="tab-play" data-t="play" aria-selected="true">Play</button>
     <button role="tab" id="tab-worlds" data-t="worlds" aria-selected="false">Worlds</button>
@@ -992,6 +995,7 @@ const COLORS = ["#ffd166","#ff8a4c","#ff5fa2","#ff6b6b","#c8f25c","#4fd69c","#9e
 // supporters (anyone who bought something) also get these: gradients drawn from the <defs> in the page
 const VIP_COLORS = {gold: "linear-gradient(135deg,#fff3a8,#ffc21a 45%,#b8740a)", rainbow: "linear-gradient(135deg,#ff5f6d,#ffc371,#c8f25c,#36c6d6,#c9a7ff)", galaxy: "linear-gradient(135deg,#1b1450,#6a3df0 50%,#ff5fd2)"};
 const VIP_HINTS = 3;
+const BETA = true; // free test version until the server is live; set to false at launch (resets all beta saves)
 // the two start colours are free, the others cost coins; finishing every level of a world gives a bonus
 const FREE_COLORS = ["#ffd166", "#9ef3ff"], COLOR_PRICE = 20, WORLD_BONUS = 100;
 const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 5, DAILY_COINS = 15, RACE_COINS = 10, WORD_COINS = 20;
@@ -1100,6 +1104,7 @@ function normalize(s) {
 let dirty = 0;
 function store() {
   save.t = Date.now();
+  if (BETA) save.beta = true;
   try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   pushRemote(); pushRank(); markChalPass();
 }
@@ -1491,7 +1496,7 @@ function useHint() {
   if (mode) { $("hint").textContent = "Hints are off in challenges."; return; }
   if (bestDir(P, S) < 0) { $("hint").textContent = "You can't win from here. Undo a few moves or restart."; return; }
   if (tokens() <= 0) { $("hint").textContent = "You're out of hint tokens. You get 2 new ones tomorrow, or buy some in the shop."; return; }
-  if (dailyLeft() > 0) save.hints.left--; else { save.extra--; if (uid && fns) call("useHint").catch(() => {}); }
+  if (dailyLeft() > 0) save.hints.left--; else { save.extra--; if (!BETA && uid && fns) call("useHint").catch(() => {}); }
   store();
   hintLeft = HINT_MOVES; refreshHint();
   $("hint").textContent = `Follow the arrows: the best next ${HINT_MOVES} moves.`;
@@ -1526,7 +1531,7 @@ function renderWorlds() {
   }).join("");
 }
 async function buy(kind, id, price, label) {
-  if (!uid || !fns) { toast("Sign in under Settings to use the shop."); return; }
+  if (!BETA && (!uid || !fns)) { toast("Sign in under Settings to use the shop."); return; }
   if (save.coins < price) { toast(`You need ${price - save.coins} more coins.`); return; }
   shopBusy = true; renderShop();
   try { await call("buy", {kind, id}); toast(`${label} bought!`); }
@@ -1534,15 +1539,15 @@ async function buy(kind, id, price, label) {
   shopBusy = false; renderShop();
 }
 async function buyPack(id, btn) {
-  if (!uid || !fns) { toast("Sign in under Settings to buy coins."); return; }
+  if (!BETA && (!uid || !fns)) { toast("Sign in under Settings to buy coins."); return; }
   btn.disabled = true; btn.textContent = "Opening payment...";
-  try { const r = await call("createCheckout", {pack: id}); location.href = r.url; }
+  try { const r = await call("createCheckout", {pack: id}); if (r.url) location.href = r.url; else toast("Beta: added for free!"); }
   catch (e) { toast("The payment page couldn't open. Please try again."); renderShop(); }
 }
 async function buyFigEur(id, btn) {
-  if (!uid || !fns) { toast("Sign in under Settings to buy characters."); return; }
+  if (!BETA && (!uid || !fns)) { toast("Sign in under Settings to buy characters."); return; }
   btn.disabled = true; btn.textContent = "Opening payment...";
-  try { const r = await call("createCheckout", {fig: id}); location.href = r.url; }
+  try { const r = await call("createCheckout", {fig: id}); if (r.url) location.href = r.url; else toast("Beta: yours for free!"); }
   catch (e) { toast("The payment page couldn't open. Please try again."); renderShop(); }
 }
 function renderShop() {
@@ -1562,7 +1567,7 @@ function renderShop() {
     : `<div class="row"><span class="price"><span class="coin"></span>${c.coins}</span></div>`}${c.all && hasAll
     ? `<button class="btn2" type="button" disabled>You have everything</button>`
     : `<button class="btn2 go" type="button" data-pack="${c.id}" ${shopBusy ? "disabled" : ""}>Buy for € ${c.eur}</button>`}</div>`).join("");
-  $("shopacct").textContent = uid ? "" : "Sign in under Settings to use the shop: your coins and purchases are kept safe in your account.";
+  $("shopacct").textContent = uid || BETA ? "" : "Sign in under Settings to use the shop: your coins and purchases are kept safe in your account.";
   $("scards").innerHTML = `<div class="card"><h3>Your hints</h3><p>${dailyLeft()} free today (${hintsPerDay()} every day) and ${save.extra} bought. Bought tokens never expire.</p></div>` + items.join("") + worlds.join("");
   $("fcards").innerHTML = FIGS.filter(f => f.price).map(f => { const own = save.owned.figs.includes(f.id);
     return `<div class="card"><div class="row"><div style="width:72px;height:72px">${figSVG(f.id, save.look.L.c)}</div><div style="width:72px;height:72px">${figSVG(f.id, save.look.R.c)}</div></div><h3>${f.name}</h3><div class="row"><span class="price"><span class="coin"></span>${f.price}</span>${own ? `<button class="btn2" type="button" data-wear="${f.id}">Choose in settings</button>` : `<button class="btn2 go" type="button" data-buyf="${f.id}" ${save.coins < f.price ? "disabled" : ""}>Buy</button>`}</div></div>`; }).join("");
@@ -1586,6 +1591,7 @@ function snap() { try { window.claude?.hot?.snapshot?.(() => ({tab, w: W.id, li,
 // ---------- account (your Claude account, through the page's database) ----------
 let db = null, uid = null, me = null, docRef = null, syncState = "lokaal", writing = false, again = false;
 function merge(a, b) {
+  if (!BETA) { if (a && a.beta) a = {}; if (b && b.beta) b = {}; }
   const clone = x => normalize(JSON.parse(JSON.stringify(x || {})));
   a = clone(a); b = clone(b);
   const newer = (b.t || 0) > (a.t || 0) ? b : a, m = clone(newer);
@@ -1620,8 +1626,50 @@ function renderAcct() {
 }
 let auth = null, fns = null, wallet = null, walletOff = null, shopBusy = false;
 // coins, bought hints, worlds and characters live on the server (wallets/{uid}) and only change through these calls
-const call = async (name, data) => (await fns.httpsCallable(name)(data || {})).data;
+const call = async (name, data) => BETA ? betaCall(name, data || {}) : (await fns.httpsCallable(name)(data || {})).data;
+// ---------- BETA: until the server is live everything is free and stays in the browser ----------
+// Set BETA to false at launch: every save made during the beta is then reset to zero.
+function betaCall(name, d) {
+  const o = save.owned, add = (list, x) => { if (x && !list.includes(x)) list.push(x); };
+  let out = {};
+  if (name === "buy") {
+    const item = d.kind === "hint" ? SHOP.find(x => x.id === d.id) : d.kind === "world" ? WORLDS.find(x => x.id === d.id && x.price)
+      : d.kind === "fig" ? FIGS.find(x => x.id === d.id && x.price) : d.kind === "col" && COLORS.includes(d.id) ? {price: COLOR_PRICE} : null;
+    if (!item) throw new Error("That item doesn't exist.");
+    if (save.coins < item.price) throw new Error(`You need ${item.price - save.coins} more coins.`);
+    save.coins -= item.price;
+    if (d.kind === "hint") save.extra += item.give;
+    if (d.kind === "world") add(o.worlds, d.id);
+    if (d.kind === "fig") add(o.figs, d.id);
+    if (d.kind === "col") add(o.cols, d.id);
+    out = {bought: true};
+  } else if (name === "createCheckout") {
+    if (d.fig) add(o.figs, d.fig);
+    else {
+      const pk = PACKS.find(x => x.id === d.pack);
+      save.coins += pk.coins; save.vip = true;
+      if (pk.all) { WORLDS.filter(w => w.price && !w.pass).forEach(w => add(o.worlds, w.id)); FIGS.filter(f => f.price).forEach(f => add(o.figs, f.id)); COLORS.forEach(c => add(o.cols, c)); }
+    }
+    out = {beta: true};
+  } else if (name === "claimPass") {
+    const se = seasonFor(Date.now()), ss = seasonState(), i = ss.step, t = PASS[i];
+    if (!se) throw new Error("There is no TwinPass this month.");
+    if (!t) return {step: i, give: {}};
+    if (d.skip) { if (save.coins < SKIP_PRICE) throw new Error(`You need ${SKIP_PRICE - save.coins} more coins.`); save.coins -= SKIP_PRICE; }
+    else if (passStars(ss.stats) < passNeed(i)) throw new Error("You need more TwinPass stars for this step.");
+    ss.step = i + 1;
+    const g = passGive(se, t); if (d.skip) delete g.coins;
+    if (g.coins) save.coins += g.coins;
+    add(o.figs, g.fig); add(o.cols, g.col);
+    if (g.world) { add(o.worlds, g.world); add(save.passDone, se.id); }
+    out = {step: ss.step, give: g};
+  }
+  store(); $("coins").textContent = save.coins;
+  setTimeout(() => { if (tab !== "play") show(tab); }, 0);
+  return out;
+}
 function applyWallet() {
+  if (BETA) return;
   if (!uid || !wallet) return;
   save.coins = wallet.coins || 0; save.extra = wallet.extra || 0;
   save.owned = {worlds: (wallet.worlds || []).slice(), figs: [...new Set(["blob", "rond", ...(wallet.figs || [])])], cols: [...new Set([...FREE_COLORS, ...(wallet.cols || [])])]};
@@ -1645,7 +1693,7 @@ function applyWallet() {
   if (tab === "play") place(false);
 }
 async function claimLevels(items) {
-  if (!uid || !fns || !items.length) return;
+  if (BETA || !uid || !fns || !items.length) return;
   for (let i = 0; i < items.length; i += 80) { try { await call("claimLevels", {items: items.slice(i, i + 80)}); } catch (e) {} }
 }
 function seasonState() {
@@ -1654,7 +1702,7 @@ function seasonState() {
   return save.season;
 }
 function passAdd(n) { const st = seasonState().stats; st.stars = (st.stars || 0) + n; }
-async function claimChallenge(data) { if (uid && fns) { try { await call("claimChallenge", data); } catch (e) {} } }
+async function claimChallenge(data) { if (!BETA && uid && fns) { try { await call("claimChallenge", data); } catch (e) {} } }
 // stars earned before signing in (or on another device) are checked and turned into coins once
 function claimAllLevels() { claimLevels(Object.entries(save.paths || {}).filter(([k]) => !wallet || !wallet.best || wallet.best[k] == null || save.best[k] < wallet.best[k]).map(([k, p]) => ({k, p}))); }
 function connect() {
@@ -1677,7 +1725,7 @@ function connect() {
         // no wallet yet means the server hasn't credited anything: keep the coins earned on this device in view
         wallet = sn.exists ? sn.data() : null;
         if (wallet) applyWallet();
-        else { save.coins = Math.max(save.coins, summary().stars * COINS_PER_STAR); $("coins").textContent = save.coins; }
+        else if (!BETA) { save.coins = Math.max(save.coins, summary().stars * COINS_PER_STAR); $("coins").textContent = save.coins; }
         if (first) { first = false; claimAllLevels(); }
       }, () => {});
     }
@@ -1952,13 +2000,14 @@ function renderPass() {
   el.style.height = H + "px"; el.innerHTML = html;
 }
 async function claimPass(skip) {
-  if (!uid || !fns) { toast("Sign in under Settings to collect TwinPass rewards."); return; }
+  if (!BETA && (!uid || !fns)) { toast("Sign in under Settings to collect TwinPass rewards."); return; }
   if (skip && save.coins < SKIP_PRICE) { toast(`You need ${SKIP_PRICE - save.coins} more coins.`); return; }
   passBusy = true; renderPass();
   try {
     const r = await call("claimPass", {skip: !!skip}), ss = seasonState();
     ss.step = Math.max(ss.step, r.step || 0); store();
-    toast(`Step ${r.step} ${skip ? "unlocked" : "collected"}: ${giveTxt(r.give || {})}!`);
+    const gt = giveTxt(r.give || {});
+    toast(gt ? `Step ${r.step} ${skip ? "unlocked" : "collected"}: ${gt}!` : `Step ${r.step} skipped. Its coins only come from earning the stars.`);
   } catch (e) { toast(e.message || "That didn't work. Please try again."); }
   passBusy = false; renderPass();
 }
@@ -2411,6 +2460,9 @@ addEventListener("resize", () => P && tab === "play" && sizeBoards());
 
 function start(d) {
   try { save = normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { save = fresh(); }
+  // the beta is over: everything played and bought in the beta starts again from zero
+  $("betabar").hidden = !BETA;
+  if (!BETA && save.beta) { const nick = save.nick; save = fresh(); save.nick = nick; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
   let w = null, i = 0;
   if (d && d.w) { w = WORLDS.find(x => x.id === d.w); i = d.li | 0; }
   if (w && w.levels[i] && d.S && Array.isArray(d.S.pos) && levelOpen(w, i)) { W = w; li = i; hist = d.hist || []; S = d.S; load(w, i, true); show(d.tab || "play"); }
