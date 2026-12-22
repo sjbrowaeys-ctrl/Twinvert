@@ -26,6 +26,12 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#ffffff14;font-weight:800}
 nav button[aria-selected=true]{background:var(--glow);color:#2b1710}
 section[hidden]{display:none}
+.fig.ghost{opacity:.4;z-index:1;filter:saturate(.7)}
+.fig.ghost[hidden]{display:none}
+.gname{position:absolute;left:50%;top:-16px;transform:translateX(-50%);font:600 11px Fredoka,sans-serif;white-space:nowrap;background:#000b;color:#fff;border-radius:6px;padding:1px 6px}
+#vscode{font:600 20px Fredoka,sans-serif;letter-spacing:4px;width:8ch;text-transform:uppercase;border-radius:12px;border:0;padding:8px 10px;background:#ffffff1f;color:inherit}
+#vsdiff{font:inherit;border-radius:10px;border:0;padding:6px 8px;margin-left:6px}
+.vsppl{margin:0;padding-left:20px;color:var(--mute)}
 .guide{max-width:820px;line-height:1.55}
 .guide h3{font:600 21px Fredoka,sans-serif;margin:22px 0 6px}
 .guide p,.guide li{color:var(--mute)}
@@ -150,6 +156,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <button role="tab" id="tab-play" data-t="play" aria-selected="true">Play</button>
     <button role="tab" id="tab-worlds" data-t="worlds" aria-selected="false">Worlds</button>
     <button role="tab" id="tab-chal" data-t="chal" aria-selected="false">Challenges</button>
+    <button role="tab" id="tab-versus" data-t="versus" aria-selected="false">Versus</button>
     <button role="tab" id="tab-rank" data-t="rank" aria-selected="false">Leaderboard</button>
     <button role="tab" id="tab-shop" data-t="shop" aria-selected="false">Shop</button>
     <button role="tab" id="tab-settings" data-t="settings" aria-selected="false">Settings</button>
@@ -206,6 +213,12 @@ dialog p{color:var(--mute);margin:0 0 10px}
         <div class="board-rank" id="racerank"></div>
       </div>
     </div>
+  </section>
+
+  <section id="versus" hidden>
+    <h2>Versus</h2>
+    <p class="note">Play live against your friends on the same level. You see their characters as see-through ghosts. Fewest moves wins; on a tie, the fastest time.</p>
+    <div id="vsbody"></div>
   </section>
 
   <section id="rank" hidden>
@@ -318,6 +331,9 @@ dialog p{color:var(--mute);margin:0 0 10px}
       <li><b>Daily puzzle:</b> one new puzzle a day, the same for everyone, with a theme per weekday. You get one attempt: no undo, and the clock keeps running even if you restart. Fewest moves wins, then the fastest time. Solving it gives 20 coins.</li>
       <li><b>Time race:</b> 5 small levels in a row, each with a move limit (goal + 3). Going over restarts that level, but the clock runs on. Race as often as you like; your best time counts. Your first finish of the day gives 20 coins.</li>
     </ul>
+
+    <h3>Versus: play live against friends</h3>
+    <p>In the Versus tab you create a room and send the 5-letter code or the invite link to up to 3 friends (you all need to be signed in). The host picks Easy, Medium or Hard and starts the round. Everyone gets the same new level at the same moment, and you see your friends' characters as see-through ghosts with their name above them, plus their move count. <b>Fewest moves wins; on a tie, the fastest time.</b> Undo and restart are allowed, hints are not. After everyone finishes, the results show up and the host can start a new round.</p>
 
     <h3>Leaderboards and friends</h3>
     <p>The overall leaderboard ranks most stars, then most levels solved, then fewest moves. The daily puzzle and time race each have their own leaderboard for today. Sign in with Google under Settings to put your score on them, and send friends the link to play together. You can set a nickname on the Leaderboard tab.</p>
@@ -851,6 +867,7 @@ function build() {
   });
   const b = save.best[lvKey(W, li)];
   if (mode === "daily") $("lvl").innerHTML = `<b>Daily puzzle · ${esc(today())}</b>`;
+  else if (mode === "versus") $("lvl").innerHTML = `<b>Versus · round ${vs && vs.room ? vs.room.round : ""}</b>`;
   else if (mode === "race") $("lvl").innerHTML = `<b>Time race · level ${li + 1} of ${RACE_LEVELS}</b>`;
   else $("lvl").innerHTML = `<b>${esc(W.name)} · level ${li + 1}</b> &nbsp;${b == null ? "not solved yet" : starTxt(starsFor(lvKey(W, li), b))}`;
   $("hint").textContent = W.levels[li].hint;
@@ -889,16 +906,17 @@ function place(anim = true, slid = [false, false]) {
   $("hintb").disabled = won;
   $("hintb").title = t > 0 ? `Hint (H) · ${dailyLeft()} free left today, ${save.extra} bought` : "No hints left: buy some in the shop";
   $("coins").textContent = save.coins;
+  if (mode === "versus") { vsPush(); renderGhosts(); }
 }
 const fmtMs = ms => { const t = Math.max(0, ms) / 1000, m = Math.floor(t / 60), sec = t - m * 60; return `${m}:${sec < 10 ? "0" : ""}${sec.toFixed(1)}`; };
 const clockT0 = () => mode === "race" ? race && race.t0 : runT0;
 function showCount() {
   const n = hist.length, lv = W.levels[li], t0 = clockT0();
-  const clock = mode ? ` <small class="timer">· ${fmtMs(t0 ? (won && mode === "daily" ? runEnd : Date.now()) - t0 : 0)}</small>` : "";
+  const clock = mode ? ` <small class="timer">· ${fmtMs(t0 ? Math.max(0, (won && (mode === "daily" || mode === "versus") ? runEnd : Date.now()) - t0) : 0)}</small>` : "";
   $("count").innerHTML = mode === "race" ? `${n} / ${lv.limit} moves${clock}` : `${n} ${n === 1 ? "move" : "moves"} <small>· goal ${lv.min}</small>${clock}`;
 }
 let runEnd = 0;
-function startTick() { clearInterval(tick); tick = setInterval(() => { if (mode && clockT0() && !(mode === "daily" && won)) showCount(); }, 100); }
+function startTick() { clearInterval(tick); tick = setInterval(() => { if (mode && clockT0() && !((mode === "daily" || mode === "versus") && won)) showCount(); }, 100); }
 function load(w, i, keep) {
   mode = w.mode || null; if (mode !== "race") race = mode ? race : null;
   if (mode === "daily" && !keep) { runT0 = 0; runEnd = 0; }
@@ -916,6 +934,8 @@ function refreshHint() { hintDir = hintLeft > 0 && !won ? bestDir(P, S) : -1; if
 function move(d) {
   if (tab !== "play" || won || $("win").open) return;
   if (mode === "daily" && dailyDone()) { toast("You already played today's daily puzzle."); return; }
+  if (mode === "versus" && runT0 > Date.now()) { toast(`Get ready... ${Math.ceil((runT0 - Date.now()) / 1000)}`); return; }
+  if (mode === "versus" && (!vs || vsMeDone())) { toast(vs ? "You finished this round. Wait for the next one!" : "You left the room."); return; }
   if (mode === "daily" && !runT0) { runT0 = Date.now(); save.dailyRun = {date: today(), t0: runT0}; store(); startTick(); }
   if (mode === "race" && !race.t0) { race.t0 = Date.now(); startTick(); }
   const [dx, dy] = DIRS[d], r = step(P, S, dx, dy);
@@ -939,6 +959,7 @@ function finish() {
   won = true;
   if (mode === "daily") return finishDaily();
   if (mode === "race") return finishRace();
+  if (mode === "versus") return finishVersus();
   const k = lvKey(W, li), n = hist.length, prev = save.best[k];
   const before = starsFor(k, prev), s = starsFor(k, n);
   const path = moves.length === n ? moves.join("") : null;
@@ -975,11 +996,12 @@ function useHint() {
 function show(t) {
   tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
-  ["play", "worlds", "chal", "rank", "shop", "settings", "guide"].forEach(s => $(s).hidden = s !== t);
+  ["play", "worlds", "chal", "versus", "rank", "shop", "settings", "guide"].forEach(s => $(s).hidden = s !== t);
   if (t === "worlds") renderWorlds();
   if (t === "shop") renderShop();
   if (t === "rank") renderRank();
   if (t === "chal") renderChal();
+  if (t === "versus") renderVs();
   if (t === "settings") renderSettings();
   if (t === "play") requestAnimationFrame(() => sizeBoards());
   $("coins").textContent = save.coins;
@@ -1126,6 +1148,9 @@ function connect() {
       } catch (e) { syncState = "fout"; }
     }
     if (uid) { pushRank(); pushChal(); }
+    if (!uid && vs) vsStop();
+    if (uid && pendingRoom) { const c = pendingRoom; pendingRoom = null; vsJoin(c); }
+    if (tab === "versus") renderVs();
     renderAcct();
     if (tab === "settings") renderSettings();
     if (tab === "rank") renderRank();
@@ -1291,6 +1316,189 @@ function watchRank() {
   }, () => { clearTimeout(timer); rankState = "fout"; if (tab === "rank") $("ranklist").innerHTML = `<p class="empty">The leaderboard couldn't load.</p>`; });
 }
 
+// ---------- versus: live rooms with friends (Firestore rooms/{code}) ----------
+const VS_DIFF = {
+  easy: {name: "Easy", cfg: {n: 5, dens: .22, min: 6, max: 10}},
+  medium: {name: "Medium", cfg: {n: 6, dens: .24, ice: .15, min: 11, max: 16}},
+  hard: {name: "Hard", cfg: {n: 7, dens: .24, ice: .18, pairs: 1, min: 17, max: 24}}};
+const VS_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", VS_MAX = 4;
+let vs = null, vsLoadedRound = 0, vsPushed = "", pendingRoom = null;
+const vsName = () => (save.nick || me || "Player").split(" ")[0].slice(0, 20);
+function vsWorld(r) {
+  const key = `vs-${r.code}-${r.round}`;
+  if (!cache[key]) {
+    const d = VS_DIFF[r.diff] || VS_DIFF.easy;
+    const lv = genLevel(key, d.cfg) || genLevel(key + "-b", {n: 5, dens: .2, min: 4, max: 20});
+    lv.hint = "Versus: fewest moves wins, on a tie the fastest. The see-through characters are your friends.";
+    cache[key] = {id: "vs", mode: "versus", name: "Versus", th: WORLDS[hashStr(key) % WORLDS.length].th, levels: [lv]};
+  }
+  return cache[key];
+}
+const vsMe = () => ({nick: vsName(), look: {s: save.look.L.s, cL: save.look.L.c, cR: save.look.R.c}, round: 0, pos: null, moves: 0, done: false, ms: 0, t: Date.now()});
+async function vsCreate() {
+  if (!uid || !db) { toast("Sign in under Settings to play against friends."); return; }
+  try {
+    for (let t = 0; t < 6; t++) {
+      let code = ""; for (let i = 0; i < 5; i++) code += VS_CHARS[Math.floor(Math.random() * VS_CHARS.length)];
+      const ref = db.doc(`rooms/${code}`);
+      if ((await ref.get()).exists) continue;
+      await ref.set({code, host: uid, created: Date.now(), round: 0, diff: "easy", state: "lobby", startAt: 0, players: {[uid]: vsMe()}});
+      vsWatch(code); return;
+    }
+  } catch (e) {}
+  toast("Couldn't create a room. Please try again.");
+}
+async function vsJoin(code) {
+  code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+  if (code.length !== 5) { toast("A room code has 5 letters and numbers."); return; }
+  if (!uid || !db) { pendingRoom = code; toast("Sign in under Settings first, then you join the room."); show("versus"); return; }
+  try {
+    const ref = db.doc(`rooms/${code}`), sn = await ref.get();
+    if (!sn.exists) { toast("That room doesn't exist."); return; }
+    const r = sn.data();
+    if (!r.players[uid] && Object.keys(r.players).length >= VS_MAX) { toast("That room is full."); return; }
+    if (!r.players[uid]) await ref.update({[`players.${uid}`]: vsMe()});
+    vsWatch(code);
+  } catch (e) { toast("Couldn't join the room."); }
+}
+function vsWatch(code) {
+  vsStop();
+  const ref = db.doc(`rooms/${code}`);
+  vs = {code, ref, room: null};
+  vs.off = ref.onSnapshot(sn => {
+    if (!vs || vs.code !== code) return;
+    if (!sn.exists) { toast("The room was closed."); vsStop(); if (mode === "versus") load(WORLDS[0], 0); renderVs(); return; }
+    vs.room = sn.data();
+    const r = vs.room;
+    if (r.state === "play" && r.round !== vsLoadedRound && r.players[uid]) vsStartRound();
+    if (mode === "versus") { renderGhosts(); vsStatus(); }
+    if (tab === "versus") renderVs();
+  }, () => {});
+  show("versus");
+}
+function vsStop() { if (vs && vs.off) vs.off(); vs = null; vsLoadedRound = 0; vsPushed = ""; }
+async function vsLeave() {
+  if (!vs) return;
+  const {ref, room} = vs; vsStop();
+  try { if (room && room.host === uid) await ref.delete(); else await ref.update({[`players.${uid}`]: firebase.firestore.FieldValue.delete()}); } catch (e) {}
+  if (mode === "versus") load(WORLDS[0], 0);
+  renderVs();
+}
+async function vsStart() {
+  if (!vs || !vs.room || vs.room.host !== uid) return;
+  try { await vs.ref.update({round: (vs.room.round || 0) + 1, diff: $("vsdiff").value, state: "play", startAt: Date.now() + 3000}); }
+  catch (e) { toast("Couldn't start the round."); }
+}
+function vsStartRound() {
+  const r = vs.room; vsLoadedRound = r.round;
+  try { $("win").close(); } catch (e) {}
+  mode = "versus"; load(vsWorld(r), 0);
+  runT0 = r.startAt; runEnd = 0; vsPushed = "";
+  vsPushNow({round: r.round, pos: S.pos, moves: 0, done: false, ms: 0});
+  startTick(); show("play");
+  toast(`Round ${r.round} starts in 3 seconds. Fewest moves wins!`);
+}
+function vsPushNow(fields) {
+  if (!vs) return;
+  const up = {};
+  for (const [k, v] of Object.entries(fields)) up[`players.${uid}.${k}`] = v;
+  up[`players.${uid}.t`] = Date.now();
+  vs.ref.update(up).catch(() => {});
+}
+function vsPush() {
+  if (mode !== "versus" || !vs || won) return;
+  const j = S.pos.join(",") + "/" + hist.length; if (j === vsPushed) return;
+  vsPushed = j; vsPushNow({pos: S.pos, moves: hist.length});
+}
+const vsMeDone = () => !!(vs && vs.room && vs.room.players[uid] && vs.room.players[uid].round === vs.room.round && vs.room.players[uid].done);
+function finishVersus() {
+  runEnd = Date.now(); clearInterval(tick); showCount();
+  const n = hist.length, ms = Math.max(0, runEnd - runT0);
+  vsPushNow({pos: S.pos, moves: n, done: true, ms});
+  $("wstars").innerHTML = ""; $("wt").textContent = "Finished!";
+  $("wmsg").textContent = `${n} moves in ${fmtMs(ms)}. Waiting for the others...`;
+  $("next").textContent = "See the results"; $("again").hidden = true;
+  setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 520);
+}
+const vsNum = x => Number.isFinite(+x) ? +x : 0;
+const vsRanked = r => Object.entries(r.players || {}).filter(([, p]) => p && p.round === r.round)
+  .map(([id, p]) => ({id, nick: String(p.nick || "Player").slice(0, 20), moves: vsNum(p.moves), ms: vsNum(p.ms), done: !!p.done}))
+  .sort((a, b) => (b.done - a.done) || (a.done ? a.moves - b.moves || a.ms - b.ms : a.moves - b.moves));
+function vsStatus() {
+  if (!vs || !vs.room || mode !== "versus") return;
+  const all = vsRanked(vs.room), others = all.filter(p => p.id !== uid);
+  if (others.length) $("hint").textContent = others.map(p => `${p.nick}: ${p.moves} ${p.moves === 1 ? "move" : "moves"}${p.done ? " (finished)" : ""}`).join("  ·  ");
+  if (won && all.length > 1 && all.every(p => p.done)) {
+    const top = all[0];
+    $("wt").textContent = top.id === uid ? "You win!" : "Round over";
+    $("wmsg").textContent = top.id === uid ? `You won round ${vs.room.round} with ${top.moves} moves.` : `${top.nick} wins round ${vs.room.round} with ${top.moves} moves.`;
+  }
+}
+function renderGhosts() {
+  const on = mode === "versus" && vs && vs.room;
+  const ps = on ? Object.entries(vs.room.players || {}).filter(([id, p]) => id !== uid && p && p.round === vs.room.round && Array.isArray(p.pos)) : [];
+  const ids = new Set(ps.map(([id]) => id));
+  document.querySelectorAll(".fig.ghost").forEach(g => { if (!ids.has(g.dataset.u)) g.remove(); });
+  for (const [id, p] of ps) for (let i = 0; i < 2; i++) {
+    const g = $(i ? "gr" : "gl"), k = p.pos[i];
+    let f = [...g.querySelectorAll(".fig.ghost")].find(x => x.dataset.u === id);
+    if (!f) {
+      const lk = p.look || {}, s = FIGS.some(x => x.id === lk.s) ? lk.s : "blob", c = i ? lk.cR : lk.cL;
+      f = document.createElement("div"); f.className = "fig ghost"; f.dataset.u = id;
+      f.innerHTML = figSVG(s, COLORS.includes(c) ? c : (i ? "#9ef3ff" : "#ffd166")) + `<span class="gname"></span>`;
+      f.querySelector(".gname").textContent = String(p.nick || "Friend").slice(0, 20);
+      g.appendChild(f);
+    }
+    const cell = Number.isInteger(k) && k >= 0 && k < P.rows * P.cols ? g.children[k] : null;
+    if (!cell) { f.hidden = true; continue; }
+    f.hidden = false;
+    f.style.width = cell.offsetWidth + "px"; f.style.height = cell.offsetHeight + "px";
+    f.style.transform = `translate(${cell.offsetLeft}px,${cell.offsetTop}px)`;
+    f.classList.toggle("home", !!p.done);
+  }
+}
+function renderVs() {
+  const el = $("vsbody");
+  if (!db) { el.innerHTML = `<p class="note">Playing against friends is offline right now.</p>`; return; }
+  if (!uid) { el.innerHTML = `<p class="note">Sign in under Settings to play against friends.${pendingRoom ? ` After signing in you join room ${esc(pendingRoom)}.` : ""}</p>`; return; }
+  if (!vs) {
+    el.innerHTML = `<div class="cards"><div class="card"><h3>Create a room</h3><p>You get a code to send to your friends. Up to ${VS_MAX} players.</p><div class="row"><button class="btn2 go" type="button" data-vs="create">Create room</button></div></div>
+      <div class="card"><h3>Join a room</h3><p>Type the code your friend sent you.</p><div class="row"><input id="vscode" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Room code"><button class="btn2 go" type="button" data-vs="join">Join</button></div></div></div>`;
+    return;
+  }
+  const r = vs.room;
+  if (!r) { el.innerHTML = `<p class="note">Joining the room...</p>`; return; }
+  const host = r.host === uid, n = Object.keys(r.players || {}).length, inRound = r.state === "play";
+  const ranked = vsRanked(r), allDone = inRound && ranked.length > 0 && ranked.every(p => p.done);
+  const people = Object.entries(r.players || {}).map(([id, p]) => `<li>${esc(String(p.nick || "Player").slice(0, 20))}${id === r.host ? " (host)" : ""}${id === uid ? " (you)" : ""}</li>`).join("");
+  const res = inRound ? `<h3>Round ${r.round}: ${allDone ? "results" : "playing"}</h3><div class="board-rank">${ranked.map((p, i) => `<div class="rk${p.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(p.nick)}<small>${p.done ? fmtMs(p.ms) : "still playing"}</small></span><span class="sc">${p.moves} moves</span></div>`).join("")}</div>` : "";
+  const mine = r.players[uid];
+  el.innerHTML = `<div class="card"><div class="row"><h3>Room ${esc(r.code)}</h3><button class="btn2" type="button" data-vs="copy">Copy invite link</button></div>
+    <p class="note">Send your friends the code <b>${esc(r.code)}</b> or the invite link.</p><ul class="vsppl">${people}</ul>
+    ${host ? `<div class="row"><label>Difficulty <select id="vsdiff">${Object.entries(VS_DIFF).map(([k, d]) => `<option value="${k}"${r.diff === k ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><button class="btn2 go" type="button" data-vs="start"${n < 2 ? " disabled" : ""}>${inRound ? "New round" : "Start"}</button></div>${n < 2 ? `<p class="note">Waiting for a friend to join...</p>` : ""}`
+      : `<p class="note">${inRound ? "The host can start a new round at any time." : "Waiting for the host to start..."}</p>`}
+    ${inRound && mine && mine.round === r.round && !mine.done ? `<div class="row"><button class="btn2 go" type="button" data-vs="play">Back to the game</button></div>` : ""}
+    ${res}<div class="row"><button class="btn2" type="button" data-vs="leave">${host ? "Close room" : "Leave room"}</button></div></div>`;
+}
+$("versus").addEventListener("click", e => {
+  const b = e.target.closest("button[data-vs]"); if (!b || b.disabled) return;
+  const a = b.dataset.vs;
+  if (a === "create") vsCreate();
+  if (a === "join") vsJoin($("vscode").value);
+  if (a === "start") vsStart();
+  if (a === "leave") vsLeave();
+  if (a === "play") show("play");
+  if (a === "copy" && vs) {
+    const link = `${location.origin}${location.pathname}?room=${vs.code}`;
+    (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast("Invite link copied."), () => toast(link));
+  }
+});
+$("versus").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "vscode") vsJoin(e.target.value); });
+{
+  const room = new URLSearchParams(location.search).get("room");
+  if (room) { pendingRoom = room.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5); history.replaceState(null, "", location.pathname); }
+}
+
 // ---------- events ----------
 $("dailygo").addEventListener("click", startDaily);
 $("racego").addEventListener("click", startRace);
@@ -1337,6 +1545,7 @@ $("wipe").addEventListener("click", () => {
 $("again").addEventListener("click", () => { $("win").close(); won = false; if (mode === "race") startRace(); else reset(); });
 $("next").addEventListener("click", () => {
   $("win").close();
+  if (mode === "versus") { show("versus"); return; }
   if (mode) { won = false; show("chal"); return; }
   if (li === W.levels.length - 1) { won = false; place(); show("worlds"); } else load(W, li + 1);
 });
@@ -1374,6 +1583,7 @@ function start(d) {
     load(...(found || [WORLDS[0], 0])); show("play");
   }
   connect();
+  if (pendingRoom) show("versus");
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
 }
