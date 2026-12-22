@@ -256,7 +256,24 @@ const WORLDS = [
   {"L": ["#~P.B~..", "~..E##..", "~#.###..", "##.#....", "...~..~.", "~###~...", "####...a", ".#..#.~."], "R": ["##......", "P#~.~~.#", "A.~#...~", "#...#.#~", "..###.#.", "#~~#....", "#..#b..#", ".~..E..."], "min": 27, "hint": "Two doors on ice."},
   {"L": ["~.a~.#P#", "..~##E..", "..~~...#", "#.~...%#", "..#%~#..", ".#.~#.#.", "...#...#", "..#..~.."], "R": [".#...#..", "#.%##~#.", "~.~.#.##", "~#......", ".##~....", "...#%.#P", ".####.#.", "~.AE#~~."], "min": 28, "hint": "Count every step: tiles crumble behind you."},
   {"L": ["##B...P.", "..~~#...", "#a~.....", "##....#.", "##.#..#.", "~...~.#~", ".E#...~.", ".#.#..@."], "R": [".#.#.~..", "..#.E.##", "...#.@..", "#..~.#..", ".~A....#", ".#~##.~#", "##~b.##P", ".##....~"], "min": 29, "hint": "Almost at the treasure."},
-  {"L": [".#...~..", "@#.~#...", "#~.a#..#", "#.~.~.#.", ".#.##.~~", ".#BP....", ".~~.~#~~", "#%E##.%~"], "R": ["#E~@#%~.", "#.##..#~", "..~#~.%#", ".~.A...~", "~~##.#..", "b#P.....", "..#~....", "##~~#~~#"], "min": 31, "hint": "The vault's last lock. Good luck!"}]}
+  {"L": [".#...~..", "@#.~#...", "#~.a#..#", "#.~.~.#.", ".#.##.~~", ".#BP....", ".~~.~#~~", "#%E##.%~"], "R": ["#E~@#%~.", "#.##..#~", "..~#~.%#", ".~.A...~", "~~##.#..", "b#P.....", "..#~....", "##~~#~~#"], "min": 31, "hint": "The vault's last lock. Good luck!"}]},
+ {id:"w16", name:"Starlight Trail", desc:"The Pass reward world: a winding trail of starlight. Buy it after finishing all 20 steps of the Pass.", price:400, pass:true, needs:null,
+  th:{"warm": "#14122e", "cool": "#0c1a2e", "wf": "#2a2456", "cf": "#16304e", "ww": "#ffd98a", "cw": "#9fd8ff"}, levels:[
+  {"L": ["~#.#.#", ".~#.E~", "~~#...", "..#.#~", "....#.", "P#.~.."], "R": ["...#..", ".~.~.~", "~.E..~", "..##~#", ".#~.#.", ".~P..."], "min": 12, "hint": "Welcome to the Starlight Trail, your reward for finishing the Pass."},
+  {"L": ["..#..P", "...#..", ".#....", "##..#.", "...E..", "#....."], "R": ["#.....", "E.#...", "###..P", "......", ".....#", "#.##.."], "min": 13, "hint": "Slide along the starlight."},
+  {"L": ["..#.#..", ".P..##.", ".###...", "...#...", "##...#.", ".#.....", "..Ea#.."], "R": ["...#.#.", "..#.A..", ".#.E.P.", "....#..", "#.##.#.", "##.#..#", "...#..."], "min": 13, "hint": "A door of light: hold the button."},
+  {"L": ["#.##...", "...#.#.", "....#.P", "E#..#@.", "......#", ".#.....", "....#.."], "R": [".#...#.", ".......", "..#.#.#", "...#P..", ".E.#..@", "..#.#..", "......."], "min": 14, "hint": "The twist tile turns the sky around."},
+  {"L": ["#......", "..%...#", ".......", "P..E.#.", ".#...##", "#%..#..", "#..%..."], "R": ["..#....", "#.#...E", "#..#..%", "..##.%.", "......#", "..#.%..", ".P..#.."], "min": 16, "hint": "Fading stars break after one step."},
+  {"L": ["#E.#a~~", ".#.#~~~", "##...~.", "~.#.P.#", "...#..~", ".~~~...", "~..#..#"], "R": [".~.#~..", "##P#...", "~.~~~##", ".A...~.", "~~~.#E.", "..###..", "~.#.~.."], "min": 18, "hint": "Ice and a door under the stars."},
+  {"L": ["..@...~", "~..#~..", "##.....", "#~.~~..", "E.#....", ".....~.", "##.P#~#"], "R": ["~#@#...", "~#.....", ".##..~.", "~....~#", ".....##", "~.~#P#.", "E...#.."], "min": 18, "hint": "Use the walls to line them up."},
+  {"L": [".E....#", "..#.#.#", "......#", ".#...#.", "...#.P.", "...#..#", "..##.#."], "R": [".......", ".......", "..#.P..", ".#.#..#", ".#....#", "E#..##.", "...#.##"], "min": 19, "hint": "Twist, then slide."},
+  {"L": [".##....", "...#.P.", "B##....", "E......", "a.#...#", ".#..#..", "#..#.#."], "R": [".#...##", ".E....#", ".......", ".#.....", "#.#.A..", ".#..b.P", "....##."], "min": 20, "hint": "Two doors, two buttons."},
+  {"L": [".~#.#.E#", "..##~~..", ".~..#...", "a..~.~~#", ".#......", "....~.~.", ".~.~#..#", "..P...~."], "R": ["####.#..", "P.A#....", "..##~..#", ".....~..", ".##~##..", "...E##..", "....#~..", "...#...."], "min": 21, "hint": "Don't break the path you still need."},
+  {"L": ["..#%##.", "##..E..", ".....P.", "#~....#", "#..#...", "~%..~..", ".#~..#."], "R": ["~~..~.#", ".#.....", ".#.%~##", ".~#~.~#", ".#.%#..", ".#.~#.E", "P#..#.~"], "min": 22, "hint": "A long trail with one door."},
+  {"L": ["~.##....", ".##.....", ".~~##.~.", "~~..#...", ".....~##", "...~#P..", "~###..E@", "........"], "R": ["..#.....", "~.~..##.", ".#.~##@~", "P.~#.~.#", "..#.~.#.", "#.#.#..#", ".#.~#~#.", ".......E"], "min": 23, "hint": "The mirror flips halfway."},
+  {"L": ["P#...#..", "...#.#~#", "~##E.~..", "##....~.", "#..#.#..", "..%....a", "....~...", "~#%~..~."], "R": ["#...#.#~", ".#....#~", ".~.P.##.", "...~..~#", "...~###~", ".#~A..~~", "#####.%.", "#.%.##E~"], "min": 24, "hint": "Every step counts."},
+  {"L": ["#...#~.~", "..P#..E~", "......B#", "#~#.a..#", ".##.#..~", ".#......", "~....~~.", ".##.~..#"], "R": ["###....A", "......#b", "##...#.E", "~....#.#", "..~.#.##", "..#...#.", ".~....#.", "~.~P##.#"], "min": 26, "hint": "Almost at the end of the trail."},
+  {"L": ["#.~.~.#%", "......~.", "...##...", ".@...##.", "~##...#.", "...#.#.P", "..E##.#.", ".#..#a#."], "R": ["...#....", "..E.#A..", "......#.", "#...#~.~", "@###.#..", ".#...#..", "P.%....#", "~~..~..."], "min": 28, "hint": "The last star. Good luck!"}]}
 ];
 const FIGS = [
  {id:"blob", name:"Blobby", price:0},
@@ -284,6 +301,9 @@ const FIGS = [
  {id:"feniks", name:"Phoenix", price:0, vip:true},
  {id:"astronaut", name:"Astronaut", price:0, vip:true},
  {id:"tovenaar", name:"Wizard", price:0, vip:true},
+ {id:"komeet", name:"Comet", price:0, pass:true},
+ {id:"lantaarn", name:"Lantern", price:0, pass:true},
+ {id:"vuurvlieg", name:"Firefly", price:0, pass:true},
  {id:"vos", name:"Fox", price:0, eur:"0.75"},
  {id:"panda", name:"Panda", price:0, eur:"0.75"},
  {id:"octopus", name:"Octopus", price:0, eur:"0.75"},
@@ -320,6 +340,53 @@ const PACKS = [
  {id:"c3", coins:3000, eur:"9.99", name:"Treasure chest", tag:"20% extra"},
  {id:"all", coins:0, eur:"29.99", name:"Everything bundle", tag:"all at once", all:true}
 ];
+// ---------- the Pass: 20 free steps along a trail, each with a task and a reward ----------
+const PASS_COLORS = {sunset: "linear-gradient(135deg,#ffb36b,#ff5f8f 55%,#7a3df0)", ocean: "linear-gradient(135deg,#b8fff3,#36c6d6 50%,#1b4fd6)", forest: "linear-gradient(135deg,#efffa8,#4fd69c 50%,#11634a)"};
+const PASS = [
+ {what: "Solve 10 levels", need: {levels: 10}, give: {coins: 20}},
+ {what: "Solve the word of the day", need: {word: 1}, give: {col: "sunset"}},
+ {what: "Collect 40 stars", need: {stars: 40}, give: {coins: 30}},
+ {what: "Finish Basics in at most 120 moves in total", need: {worldMoves: ["w1", 120]}, give: {fig: "komeet"}},
+ {what: "Solve the daily puzzle", need: {daily: 1}, give: {coins: 30}},
+ {what: "Get 3 stars on 20 levels", need: {three: 20}, give: {coins: 40}},
+ {what: "Finish a time race", need: {race: 1}, give: {col: "ocean"}},
+ {what: "Finish the world Buttons and doors", need: {world: "w2"}, give: {coins: 40}},
+ {what: "Solve the word of the day 3 times", need: {word: 3}, give: {coins: 30}},
+ {what: "Collect 100 stars", need: {stars: 100}, give: {fig: "lantaarn"}},
+ {what: "Finish a time race in under 2:30", need: {raceMs: 150000}, give: {coins: 40}},
+ {what: "Solve a daily puzzle in the fewest possible moves", need: {dailyPerfect: 1}, give: {col: "forest"}},
+ {what: "Finish Buttons and doors in at most 215 moves in total", need: {worldMoves: ["w2", 215]}, give: {coins: 50}},
+ {what: "Get 3 stars on 40 levels", need: {three: 40}, give: {coins: 40}},
+ {what: "Solve the daily puzzle 3 times", need: {daily: 3}, give: {coins: 50}},
+ {what: "Finish a time race in under 1:30", need: {raceMs: 90000}, give: {fig: "vuurvlieg"}},
+ {what: "Solve 50 levels", need: {levels: 50}, give: {coins: 60}},
+ {what: "Collect 150 stars", need: {stars: 150}, give: {coins: 60}},
+ {what: "Solve the word of the day 5 times", need: {word: 5}, give: {coins: 70}},
+ {what: "Finish 3 worlds", need: {worlds: 3}, give: {coins: 40, world: "w16"}}];
+// what counts for the Pass, from the best moves per level and the challenge counters
+function passStats(best, st) {
+  const s = {levels: 0, stars: 0, three: 0, worlds: 0, wm: {}, daily: 0, dailyPerfect: 0, word: 0, race: 0, raceMs: 0};
+  best = best || {};
+  for (const w of WORLDS) {
+    let all = true, sum = 0;
+    w.levels.forEach((lv, i) => {
+      const n = best[`${w.id}-${i}`]; if (n == null) { all = false; return; }
+      const st3 = n <= lv.min ? 3 : n <= Math.ceil(lv.min * 1.4) ? 2 : 1;
+      s.levels++; s.stars += st3; if (st3 === 3) s.three++; sum += n;
+    });
+    if (all) { s.worlds++; s.wm[w.id] = sum; }
+  }
+  for (const k of ["daily", "dailyPerfect", "word", "race", "raceMs"]) s[k] = Number(st && st[k]) || 0;
+  return s;
+}
+function passProgress(t, s) {
+  const [k, v] = Object.entries(t.need)[0];
+  if (k === "worldMoves") return [s.wm[v[0]] != null && s.wm[v[0]] <= v[1] ? 1 : 0, 1];
+  if (k === "world") return [s.wm[v] != null ? 1 : 0, 1];
+  if (k === "raceMs") return [s.raceMs && s.raceMs <= v ? 1 : 0, 1];
+  return [Math.min(s[k] || 0, v), v];
+}
+const passDone = (t, s) => { const [a, b] = passProgress(t, s); return a >= b; };
 
 function parse(lv) {
   const rows = lv.L.length, cols = lv.L[0].length;
@@ -423,5 +490,5 @@ const DAILY_CFG = [
   {n:7,dens:.22,ice:.25,pairs:1,min:14,max:24,what:"ice and doors"}];
 const RACE_LEVELS = 5, RACE_SLACK = 3;
 
-module.exports = { WORLDS, FIGS, COLORS, FREE_COLORS, COLOR_PRICE, WORLD_BONUS, SHOP, PACKS, COINS_PER_STAR, DAILY_COINS, RACE_COINS, WORD_COINS, WORD_ANSWERS, wordFor, DIRS, DAILY_CFG, RACE_LEVELS, RACE_SLACK,
+module.exports = { PASS, passStats, passProgress, passDone, WORLDS, FIGS, COLORS, FREE_COLORS, COLOR_PRICE, WORLD_BONUS, SHOP, PACKS, COINS_PER_STAR, DAILY_COINS, RACE_COINS, WORD_COINS, WORD_ANSWERS, wordFor, DIRS, DAILY_CFG, RACE_LEVELS, RACE_SLACK,
   parse, init, step, atExits, genLevel, hashStr };

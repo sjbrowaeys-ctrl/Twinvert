@@ -128,6 +128,33 @@ button:disabled{opacity:.45;cursor:default}
 .figpick .lock{position:absolute;right:4px;bottom:2px;font-size:12px;font-weight:800;color:var(--coin)}
 .cols{display:flex;gap:8px;flex-wrap:wrap}
 .cols button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--c);box-shadow:inset 0 -4px 0 #0003}
+.trail{position:relative;margin:8px auto 30px;max-width:900px;border-radius:24px;background:radial-gradient(circle at 20% 10%,#ffffff10 0 2px,transparent 3px) 0 0/90px 90px,radial-gradient(circle at 70% 60%,#ffffff0c 0 2px,transparent 3px) 0 0/130px 130px,linear-gradient(180deg,#1c2a1a,#14243a 50%,#1e1436);overflow:hidden}
+.tpath{position:absolute;left:0;top:0}
+.tpath path{fill:none;stroke-linecap:round}
+.tpath .road{stroke:#00000055;stroke-width:34}
+.tpath .dash{stroke:#ffffff30;stroke-width:4;stroke-dasharray:2 14}
+.tpath .lit{stroke:var(--sun,#ffd166);stroke-width:8;filter:drop-shadow(0 0 6px #ffd16688)}
+.tstart{position:absolute;transform:translate(-50%,0);font:700 14px Fredoka,sans-serif;background:#ffffff1a;padding:2px 12px;border-radius:10px}
+.pnode{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#2a2a3a;border:4px solid #ffffff30;display:grid;place-items:center;font:700 20px Fredoka,sans-serif;color:var(--mute);z-index:1}
+.pnode.got{background:var(--sun,#ffd166);border-color:#fff8;color:#1d1410}
+.pnode.now{border-color:var(--sun,#ffd166);color:#fff;box-shadow:0 0 0 6px #ffd16633;animation:pulse 1.6s infinite}
+.pnode.last{width:70px;height:70px;margin:-35px 0 0 -35px}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #ffd16611}}
+.pcard{position:absolute;display:flex;gap:10px;align-items:flex-start;background:#0009;border:1px solid #ffffff1c;border-radius:16px;padding:10px 12px;z-index:2;backdrop-filter:blur(2px)}
+.pcard.now{border-color:var(--sun,#ffd166)}
+.pcard.got{opacity:.7}
+.pcard b{display:block;font-size:14px;line-height:1.25}
+.pcard small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.pcard small.ok{color:#4fd69c;font-weight:800}
+.pcard .btn2{margin-top:6px;padding:6px 14px}
+.pbar{height:7px;border-radius:4px;background:#ffffff1a;margin-top:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--sun,#ffd166)}
+.pgift{flex:none;width:48px;height:48px;border-radius:12px;background:#ffffff12;display:grid;place-items:center}
+.pgift svg{width:44px;height:44px}
+.pgift.col{border-radius:50%;width:40px;height:40px;margin:4px}
+.pgift.coins{grid-template-columns:auto;font:700 14px Fredoka,sans-serif;text-align:center}
+.pgift.coins .coin{margin:0 auto}
+.pgift.world .swatch{width:48px;height:48px}
 .cols button.buyc{position:relative;opacity:.55}
 .cols button.buyc span{position:absolute;inset:auto 0 -2px 0;font:800 11px Nunito,sans-serif;color:#1d1410;background:var(--coin,#ffd34d);border-radius:8px;padding:0 3px;width:max-content;margin:auto}
 .cols button.vipc{color:#fff;font-size:16px;line-height:1}
@@ -175,6 +202,9 @@ dialog p{color:var(--mute);margin:0 0 10px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="cv-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#ffc21a"/><stop offset="1" stop-color="#b8740a"/></linearGradient>
   <linearGradient id="cv-rainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset=".3" stop-color="#ffc371"/><stop offset=".55" stop-color="#c8f25c"/><stop offset=".8" stop-color="#36c6d6"/><stop offset="1" stop-color="#c9a7ff"/></linearGradient>
+  <linearGradient id="cv-sunset" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#ff5f8f"/><stop offset="1" stop-color="#7a3df0"/></linearGradient>
+  <linearGradient id="cv-ocean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8fff3"/><stop offset=".5" stop-color="#36c6d6"/><stop offset="1" stop-color="#1b4fd6"/></linearGradient>
+  <linearGradient id="cv-forest" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efffa8"/><stop offset=".5" stop-color="#4fd69c"/><stop offset="1" stop-color="#11634a"/></linearGradient>
   <linearGradient id="cv-galaxy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1450"/><stop offset=".5" stop-color="#6a3df0"/><stop offset="1" stop-color="#ff5fd2"/></linearGradient>
 </defs></svg>
 <main>
@@ -186,6 +216,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <button role="tab" id="tab-play" data-t="play" aria-selected="true">Play</button>
     <button role="tab" id="tab-worlds" data-t="worlds" aria-selected="false">Worlds</button>
     <button role="tab" id="tab-chal" data-t="chal" aria-selected="false">Challenges</button>
+    <button role="tab" id="tab-pass" data-t="pass" aria-selected="false">Pass</button>
     <button role="tab" id="tab-versus" data-t="versus" aria-selected="false">Versus</button>
     <button role="tab" id="tab-rank" data-t="rank" aria-selected="false">Leaderboard</button>
     <button role="tab" id="tab-shop" data-t="shop" aria-selected="false">Shop</button>
@@ -254,6 +285,12 @@ dialog p{color:var(--mute);margin:0 0 10px}
         <div class="board-rank" id="worldrank"></div>
       </div>
     </div>
+  </section>
+
+  <section id="pass" hidden>
+    <h2>Pass</h2>
+    <p class="note" id="passnote"></p>
+    <div class="trail" id="trail"></div>
   </section>
 
   <section id="versus" hidden>
@@ -363,6 +400,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
       <tr><td>Storm Clouds</td><td>Ice and twist tiles</td><td>21–38</td><td>750</td></tr>
       <tr><td>Echo Labyrinth</td><td>Doors in huge mazes</td><td>23–44</td><td>850</td></tr>
       <tr><td>Heart of the Mirror</td><td>Everything, the hardest</td><td>28–50</td><td>1000</td></tr>
+      <tr><td>Starlight Trail (Pass)</td><td>Everything mixed</td><td>12–28</td><td>400, after the Pass</td></tr>
       <tr><td>Golden Vault (bonus)</td><td>Everything mixed</td><td>17–31</td><td>Supporters only</td></tr>
     </table>
 
@@ -385,6 +423,8 @@ dialog p{color:var(--mute);margin:0 0 10px}
 
     <h3>Coins, shop and characters</h3>
     <p>You earn 5 coins for every new star, a bonus of 100 coins the first time you solve every level of a world, 20 for the word of the day, 15 for the daily puzzle and 10 for your first time race of the day. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 40 characters (Blobby and Marble are free, 18 cost 30 to 150 coins, 15 premium characters cost €0.75 each and 5 are for Supporters) in one of 10 colours, chosen under Settings (yellow and light blue are free, the other colours cost 20 coins each; tap a colour there to buy it). Coin packs (250 for €0.99, 1,400 for €4.99, 3,000 for €9.99) and the Everything bundle (all worlds and all characters at once for €29.99) are paid safely through Stripe.</p>
+    <h3>The Pass</h3>
+    <p>The Pass tab is a free trail of 20 steps. Each step has a task, such as solving levels, collecting stars, finishing a world in few moves, solving the word of the day or the daily puzzle, or a fast time race. When the task is done, tap Collect to get its reward and move on to the next step (you need to be signed in). Along the trail you collect 600 coins, 3 characters (Comet, Lantern and Firefly) and 3 colours (Sunset, Ocean and Forest) that can't be bought. The last step unlocks the world Starlight Trail, which you can then buy in the shop for 400 coins.</p>
     <h3>Supporters</h3>
     <p>Buying any coin pack or the Everything bundle makes you a Supporter, for good (premium characters don't count). Supporters get things that can't be bought with coins: a golden crown 👑 next to their name on every leaderboard and in Versus, 3 extra free hints every day (5 instead of 2), 5 exclusive characters (Dragon, Unicorn, Phoenix, Astronaut and Wizard), 3 exclusive colours (gold, rainbow and galaxy) and the bonus world Golden Vault with 15 extra levels.</p>
 
@@ -673,7 +713,24 @@ const WORLDS = [
   {"L": ["#~P.B~..", "~..E##..", "~#.###..", "##.#....", "...~..~.", "~###~...", "####...a", ".#..#.~."], "R": ["##......", "P#~.~~.#", "A.~#...~", "#...#.#~", "..###.#.", "#~~#....", "#..#b..#", ".~..E..."], "min": 27, "hint": "Two doors on ice."},
   {"L": ["~.a~.#P#", "..~##E..", "..~~...#", "#.~...%#", "..#%~#..", ".#.~#.#.", "...#...#", "..#..~.."], "R": [".#...#..", "#.%##~#.", "~.~.#.##", "~#......", ".##~....", "...#%.#P", ".####.#.", "~.AE#~~."], "min": 28, "hint": "Count every step: tiles crumble behind you."},
   {"L": ["##B...P.", "..~~#...", "#a~.....", "##....#.", "##.#..#.", "~...~.#~", ".E#...~.", ".#.#..@."], "R": [".#.#.~..", "..#.E.##", "...#.@..", "#..~.#..", ".~A....#", ".#~##.~#", "##~b.##P", ".##....~"], "min": 29, "hint": "Almost at the treasure."},
-  {"L": [".#...~..", "@#.~#...", "#~.a#..#", "#.~.~.#.", ".#.##.~~", ".#BP....", ".~~.~#~~", "#%E##.%~"], "R": ["#E~@#%~.", "#.##..#~", "..~#~.%#", ".~.A...~", "~~##.#..", "b#P.....", "..#~....", "##~~#~~#"], "min": 31, "hint": "The vault's last lock. Good luck!"}]}
+  {"L": [".#...~..", "@#.~#...", "#~.a#..#", "#.~.~.#.", ".#.##.~~", ".#BP....", ".~~.~#~~", "#%E##.%~"], "R": ["#E~@#%~.", "#.##..#~", "..~#~.%#", ".~.A...~", "~~##.#..", "b#P.....", "..#~....", "##~~#~~#"], "min": 31, "hint": "The vault's last lock. Good luck!"}]},
+ {id:"w16", name:"Starlight Trail", desc:"The Pass reward world: a winding trail of starlight. Buy it after finishing all 20 steps of the Pass.", price:400, pass:true, needs:null,
+  th:{"warm": "#14122e", "cool": "#0c1a2e", "wf": "#2a2456", "cf": "#16304e", "ww": "#ffd98a", "cw": "#9fd8ff"}, levels:[
+  {"L": ["~#.#.#", ".~#.E~", "~~#...", "..#.#~", "....#.", "P#.~.."], "R": ["...#..", ".~.~.~", "~.E..~", "..##~#", ".#~.#.", ".~P..."], "min": 12, "hint": "Welcome to the Starlight Trail, your reward for finishing the Pass."},
+  {"L": ["..#..P", "...#..", ".#....", "##..#.", "...E..", "#....."], "R": ["#.....", "E.#...", "###..P", "......", ".....#", "#.##.."], "min": 13, "hint": "Slide along the starlight."},
+  {"L": ["..#.#..", ".P..##.", ".###...", "...#...", "##...#.", ".#.....", "..Ea#.."], "R": ["...#.#.", "..#.A..", ".#.E.P.", "....#..", "#.##.#.", "##.#..#", "...#..."], "min": 13, "hint": "A door of light: hold the button."},
+  {"L": ["#.##...", "...#.#.", "....#.P", "E#..#@.", "......#", ".#.....", "....#.."], "R": [".#...#.", ".......", "..#.#.#", "...#P..", ".E.#..@", "..#.#..", "......."], "min": 14, "hint": "The twist tile turns the sky around."},
+  {"L": ["#......", "..%...#", ".......", "P..E.#.", ".#...##", "#%..#..", "#..%..."], "R": ["..#....", "#.#...E", "#..#..%", "..##.%.", "......#", "..#.%..", ".P..#.."], "min": 16, "hint": "Fading stars break after one step."},
+  {"L": ["#E.#a~~", ".#.#~~~", "##...~.", "~.#.P.#", "...#..~", ".~~~...", "~..#..#"], "R": [".~.#~..", "##P#...", "~.~~~##", ".A...~.", "~~~.#E.", "..###..", "~.#.~.."], "min": 18, "hint": "Ice and a door under the stars."},
+  {"L": ["..@...~", "~..#~..", "##.....", "#~.~~..", "E.#....", ".....~.", "##.P#~#"], "R": ["~#@#...", "~#.....", ".##..~.", "~....~#", ".....##", "~.~#P#.", "E...#.."], "min": 18, "hint": "Use the walls to line them up."},
+  {"L": [".E....#", "..#.#.#", "......#", ".#...#.", "...#.P.", "...#..#", "..##.#."], "R": [".......", ".......", "..#.P..", ".#.#..#", ".#....#", "E#..##.", "...#.##"], "min": 19, "hint": "Twist, then slide."},
+  {"L": [".##....", "...#.P.", "B##....", "E......", "a.#...#", ".#..#..", "#..#.#."], "R": [".#...##", ".E....#", ".......", ".#.....", "#.#.A..", ".#..b.P", "....##."], "min": 20, "hint": "Two doors, two buttons."},
+  {"L": [".~#.#.E#", "..##~~..", ".~..#...", "a..~.~~#", ".#......", "....~.~.", ".~.~#..#", "..P...~."], "R": ["####.#..", "P.A#....", "..##~..#", ".....~..", ".##~##..", "...E##..", "....#~..", "...#...."], "min": 21, "hint": "Don't break the path you still need."},
+  {"L": ["..#%##.", "##..E..", ".....P.", "#~....#", "#..#...", "~%..~..", ".#~..#."], "R": ["~~..~.#", ".#.....", ".#.%~##", ".~#~.~#", ".#.%#..", ".#.~#.E", "P#..#.~"], "min": 22, "hint": "A long trail with one door."},
+  {"L": ["~.##....", ".##.....", ".~~##.~.", "~~..#...", ".....~##", "...~#P..", "~###..E@", "........"], "R": ["..#.....", "~.~..##.", ".#.~##@~", "P.~#.~.#", "..#.~.#.", "#.#.#..#", ".#.~#~#.", ".......E"], "min": 23, "hint": "The mirror flips halfway."},
+  {"L": ["P#...#..", "...#.#~#", "~##E.~..", "##....~.", "#..#.#..", "..%....a", "....~...", "~#%~..~."], "R": ["#...#.#~", ".#....#~", ".~.P.##.", "...~..~#", "...~###~", ".#~A..~~", "#####.%.", "#.%.##E~"], "min": 24, "hint": "Every step counts."},
+  {"L": ["#...#~.~", "..P#..E~", "......B#", "#~#.a..#", ".##.#..~", ".#......", "~....~~.", ".##.~..#"], "R": ["###....A", "......#b", "##...#.E", "~....#.#", "..~.#.##", "..#...#.", ".~....#.", "~.~P##.#"], "min": 26, "hint": "Almost at the end of the trail."},
+  {"L": ["#.~.~.#%", "......~.", "...##...", ".@...##.", "~##...#.", "...#.#.P", "..E##.#.", ".#..#a#."], "R": ["...#....", "..E.#A..", "......#.", "#...#~.~", "@###.#..", ".#...#..", "P.%....#", "~~..~..."], "min": 28, "hint": "The last star. Good luck!"}]}
 ];
 const FIGS = [
  {id:"blob", name:"Blobby", price:0},
@@ -701,6 +758,9 @@ const FIGS = [
  {id:"feniks", name:"Phoenix", price:0, vip:true},
  {id:"astronaut", name:"Astronaut", price:0, vip:true},
  {id:"tovenaar", name:"Wizard", price:0, vip:true},
+ {id:"komeet", name:"Comet", price:0, pass:true},
+ {id:"lantaarn", name:"Lantern", price:0, pass:true},
+ {id:"vuurvlieg", name:"Firefly", price:0, pass:true},
  {id:"vos", name:"Fox", price:0, eur:"0.75"},
  {id:"panda", name:"Panda", price:0, eur:"0.75"},
  {id:"octopus", name:"Octopus", price:0, eur:"0.75"},
@@ -737,6 +797,53 @@ const PACKS = [
  {id:"c3", coins:3000, eur:"9.99", name:"Treasure chest", tag:"20% extra"},
  {id:"all", coins:0, eur:"29.99", name:"Everything bundle", tag:"all at once", all:true}
 ];
+// ---------- the Pass: 20 free steps along a trail, each with a task and a reward ----------
+const PASS_COLORS = {sunset: "linear-gradient(135deg,#ffb36b,#ff5f8f 55%,#7a3df0)", ocean: "linear-gradient(135deg,#b8fff3,#36c6d6 50%,#1b4fd6)", forest: "linear-gradient(135deg,#efffa8,#4fd69c 50%,#11634a)"};
+const PASS = [
+ {what: "Solve 10 levels", need: {levels: 10}, give: {coins: 20}},
+ {what: "Solve the word of the day", need: {word: 1}, give: {col: "sunset"}},
+ {what: "Collect 40 stars", need: {stars: 40}, give: {coins: 30}},
+ {what: "Finish Basics in at most 120 moves in total", need: {worldMoves: ["w1", 120]}, give: {fig: "komeet"}},
+ {what: "Solve the daily puzzle", need: {daily: 1}, give: {coins: 30}},
+ {what: "Get 3 stars on 20 levels", need: {three: 20}, give: {coins: 40}},
+ {what: "Finish a time race", need: {race: 1}, give: {col: "ocean"}},
+ {what: "Finish the world Buttons and doors", need: {world: "w2"}, give: {coins: 40}},
+ {what: "Solve the word of the day 3 times", need: {word: 3}, give: {coins: 30}},
+ {what: "Collect 100 stars", need: {stars: 100}, give: {fig: "lantaarn"}},
+ {what: "Finish a time race in under 2:30", need: {raceMs: 150000}, give: {coins: 40}},
+ {what: "Solve a daily puzzle in the fewest possible moves", need: {dailyPerfect: 1}, give: {col: "forest"}},
+ {what: "Finish Buttons and doors in at most 215 moves in total", need: {worldMoves: ["w2", 215]}, give: {coins: 50}},
+ {what: "Get 3 stars on 40 levels", need: {three: 40}, give: {coins: 40}},
+ {what: "Solve the daily puzzle 3 times", need: {daily: 3}, give: {coins: 50}},
+ {what: "Finish a time race in under 1:30", need: {raceMs: 90000}, give: {fig: "vuurvlieg"}},
+ {what: "Solve 50 levels", need: {levels: 50}, give: {coins: 60}},
+ {what: "Collect 150 stars", need: {stars: 150}, give: {coins: 60}},
+ {what: "Solve the word of the day 5 times", need: {word: 5}, give: {coins: 70}},
+ {what: "Finish 3 worlds", need: {worlds: 3}, give: {coins: 40, world: "w16"}}];
+// what counts for the Pass, from the best moves per level and the challenge counters
+function passStats(best, st) {
+  const s = {levels: 0, stars: 0, three: 0, worlds: 0, wm: {}, daily: 0, dailyPerfect: 0, word: 0, race: 0, raceMs: 0};
+  best = best || {};
+  for (const w of WORLDS) {
+    let all = true, sum = 0;
+    w.levels.forEach((lv, i) => {
+      const n = best[`${w.id}-${i}`]; if (n == null) { all = false; return; }
+      const st3 = n <= lv.min ? 3 : n <= Math.ceil(lv.min * 1.4) ? 2 : 1;
+      s.levels++; s.stars += st3; if (st3 === 3) s.three++; sum += n;
+    });
+    if (all) { s.worlds++; s.wm[w.id] = sum; }
+  }
+  for (const k of ["daily", "dailyPerfect", "word", "race", "raceMs"]) s[k] = Number(st && st[k]) || 0;
+  return s;
+}
+function passProgress(t, s) {
+  const [k, v] = Object.entries(t.need)[0];
+  if (k === "worldMoves") return [s.wm[v[0]] != null && s.wm[v[0]] <= v[1] ? 1 : 0, 1];
+  if (k === "world") return [s.wm[v] != null ? 1 : 0, 1];
+  if (k === "raceMs") return [s.raceMs && s.raceMs <= v ? 1 : 0, 1];
+  return [Math.min(s[k] || 0, v), v];
+}
+const passDone = (t, s) => { const [a, b] = passProgress(t, s); return a >= b; };
 const KEY = "spiegeldoolhof.v1";
 const DIRS = [[0,-1],[0,1],[-1,0],[1,0]];
 const KCOL = {A:"var(--A)",B:"var(--B)"};
@@ -745,7 +852,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 // ---------- saved progress ----------
 const MOVE_V3 = {"w2-0":"w2-3","w2-1":"w2-6","w2-2":"w2-8","w2-3":"w2-9","w2-4":"w2-13","w3-1":"w3-2","w3-2":"w3-3","w3-3":"w3-6","w3-4":"w3-10","w6-2":"w6-3","w6-3":"w6-6","w6-4":"w6-10","w7-3":"w7-4","w7-4":"w7-5","w4-4":"w4-7","w9-4":"w9-6","w8-4":"w8-8","w5-4":"w5-8","w13-2":"w13-7","w13-3":"w13-8","w13-4":"w13-14","w14-2":"w14-3","w14-3":"w14-5","w14-4":"w14-10"};
-const fresh = () => ({v:3, best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"], cols:["#ffd166","#9ef3ff"]}, friends:{}, wbonus:{}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
+const fresh = () => ({v:3, best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"], cols:["#ffd166","#9ef3ff"]}, friends:{}, wbonus:{}, pass:0, stats:{}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
 let save = fresh();
 function normalize(s) {
   const ver = (s && s.v) || 1;
@@ -754,6 +861,7 @@ function normalize(s) {
   s.look = Object.assign(fresh().look, s.look || {});
   if (!s.friends || typeof s.friends !== "object" || Array.isArray(s.friends)) s.friends = {};
   if (!s.wbonus || typeof s.wbonus !== "object") s.wbonus = {};
+  if (!s.stats || typeof s.stats !== "object") s.stats = {};
   if (!Array.isArray(s.owned.cols)) s.owned.cols = FREE_COLORS.slice();
   // colours worn before they cost coins stay yours
   for (const side of ["L", "R"]) if (COLORS.includes(s.look[side].c) && !s.owned.cols.includes(s.look[side].c)) s.owned.cols.push(s.look[side].c);
@@ -784,7 +892,7 @@ let dirty = 0;
 function store() {
   save.t = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
-  pushRemote(); pushRank();
+  pushRemote(); pushRank(); markChalPass();
 }
 
 // ---------- rules ----------
@@ -910,7 +1018,7 @@ const tokens = () => dailyLeft() + save.extra;
 // ---------- figures ----------
 function star(cx, cy, r1, r2) { let d = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? r2 : r1, a = Math.PI / 5 * i - Math.PI / 2; d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + " " + (cy + r * Math.sin(a)).toFixed(1); } return d + "Z"; }
 function figSVG(s, c) {
-  if (VIP_COLORS[c]) c = `url(#cv-${c})`;
+  if (VIP_COLORS[c] || PASS_COLORS[c]) c = `url(#cv-${c})`;
   const body = {
     blob: `<rect x="11" y="16" width="78" height="74" rx="34"/>`,
     rond: `<circle cx="50" cy="54" r="38"/>`,
@@ -937,6 +1045,9 @@ function figSVG(s, c) {
     feniks: `<path d="M14 56 L0 34 L4 62 L-2 72 L14 70Z M86 56 L100 34 L96 62 L102 72 L86 70Z"/><path d="M50 16 C80 16 90 40 88 60 A38 34 0 0 1 12 60 C10 40 20 16 50 16Z"/>`,
     astronaut: `<circle cx="50" cy="52" r="40"/><rect x="40" y="2" width="20" height="10" rx="4"/>`,
     tovenaar: `<rect x="12" y="34" width="76" height="56" rx="28"/><path d="M14 40 H86 L58 0 L40 18Z"/>`,
+    komeet: `<circle cx="56" cy="56" r="34"/><path d="M30 40 L0 18 L26 52Z M28 60 L-2 58 L28 70Z" opacity=".6"/>`,
+    lantaarn: `<rect x="34" y="2" width="32" height="10" rx="4"/><path d="M50 0 V-6" stroke="${c}" stroke-width="4"/><rect x="16" y="12" width="68" height="78" rx="22"/><rect x="26" y="88" width="48" height="8" rx="4"/>`,
+    vuurvlieg: `<ellipse cx="50" cy="56" rx="32" ry="34"/><path d="M30 26 Q22 6 34 4 M70 26 Q78 6 66 4" stroke="${c}" stroke-width="4" fill="none"/>`,
     vos: `<path d="M14 44 L16 4 L42 26Z M86 44 L84 4 L58 26Z"/><path d="M12 40 Q50 4 88 40 L80 74 Q50 96 20 74Z"/>`,
     panda: `<rect x="11" y="18" width="78" height="72" rx="34"/>`,
     octopus: `<path d="M14 56 A36 40 0 0 1 86 56 L86 66 Q92 84 82 92 Q76 78 70 76 Q68 94 58 94 Q56 78 50 78 Q44 78 42 94 Q32 94 30 76 Q24 78 18 92 Q8 84 14 66Z"/>`,
@@ -966,6 +1077,9 @@ function figSVG(s, c) {
     s === "eenhoorn" ? `<path d="M44 26 L50 -2 L56 26Z" fill="#ffd34d" stroke="#c98a12" stroke-width="2"/><path d="M14 40 Q4 60 16 80" stroke="#ff5fa2" stroke-width="6" fill="none"/><path d="M44 72 Q50 78 56 72" stroke="#0006" stroke-width="3" fill="none"/>` :
     s === "feniks" ? `<path d="M50 18 C40 10 46 4 44 -2 C54 4 58 10 56 18Z M38 22 C30 14 34 8 30 4 C40 8 44 14 44 20Z M62 22 C70 14 66 8 70 4 C60 8 56 14 56 20Z" fill="#ff9f1c" stroke="#ffd34d" stroke-width="2"/><path d="M44 70 L50 80 L56 70Z" fill="#ff9f1c"/>` :
     s === "astronaut" ? `<rect x="20" y="34" width="60" height="38" rx="19" fill="#1d2a44" opacity=".85"/><path d="M28 42 Q34 38 40 42" stroke="#fff8" stroke-width="3" fill="none"/>` :
+    s === "komeet" ? `<path d="${star(76, 26, 9, 4)}" fill="#fff" opacity=".9"/>` :
+    s === "lantaarn" ? `<rect x="24" y="20" width="52" height="62" rx="16" fill="#fff6c2" opacity=".55"/><path d="M50 62 Q42 52 50 40 Q58 52 50 62Z" fill="#ff9f1c"/>` :
+    s === "vuurvlieg" ? `<ellipse cx="22" cy="42" rx="16" ry="10" fill="#e8f7ff" opacity=".7"/><ellipse cx="78" cy="42" rx="16" ry="10" fill="#e8f7ff" opacity=".7"/><ellipse cx="50" cy="84" rx="20" ry="10" fill="#fff68a"/><circle cx="34" cy="4" r="4" fill="#fff68a"/><circle cx="66" cy="4" r="4" fill="#fff68a"/>` :
     s === "vos" ? `<path d="M30 62 Q50 92 70 62 Q50 74 30 62Z" fill="#fff" opacity=".9"/><circle cx="50" cy="72" r="4" fill="#1d1410"/>` :
     s === "panda" ? `<circle cx="20" cy="22" r="13" fill="#26222c"/><circle cx="80" cy="22" r="13" fill="#26222c"/><ellipse cx="36" cy="54" rx="14" ry="12" fill="#26222c"/><ellipse cx="64" cy="54" rx="14" ry="12" fill="#26222c"/><ellipse cx="50" cy="72" rx="5" ry="3.5" fill="#26222c"/>` :
     s === "bij" ? `<ellipse cx="28" cy="20" rx="14" ry="10" fill="#e8f7ff" opacity=".85"/><ellipse cx="72" cy="20" rx="14" ry="10" fill="#e8f7ff" opacity=".85"/><path d="M18 66 H82 M22 80 H78" stroke="#26222c" stroke-width="8" stroke-linecap="round"/>` :
@@ -981,7 +1095,7 @@ function figSVG(s, c) {
     s === "viking" ? `<path d="M14 44 Q14 10 50 10 Q86 10 86 44Z" fill="#9aa4b2"/><path d="M16 30 Q0 22 4 0 Q14 18 24 22Z M84 30 Q100 22 96 0 Q86 18 76 22Z" fill="#fff4e0"/><path d="M30 74 Q50 100 70 74 Q50 82 30 74Z" fill="#e8a25a"/>` :
     s === "dino" ? `<circle cx="44" cy="74" r="2.5" fill="#0006"/><circle cx="56" cy="74" r="2.5" fill="#0006"/><circle cx="26" cy="66" r="5" fill="#0002"/><circle cx="76" cy="62" r="4" fill="#0002"/>` :
     s === "tovenaar" ? `<path d="M14 40 H86" stroke="#ffd34d" stroke-width="5"/><path d="${star(52, 22, 7, 3)}" fill="#ffd34d"/><path d="M30 74 Q50 98 70 74 Q50 84 30 74Z" fill="#fff" opacity=".9"/>` : "";
-  const ey = {bij: 50, cactus: 40, sneeuwman: 32, paddo: 66, cupcake: 66, octopus: 50, vos: 48, leeuw: 52, haai: 52, viking: 56, piraat: 54, engel: 54, dino: 54, duivel: 52, astronaut: 53, tovenaar: 58, feniks: 58, eenhoorn: 54, ster: 56, robot: 50, kikker: 36, druppel: 62, hart: 44, wolk: 56, pinguin: 40, uil: 50, pompoen: 52, alien: 54, diamant: 46, konijn: 56}[s] || 52;
+  const ey = {komeet: 54, lantaarn: 48, vuurvlieg: 52, bij: 50, cactus: 40, sneeuwman: 32, paddo: 66, cupcake: 66, octopus: 50, vos: 48, leeuw: 52, haai: 52, viking: 56, piraat: 54, engel: 54, dino: 54, duivel: 52, astronaut: 53, tovenaar: 58, feniks: 58, eenhoorn: 54, ster: 56, robot: 50, kikker: 36, druppel: 62, hart: 44, wolk: 56, pinguin: 40, uil: 50, pompoen: 52, alien: 54, diamant: 46, konijn: 56}[s] || 52;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="30" ry="5" fill="#0005"/><g fill="${c}" stroke="none">${body}</g>
     <ellipse cx="36" cy="34" rx="16" ry="9" fill="#fff" opacity=".35"/>${extra}
     <circle cx="37" cy="${ey}" r="10.5" fill="#fff"/><circle cx="63" cy="${ey}" r="10.5" fill="#fff"/>
@@ -1140,12 +1254,13 @@ function useHint() {
 function show(t) {
   tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
-  ["play", "worlds", "chal", "versus", "rank", "shop", "settings", "guide"].forEach(s => $(s).hidden = s !== t);
+  ["play", "worlds", "chal", "pass", "versus", "rank", "shop", "settings", "guide"].forEach(s => $(s).hidden = s !== t);
   if (t === "worlds") renderWorlds();
   if (t === "shop") renderShop();
   if (t === "rank") renderRank();
   if (t === "chal") renderChal();
   if (t === "versus") renderVs();
+  if (t === "pass") { renderPass(); requestAnimationFrame(() => { const n = document.querySelector(".pnode.now"); if (n && n.getBoundingClientRect().top > innerHeight * .7) n.scrollIntoView({block: "center", behavior: "smooth"}); }); }
   if (t === "settings") renderSettings();
   if (t === "play") requestAnimationFrame(() => sizeBoards());
   $("coins").textContent = save.coins;
@@ -1155,7 +1270,7 @@ function swatch(w) { return `<div class="swatch" style="background:${w.th.warm}"
 function renderWorlds() {
   $("wcards").innerHTML = WORLDS.map(w => {
     const open = worldOpen(w);
-    const lock = w.vip ? `<p class="note">👑 Supporters only: buying any coin pack unlocks this world for good.</p><div class="row"><button class="btn2" data-shop="1" type="button">Go to the shop</button></div>` : w.price ? `<div class="row"><span class="price"><span class="coin"></span>${w.price}</span><button class="btn2" data-shop="1" type="button">Go to the shop</button></div>` :
+    const lock = w.pass && (save.pass || 0) < PASS.length ? `<p class="note">The reward world of the Pass: finish all ${PASS.length} steps of the Pass, then buy it in the shop for ${w.price} coins.</p><div class="row"><button class="btn2" data-pass="1" type="button">Go to the Pass</button></div>` : w.vip ? `<p class="note">👑 Supporters only: buying any coin pack unlocks this world for good.</p><div class="row"><button class="btn2" data-shop="1" type="button">Go to the shop</button></div>` : w.price ? `<div class="row"><span class="price"><span class="coin"></span>${w.price}</span><button class="btn2" data-shop="1" type="button">Go to the shop</button></div>` :
       w.needs ? `<p class="note">First solve the last level of ${esc(WORLDS.find(x => x.id === w.needs).name)}.</p>` : "";
     return `<div class="card">${swatch(w)}<div class="row"><h3>${esc(w.name)}</h3><span class="st">${worldStars(w)} / ${w.levels.length * 3} ★</span></div><p>${esc(w.desc)}</p>
       ${open ? `<div class="tiles">${w.levels.map((_, i) => { const ok = levelOpen(w, i), k = lvKey(w, i);
@@ -1187,14 +1302,15 @@ function renderShop() {
     return `<div class="card"><div class="row"><div style="width:72px;height:72px">${figSVG(f.id, save.look.L.c)}</div><div style="width:72px;height:72px">${figSVG(f.id, save.look.R.c)}</div></div><h3>${f.name}</h3><div class="row"><span class="price">€ ${f.eur}</span>${own ? `<button class="btn2" type="button" data-wear="${f.id}">Choose in settings</button>` : `<button class="btn2 go" type="button" data-buye="${f.id}" ${shopBusy ? "disabled" : ""}>Buy for € ${f.eur}</button>`}</div></div>`; }).join("");
   const items = SHOP.map(s => `<div class="card"><h3>${s.name}</h3><p>${s.desc}</p><div class="row"><span class="price"><span class="coin"></span>${s.price}</span><button class="btn2 go" type="button" data-buy="${s.id}" ${save.coins < s.price ? "disabled" : ""}>Buy</button></div></div>`);
   const worlds = WORLDS.filter(w => w.price).map(w => { const own = save.owned.worlds.includes(w.id);
-    return `<div class="card">${swatch(w)}<h3>World: ${esc(w.name)}</h3><p>${esc(w.desc)} ${w.levels.length} levels.</p><div class="row"><span class="price"><span class="coin"></span>${w.price}</span>${own ? `<button class="btn2" type="button" data-playw="${w.id}">Play</button>` : `<button class="btn2 go" type="button" data-buyw="${w.id}" ${save.coins < w.price ? "disabled" : ""}>Buy</button>`}</div></div>`; });
-  const hasAll = WORLDS.every(w => !w.price || save.owned.worlds.includes(w.id)) && FIGS.every(f => !f.price || save.owned.figs.includes(f.id)) && COLORS.every(c => save.owned.cols.includes(c));
+    const passLock = w.pass && (save.pass || 0) < PASS.length;
+    return `<div class="card">${swatch(w)}<h3>World: ${esc(w.name)}</h3><p>${esc(w.desc)} ${w.levels.length} levels.</p><div class="row"><span class="price"><span class="coin"></span>${w.price}</span>${passLock ? `<button class="btn2" type="button" data-passgo="1">Finish the Pass first</button>` : own ? `<button class="btn2" type="button" data-playw="${w.id}">Play</button>` : `<button class="btn2 go" type="button" data-buyw="${w.id}" ${save.coins < w.price ? "disabled" : ""}>Buy</button>`}</div></div>`; });
+  const hasAll = WORLDS.every(w => !w.price || w.pass || save.owned.worlds.includes(w.id)) && FIGS.every(f => !f.price || save.owned.figs.includes(f.id)) && COLORS.every(c => save.owned.cols.includes(c));
   $("vipcard").innerHTML = `<div class="card vip"><div class="row"><h3>${save.vip ? "You are a Supporter" : "Become a Supporter"}</h3><span class="crown" aria-hidden="true">👑</span></div>
     <p>${save.vip ? "Thank you for supporting Twinvert! These are yours for good:" : "Buying any coin pack or the Everything bundle makes you a Supporter for good. Supporters get things that can't be bought with coins:"}</p>
     <ul><li>A golden crown next to your name on every leaderboard and in Versus</li><li>${VIP_HINTS} extra free hints every day (${HINTS_PER_DAY + VIP_HINTS} instead of ${HINTS_PER_DAY})</li><li>${FIGS.filter(f => f.vip).length} exclusive characters: ${FIGS.filter(f => f.vip).map(f => f.name).join(", ")}</li><li>${Object.keys(VIP_COLORS).length} exclusive colours: gold, rainbow and galaxy</li><li>The bonus world ${esc(WORLDS.find(w => w.vip).name)} with ${WORLDS.find(w => w.vip).levels.length} extra levels</li></ul>
     <div class="row" style="justify-content:flex-start;gap:14px">${FIGS.filter(f => f.vip).map((f, i) => `<div style="width:52px;height:52px">${figSVG(f.id, Object.keys(VIP_COLORS)[i % 3])}</div>`).join("")}</div></div>`;
   $("ccards").innerHTML = PACKS.map(c => `<div class="card"><div class="row"><h3>${c.name}</h3>${c.tag ? `<span class="st">${c.tag}</span>` : ""}</div>${c.all
-    ? `<p>Unlocks all ${WORLDS.filter(w => w.price).length} worlds, all ${FIGS.filter(f => f.price).length} special characters and all colours at once, for good.</p>`
+    ? `<p>Unlocks all ${WORLDS.filter(w => w.price && !w.pass).length} worlds, all ${FIGS.filter(f => f.price).length} special characters and all colours at once, for good.</p>`
     : `<div class="row"><span class="price"><span class="coin"></span>${c.coins}</span></div>`}${c.all && hasAll
     ? `<button class="btn2" type="button" disabled>You have everything</button>`
     : `<button class="btn2 go" type="button" data-pack="${c.id}" ${shopBusy ? "disabled" : ""}>Buy for € ${c.eur}</button>`}</div>`).join("");
@@ -1208,9 +1324,10 @@ function renderSettings() {
     const lk = save.look[side];
     return `<div class="card"><div class="row"><h3>${nm}</h3><div style="width:64px;height:64px">${figSVG(lk.s, lk.c)}</div></div>
       <div class="figpick">${FIGS.map(f => { const own = f.vip ? !!save.vip : save.owned.figs.includes(f.id);
-        return `<button type="button" data-side="${side}" data-fig="${f.id}" aria-pressed="${lk.s === f.id}" aria-label="${f.name}${own ? "" : f.vip ? ", supporters only" : ", for sale"}" title="${f.name}${f.vip ? " (supporters only)" : ""}">${figSVG(f.id, lk.c)}${own ? "" : `<span class="lock">${f.vip ? "👑" : f.eur ? "€" + f.eur : f.price}</span>`}</button>`; }).join("")}</div>
+        return `<button type="button" data-side="${side}" data-fig="${f.id}" aria-pressed="${lk.s === f.id}" aria-label="${f.name}${own ? "" : f.vip ? ", supporters only" : ", for sale"}" title="${f.name}${f.vip ? " (supporters only)" : ""}">${figSVG(f.id, lk.c)}${own ? "" : `<span class="lock">${f.vip ? "👑" : f.pass ? "Pass" : f.eur ? "€" + f.eur : f.price}</span>`}</button>`; }).join("")}</div>
       <div class="cols">${COLORS.map(c => { const own = save.owned.cols.includes(c);
-        return `<button type="button" class="${own ? "" : "buyc"}" data-side="${side}" data-col="${c}" style="--c:${c}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${own ? "" : `, ${COLOR_PRICE} coins`}" title="${own ? "" : `${COLOR_PRICE} coins`}">${own ? "" : `<span>${COLOR_PRICE}</span>`}</button>`; }).join("")}${Object.entries(VIP_COLORS).map(([c, g]) => `<button type="button" class="vipc" data-side="${side}" data-col="${c}" style="--c:${g}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${save.vip ? "" : ", supporters only"}" title="${c[0].toUpperCase() + c.slice(1)} (supporters only)">${save.vip ? "" : "👑"}</button>`).join("")}</div></div>`;
+        return `<button type="button" class="${own ? "" : "buyc"}" data-side="${side}" data-col="${c}" style="--c:${c}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${own ? "" : `, ${COLOR_PRICE} coins`}" title="${own ? "" : `${COLOR_PRICE} coins`}">${own ? "" : `<span>${COLOR_PRICE}</span>`}</button>`; }).join("")}${Object.entries(VIP_COLORS).map(([c, g]) => `<button type="button" class="vipc" data-side="${side}" data-col="${c}" style="--c:${g}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${save.vip ? "" : ", supporters only"}" title="${c[0].toUpperCase() + c.slice(1)} (supporters only)">${save.vip ? "" : "👑"}</button>`).join("")}${Object.entries(PASS_COLORS).map(([c, g]) => { const own = save.owned.cols.includes(c);
+        return `<button type="button" class="vipc${own ? "" : " buyc"}" data-side="${side}" data-col="${c}" style="--c:${g}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${own ? "" : ", a Pass reward"}" title="${c[0].toUpperCase() + c.slice(1)} (Pass reward)">${own ? "" : "<span>Pass</span>"}</button>`; }).join("")}</div></div>`;
   }).join("");
   renderAcct();
 }
@@ -1262,6 +1379,12 @@ function applyWallet() {
   save.owned = {worlds: (wallet.worlds || []).slice(), figs: [...new Set(["blob", "rond", ...(wallet.figs || [])])], cols: [...new Set([...FREE_COLORS, ...(wallet.cols || [])])]};
   for (const [k, v] of Object.entries(wallet.best || {})) if (save.best[k] == null || v < save.best[k]) save.best[k] = v;
   save.vip = !!wallet.vip;
+  save.pass = Math.max(save.pass || 0, Number(wallet.pass) || 0);
+  for (const [k, v] of Object.entries(wallet.stats || {})) {
+    if (k === "raceMs") { if (v && (!save.stats.raceMs || v < save.stats.raceMs)) save.stats.raceMs = v; }
+    else if ((Number(v) || 0) > (save.stats[k] || 0)) save.stats[k] = Number(v);
+  }
+  if (tab === "pass") renderPass();
   for (const side of ["L", "R"]) {
     const f = FIGS.find(x => x.id === save.look[side].s);
     if (!f || (f.vip ? !save.vip : !save.owned.figs.includes(f.id))) save.look[side].s = "blob";
@@ -1279,6 +1402,7 @@ async function claimLevels(items) {
   if (!uid || !fns || !items.length) return;
   for (let i = 0; i < items.length; i += 80) { try { await call("claimLevels", {items: items.slice(i, i + 80)}); } catch (e) {} }
 }
+function bumpStat(k) { save.stats[k] = (save.stats[k] || 0) + 1; }
 async function claimChallenge(data) { if (uid && fns) { try { await call("claimChallenge", data); } catch (e) {} } }
 // stars earned before signing in (or on another device) are checked and turned into coins once
 function claimAllLevels() { claimLevels(Object.entries(save.paths || {}).filter(([k]) => !wallet || !wallet.best || wallet.best[k] == null || save.best[k] < wallet.best[k]).map(([k, p]) => ({k, p}))); }
@@ -1386,6 +1510,7 @@ function finishDaily() {
   const prev = null, better = true;
   const gain = DAILY_COINS; save.coins += gain;
   save.daily = {date: d, moves: n, ms}; save.dailyRun = null;
+  bumpStat("daily"); if (n <= lv.min) bumpStat("dailyPerfect");
   store(); pushChal();
   if (moves.length === n) claimChallenge({type: "daily", date: d, path: moves.join("")});
   const s = n <= lv.min ? 3 : n <= Math.ceil(lv.min * 1.4) ? 2 : 1;
@@ -1402,10 +1527,11 @@ function finishRace() {
   const prev = save.race && save.race.date === d ? save.race : null;
   const better = !prev || ms < prev.ms;
   let gain = 0;
-  if (!prev) { gain = RACE_COINS; save.coins += gain; }
+  if (!prev) { gain = RACE_COINS; save.coins += gain; bumpStat("race"); }
   if (better) save.race = {date: d, ms};
+  if (!save.stats.raceMs || ms < save.stats.raceMs) save.stats.raceMs = ms;
   store(); pushChal();
-  if (gain) claimChallenge({type: "race", date: d, paths: race.paths.slice()});
+  if (gain || better) claimChallenge({type: "race", date: d, paths: race.paths.slice(), ms});
   $("wstars").innerHTML = "";
   $("wt").textContent = better ? "New race record!" : "Finish!";
   $("wmsg").textContent = `5 levels in ${fmtMs(ms)}.` + (gain ? ` You earn ${gain} coins.` : "") + (prev && !better ? ` Your best today: ${fmtMs(prev.ms)}.` : "");
@@ -1514,6 +1640,61 @@ function renderWorldRank() {
   const rows = worldRows.slice().sort((a, b) => b.stars - a.stars || b.done - a.done || a.moves - b.moves);
   board($("worldrank"), rows, x => `${Number(x.stars) || 0} ★`, x => `${Number(x.done) || 0} levels solved`, "Nobody on the world leaderboard yet.");
 }
+
+// ---------- the Pass: a winding trail of 20 steps ----------
+let passBusy = false;
+const passStep = () => Math.min(save.pass || 0, PASS.length);
+function passReady() { const i = passStep(); return i < PASS.length && passDone(PASS[i], passStats(save.best, save.stats)); }
+function markPass() { $("tab-pass").classList.toggle("dot", passReady()); }
+function giveIcon(g) {
+  if (g.world) { const w = WORLDS.find(x => x.id === g.world); return `<div class="pgift world">${swatch(w)}</div>`; }
+  if (g.fig) return `<div class="pgift">${figSVG(g.fig, save.look.L.c)}</div>`;
+  if (g.col) return `<div class="pgift col" style="background:${PASS_COLORS[g.col]}"></div>`;
+  return `<div class="pgift coins"><span class="coin"></span><b>${g.coins}</b></div>`;
+}
+function giveTxt(g) {
+  const out = [];
+  if (g.coins) out.push(`${g.coins} coins`);
+  if (g.fig) out.push(`the character ${FIGS.find(f => f.id === g.fig).name}`);
+  if (g.col) out.push(`the colour ${g.col[0].toUpperCase() + g.col.slice(1)}`);
+  if (g.world) out.push(`the world ${WORLDS.find(w => w.id === g.world).name} (for sale in the shop)`);
+  return out.join(" and ");
+}
+function renderPass() {
+  markPass();
+  const st = passStats(save.best, save.stats), cur = passStep(), total = PASS.reduce((a, t) => a + (t.give.coins || 0), 0);
+  const pw = WORLDS.find(w => w.pass);
+  $("passnote").textContent = `Free for everyone: follow the trail and finish tasks to collect ${total} coins, ${PASS.filter(t => t.give.fig).length} characters, ${PASS.filter(t => t.give.col).length} colours and at the end the world ${pw.name} (${pw.price} coins in the shop). ` +
+    (cur >= PASS.length ? "You finished the whole Pass!" : `You are at step ${cur + 1} of ${PASS.length}.`) + (uid ? "" : " Sign in under Settings to collect rewards.");
+  const el = $("trail"), W0 = el.clientWidth || 600, gap = 180, top = 90, n = PASS.length;
+  const amp = Math.min(W0 * 0.3, 200), xs = PASS.map((_, i) => W0 / 2 + amp * Math.sin(i * 0.95)), ys = PASS.map((_, i) => top + i * gap);
+  const H = top + (n - 1) * gap + 130;
+  const curve = pts => pts.map(([x, y], i) => i ? `C${pts[i - 1][0]} ${pts[i - 1][1] + gap / 2} ${x} ${y - gap / 2} ${x} ${y}` : `M${x} ${y}`).join(" ");
+  const pts = xs.map((x, i) => [x, ys[i]]), all = [[W0 / 2, 20], ...pts], done = all.slice(0, Math.min(cur, n - 1) + 2);
+  let html = `<svg class="tpath" width="${W0}" height="${H}" viewBox="0 0 ${W0} ${H}" aria-hidden="true"><path d="${curve(all)}" class="road"/><path d="${curve(all)}" class="dash"/>${cur ? `<path d="${curve(done)}" class="lit"/>` : ""}</svg>
+    <div class="tstart" style="left:${W0 / 2}px;top:0">Start</div>`;
+  PASS.forEach((t, i) => {
+    const got = i < cur, now = i === cur, ok = now && passDone(t, st), [a, b] = passProgress(t, st);
+    const left = xs[i] > W0 / 2, cardW = Math.min(300, (left ? xs[i] : W0 - xs[i]) - 46);
+    const narrow = cardW < 150, cw = narrow ? Math.min(300, W0 - 24) : cardW;
+    const cx = narrow ? Math.max(12, Math.min(W0 - cw - 12, xs[i] - cw / 2)) : left ? xs[i] - 40 - cw : xs[i] + 40, cy = narrow ? ys[i] + 34 : ys[i] - 40;
+    html += `<div class="pnode${got ? " got" : now ? " now" : ""}${i === n - 1 ? " last" : ""}" style="left:${xs[i]}px;top:${ys[i]}px"><span>${got ? "✓" : i + 1}</span></div>
+      <div class="pcard${got ? " got" : now ? " now" : ""}" style="left:${cx}px;top:${cy}px;width:${cw}px">${giveIcon(t.give)}<div><b>${esc(t.what)}</b>
+      <small>${esc(giveTxt(t.give))}</small>
+      ${got ? `<small class="ok">Collected</small>` : `<div class="pbar"><i style="width:${Math.round(100 * a / b)}%"></i></div><small>${b > 1 ? `${a} / ${b}` : a ? "Done!" : "Not done yet"}</small>`}
+      ${now && ok ? `<button class="btn2 go" type="button" data-claim="1"${passBusy ? " disabled" : ""}>Collect</button>` : ""}</div></div>`;
+  });
+  el.style.height = H + "px"; el.innerHTML = html;
+}
+async function claimPass() {
+  if (!uid || !fns) { toast("Sign in under Settings to collect Pass rewards."); return; }
+  passBusy = true; renderPass();
+  try { const r = await call("claimPass"); save.pass = Math.max(save.pass || 0, r.step || 0); store(); toast(`Step ${r.step} collected: ${giveTxt(r.give || {})}!`); }
+  catch (e) { toast(e.message || "Collecting didn't work. Please try again."); }
+  passBusy = false; renderPass();
+}
+$("trail").addEventListener("click", e => { const b = e.target.closest("button[data-claim]"); if (b && !b.disabled) claimPass(); });
+addEventListener("resize", () => { if (tab === "pass") renderPass(); });
 
 // ---------- friends: add each other with a friend code or link ----------
 // codes/{CODE} = {uid, nick} finds a player; inbox/{to}/friend/{from} tells them you added them,
@@ -1752,7 +1933,7 @@ function renderGhosts() {
     if (!f) {
       const lk = p.look || {}, s = FIGS.some(x => x.id === lk.s) ? lk.s : "blob", c = i ? lk.cR : lk.cL;
       f = document.createElement("div"); f.className = "fig ghost"; f.dataset.u = id;
-      f.innerHTML = figSVG(s, COLORS.includes(c) || (p.vip === true && VIP_COLORS[c]) ? c : (i ? "#9ef3ff" : "#ffd166")) + `<span class="gname"></span>`;
+      f.innerHTML = figSVG(s, COLORS.includes(c) || PASS_COLORS[c] || (p.vip === true && VIP_COLORS[c]) ? c : (i ? "#9ef3ff" : "#ffd166")) + `<span class="gname"></span>`;
       f.querySelector(".gname").textContent = (p.vip === true ? "👑 " : "") + String(p.nick || "Friend").slice(0, 20);
       g.appendChild(f);
     }
@@ -1865,12 +2046,13 @@ function wordSubmit() {
   st.guesses.push(wordCur); wordCur = "";
   const ans = wordFor(st.date);
   if (st.guesses[st.guesses.length - 1] === ans) {
-    st.done = true; st.won = true; save.coins += WORD_COINS; toast(`Solved! +${WORD_COINS} coins`);
+    st.done = true; st.won = true; save.coins += WORD_COINS; bumpStat("word"); toast(`Solved! +${WORD_COINS} coins`);
     claimChallenge({type: "word", date: st.date, guesses: st.guesses.slice()});
   } else if (st.guesses.length >= WORD_TRIES) { st.done = true; toast(`The word was ${ans.toUpperCase()}.`); }
   store(); renderWord(); $("coins").textContent = save.coins;
 }
-function markChal() { const st = save.word; $("tab-chal").classList.toggle("dot", !(st && st.date === today() && st.done)); }
+function markChalPass() { try { markPass(); } catch (e) {} }
+function markChal() { markChalPass(); const st = save.word; $("tab-chal").classList.toggle("dot", !(st && st.date === today() && st.done)); }
 $("wkeys").addEventListener("click", e => { const b = e.target.closest("button[data-wk]"); if (b) wordKey(b.dataset.wk); });
 addEventListener("keydown", e => {
   if (tab !== "chal" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input,select,textarea")) return;
@@ -1891,6 +2073,7 @@ $("pad").addEventListener("click", e => { const b = e.target.closest("button"); 
 $("wcards").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.shop) return show("shop");
+  if (b.dataset.pass) return show("pass");
   const w = WORLDS.find(x => x.id === b.dataset.w); if (w) { load(w, +b.dataset.i); show("play"); }
 });
 $("shop").addEventListener("click", e => {
@@ -1903,16 +2086,19 @@ $("shop").addEventListener("click", e => {
   if (d.buye) buyFigEur(d.buye, b);
   if (d.playw) { load(WORLDS.find(x => x.id === d.playw), 0); show("play"); }
   if (d.wear) show("settings");
+  if (d.passgo) show("pass");
 });
 $("figset").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const lk = save.look[b.dataset.side];
   if (b.dataset.fig) {
     const f = FIGS.find(x => x.id === b.dataset.fig);
+    if (f.pass && !save.owned.figs.includes(f.id)) { toast(`${f.name} is a reward in the Pass.`); return; }
     if (f.vip && !save.vip) { toast(`${f.name} is for Supporters: buy any coin pack in the shop to unlock it.`); return; }
     if (!f.vip && !save.owned.figs.includes(f.id)) { toast(f.eur ? `${f.name} is in the shop for € ${f.eur}.` : `${f.name} is in the shop for ${f.price} coins.`); return; }
     lk.s = b.dataset.fig;
   }
+  if (b.dataset.col && PASS_COLORS[b.dataset.col] && !save.owned.cols.includes(b.dataset.col)) { toast("This colour is a reward in the Pass."); return; }
   if (b.dataset.col && COLORS.includes(b.dataset.col) && !save.owned.cols.includes(b.dataset.col)) { buy("col", b.dataset.col, COLOR_PRICE, "Colour"); return; }
   if (b.dataset.col) { if (VIP_COLORS[b.dataset.col] && !save.vip) { toast("This colour is for Supporters: buy any coin pack in the shop to unlock it."); return; } lk.c = b.dataset.col; }
   store(); renderSettings(); build();

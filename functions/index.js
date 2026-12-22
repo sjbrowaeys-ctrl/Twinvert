@@ -26,7 +26,7 @@ const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 const CHALLENGE_COINS = { daily: G.DAILY_COINS, race: G.RACE_COINS, word: G.WORD_COINS };
 const START_FIGS = ["blob", "rond"];
 
-const fresh = () => ({ coins: 0, extra: 0, worlds: [], figs: START_FIGS.slice(), cols: [], best: {}, claims: {} });
+const fresh = () => ({ coins: 0, extra: 0, worlds: [], figs: START_FIGS.slice(), cols: [], best: {}, claims: {}, pass: 0, stats: {} });
 const signedIn = req => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first.");
   return req.auth.uid;
@@ -79,14 +79,39 @@ exports.claimChallenge = onCall({ timeoutSeconds: 120, memory: "512MiB" }, async
   if (!Object.prototype.hasOwnProperty.call(CHALLENGE_COINS, type)) throw new HttpsError("invalid-argument", "Unknown challenge.");
   if (!V.dateIsCurrent(date)) throw new HttpsError("failed-precondition", "That challenge is not from today.");
   const snap = await db.doc(`wallets/${uid}`).get();
-  if (snap.exists && snap.data().claims?.[type] === date) return { gain: 0, coins: snap.data().coins };
+  // a faster time race still counts for the Pass, so race claims may come again on the same day
+  if (type !== "race" && snap.exists && snap.data().claims?.[type] === date) return { gain: 0, coins: snap.data().coins };
   const ok = type === "daily" ? V.solvesDaily(date, req.data.path) : type === "race" ? V.solvesRace(date, req.data.paths) : V.solvesWord(date, req.data.guesses);
   if (!ok) throw new HttpsError("invalid-argument", "Those moves don't solve today's challenge.");
   return withWallet(uid, w => {
+    const st = w.stats = Object.assign({ daily: 0, dailyPerfect: 0, word: 0, race: 0, raceMs: 0 }, w.stats || {});
+    if (type === "race") {
+      // the time comes from the browser; it must at least be possible for the moves made
+      const ms = Math.round(Number(req.data.ms)), floor = req.data.paths.join("").length * 60;
+      if (Number.isFinite(ms) && ms >= floor && ms < 36e5 && (!st.raceMs || ms < st.raceMs)) st.raceMs = ms;
+    }
     if (w.claims[type] === date) return { gain: 0 };
     w.claims[type] = date;
+    st[type] += 1;
+    if (type === "daily" && req.data.path.length <= V.dailyLevel(date).min) st.dailyPerfect += 1;
     w.coins += CHALLENGE_COINS[type];
     return { gain: CHALLENGE_COINS[type] };
+  });
+});
+
+// The Pass: collect the next step once its task is done. The server checks the task itself.
+exports.claimPass = onCall(async req => {
+  const uid = signedIn(req);
+  return withWallet(uid, w => {
+    const i = w.pass || 0, t = G.PASS[i];
+    if (!t) return { step: i, give: {}, done: true };
+    if (!G.passDone(t, G.passStats(w.best, w.stats))) throw new HttpsError("failed-precondition", "This step of the Pass isn't finished yet.");
+    w.pass = i + 1;
+    const g = t.give;
+    if (g.coins) w.coins += g.coins;
+    if (g.fig && !w.figs.includes(g.fig)) w.figs.push(g.fig);
+    if (g.col && !w.cols.includes(g.col)) w.cols.push(g.col);
+    return { step: w.pass, give: g };
   });
 });
 
@@ -101,6 +126,7 @@ exports.buy = onCall(async req => {
   if (!item) throw new HttpsError("not-found", "That item doesn't exist.");
   return withWallet(uid, w => {
     if (kind === "world" && w.worlds.includes(id)) return { bought: false, owned: true };
+    if (kind === "world" && item.pass && (w.pass || 0) < G.PASS.length) throw new HttpsError("failed-precondition", "Finish the Pass first.");
     if (kind === "fig" && w.figs.includes(id)) return { bought: false, owned: true };
     if (kind === "col" && w.cols.includes(id)) return { bought: false, owned: true };
     if (w.coins < item.price) throw new HttpsError("failed-precondition", `You need ${item.price - w.coins} more coins.`);
@@ -170,7 +196,7 @@ exports.stripeWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_
         if (fig && !w.figs.includes(fig.id)) w.figs.push(fig.id);
         if (pack && pack.all) {
           // the Everything bundle: every paid world and character
-          w.worlds = [...new Set([...w.worlds, ...G.WORLDS.filter(x => x.price).map(x => x.id)])];
+          w.worlds = [...new Set([...w.worlds, ...G.WORLDS.filter(x => x.price && !x.pass).map(x => x.id)])];
           w.figs = [...new Set([...w.figs, ...G.FIGS.filter(x => x.price).map(x => x.id)])];
           w.cols = [...new Set([...w.cols, ...G.COLORS.filter(c => !G.FREE_COLORS.includes(c))])];
         }
