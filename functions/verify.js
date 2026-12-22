@@ -58,10 +58,17 @@ function raceLevels(d) {
   }
   return out;
 }
+// the word of the day: at most 6 guesses of 5 letters, the last one is the answer
+function solvesWord(d, guesses) {
+  if (!Array.isArray(guesses) || guesses.length < 1 || guesses.length > 6) return false;
+  if (!guesses.every(g => typeof g === "string" && /^[a-z]{5}$/.test(g))) return false;
+  const ans = G.wordFor(d);
+  return guesses[guesses.length - 1] === ans && guesses.indexOf(ans) === guesses.length - 1;
+}
 function solvesDaily(d, path) { const lv = dailyLevel(d); return !!lv && solves(lv, path); }
 function solvesRace(d, paths) {
   if (!Array.isArray(paths) || paths.length !== G.RACE_LEVELS) return false;
   return raceLevels(d).every((lv, i) => solves(lv, paths[i]) && paths[i].length <= lv.limit);
 }
 
-module.exports = { G, levelByKey, solves, stars, parseDate, dateIsCurrent, dailyLevel, raceLevels, solvesDaily, solvesRace };
+module.exports = { G, levelByKey, solves, stars, parseDate, dateIsCurrent, dailyLevel, raceLevels, solvesDaily, solvesRace, solvesWord };

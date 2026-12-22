@@ -26,6 +26,18 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#ffffff14;font-weight:800}
 nav button[aria-selected=true]{background:var(--glow);color:#2b1710}
 section[hidden]{display:none}
+.wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:290px;width:100%;margin:0 auto}
+.wgrid div{aspect-ratio:1;border-radius:10px;background:#ffffff10;display:grid;place-items:center;font:700 26px Fredoka,sans-serif;text-transform:uppercase;box-shadow:inset 0 0 0 2px #ffffff1c}
+.wgrid div.cur{box-shadow:inset 0 0 0 2px #ffffff70}
+.wgrid .x,.wkeys .x{background:#ff8a4c;color:#2b1710;box-shadow:none}
+.wgrid .p,.wkeys .p{background:#36c6d6;color:#0c2229;box-shadow:none}
+.wgrid .n,.wkeys .n{background:#0000005c;color:#ffffff70;box-shadow:none}
+.wkeys{display:flex;flex-direction:column;gap:6px}
+.wkeys[hidden]{display:none}
+.wkeys .r{display:flex;gap:4px;justify-content:center}
+.wkeys button{flex:1;max-width:38px;height:46px;border:0;border-radius:8px;background:#ffffff26;color:inherit;font:600 16px Fredoka,sans-serif;text-transform:uppercase;padding:0}
+.wkeys button.wide{max-width:62px;flex:1.6;font-size:12px}
+#tabs button.dot::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8a4c;margin-left:6px;vertical-align:middle}
 .fig.ghost{opacity:.4;z-index:1;filter:saturate(.7)}
 .fig.ghost[hidden]{display:none}
 .gname{position:absolute;left:50%;top:-16px;transform:translateX(-50%);font:600 11px Fredoka,sans-serif;white-space:nowrap;background:#000b;color:#fff;border-radius:6px;padding:1px 6px}
@@ -145,12 +157,13 @@ dialog p{color:var(--mute);margin:0 0 10px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="words.js"></script>
 </head>
 <body>
 <main>
   <header>
     <h1>Twinvert</h1>
-    <div class="coins" title="Coins: 10 per new star"><span class="coin"></span><span id="coins">0</span></div>
+    <div class="coins" title="Coins: 5 per new star"><span class="coin"></span><span id="coins">0</span></div>
   </header>
   <nav role="tablist" id="tabs">
     <button role="tab" id="tab-play" data-t="play" aria-selected="true">Play</button>
@@ -199,6 +212,12 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <p class="note">New every day and the same for everyone. Hints are off here. The leaderboards show everyone who played today.</p>
     <div class="cards">
       <div class="card">
+        <h3>Word of the day</h3>
+        <p class="note" id="wordme"></p>
+        <div class="wgrid" id="wgrid"></div>
+        <div class="wkeys" id="wkeys"></div>
+      </div>
+      <div class="card">
         <h3>Daily puzzle</h3>
         <p id="dailywhat">A new puzzle every day. Fewest moves wins; on a tie, the fastest time. The clock starts on your first move.</p>
         <p class="note" id="dailyme"></p>
@@ -240,7 +259,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
 
   <section id="shop" hidden>
     <h2>Shop</h2>
-    <p class="note">You earn coins with stars: 10 coins for every new star, and 20 for each daily challenge. <span id="shopacct"></span></p>
+    <p class="note">You earn 5 coins for every new star, 20 for the word of the day, 15 for the daily puzzle and 10 for the time race. <span id="shopacct"></span></p>
     <h3 style="margin-top:18px">Buy coins</h3>
     <p class="note">Payments are handled securely by Stripe (card, Bancontact and more). Your coins are added to your account right after paying.</p>
     <div class="cards" id="ccards"></div>
@@ -328,8 +347,9 @@ dialog p{color:var(--mute);margin:0 0 10px}
 
     <h3>Challenges</h3>
     <ul>
-      <li><b>Daily puzzle:</b> one new puzzle a day, the same for everyone, with a theme per weekday. You get one attempt: no undo, and the clock keeps running even if you restart. Fewest moves wins, then the fastest time. Solving it gives 20 coins.</li>
-      <li><b>Time race:</b> 5 small levels in a row, each with a move limit (goal + 3). Going over restarts that level, but the clock runs on. Race as often as you like; your best time counts. Your first finish of the day gives 20 coins.</li>
+      <li><b>Word of the day:</b> guess the secret 5-letter English word in 6 tries. After each guess, orange tiles are the right letter in the right spot, blue tiles are in the word but in another spot, and dark tiles are not in the word. One attempt per day; solving it gives 20 coins.</li>
+      <li><b>Daily puzzle:</b> one new puzzle a day, the same for everyone, with a theme per weekday. You get one attempt: no undo, and the clock keeps running even if you restart. Fewest moves wins, then the fastest time. Solving it gives 15 coins.</li>
+      <li><b>Time race:</b> 5 small levels in a row, each with a move limit (goal + 3). Going over restarts that level, but the clock runs on. Race as often as you like; your best time counts. Your first finish of the day gives 10 coins.</li>
     </ul>
 
     <h3>Versus: play live against friends</h3>
@@ -339,7 +359,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <p>The overall leaderboard ranks most stars, then most levels solved, then fewest moves. The daily puzzle and time race each have their own leaderboard for today. Sign in with Google under Settings to put your score on them, and send friends the link to play together. You can set a nickname on the Leaderboard tab.</p>
 
     <h3>Coins, shop and characters</h3>
-    <p>You earn 10 coins for every new star and 20 for each daily challenge. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 20 characters (Blobby and Marble are free, the others cost 30 to 150 coins) in one of 10 colours, chosen under Settings. Coin packs (100 for €0.99, 550 for €4.99, 1,200 for €9.99) are paid safely through Stripe.</p>
+    <p>You earn 5 coins for every new star, 20 for the word of the day, 15 for the daily puzzle and 10 for your first time race of the day. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 20 characters (Blobby and Marble are free, the others cost 30 to 150 coins) in one of 10 colours, chosen under Settings. Coin packs (250 for €0.99, 1,400 for €4.99, 3,000 for €9.99) are paid safely through Stripe.</p>
 
     <h3>Saving</h3>
     <p>Without an account your progress is saved in this browser. Signed in, it is also saved to your account and works on all your devices. Coins and purchases are kept on the game's server.</p>
@@ -634,15 +654,18 @@ const FIGS = [
  {id:"diamant", name:"Diamond", price:150}
 ];
 const COLORS = ["#ffd166","#ff8a4c","#ff5fa2","#ff6b6b","#c8f25c","#4fd69c","#9ef3ff","#5b8cff","#c9a7ff","#ffffff"];
-const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 10;
+const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 5, DAILY_COINS = 15, RACE_COINS = 10, WORD_COINS = 20;
+// word of the day: the answers in a fixed shuffled order, one per day
+const WORD_ANSWERS = "ready enemy froze steal rural admit match spend scale reply crash pause uncle knife swing swept ditch purge sheet whale cramp sunny anger radio naive exist metro slope audio stale pence prime stand adopt pinch sorry truth merit draft slept slide delay clone drink maybe index story study harsh eagle click smoke taste trend twist grand tough error price drank delta stare burnt shown grade rough meant fully fluid petty charm award month fault pedal comic arena train cheap cough drown crawl dusty tempt grown width fizzy cream yield score query trace skirt scene chief image ahead punch shift heard owner along chose lover third tooth arose knock drain onion apply spray extra smart there table cloud loose irate fetch glory patch plant smile every tight guard curry heart south angel sword panel hotel layer steep bound moral steer steel front toast essay split alien night label plain erase valid speak apart saint inner learn visit sheer stake prize batch watch begun throw liver cheer cease freak disco store piece alter bunch wheel strip child empty flown burst since tiger robot guide crowd which amber fatal grant loyal sugar mouth newly force mania slice arrow issue raise rival funny reign found track phase joint scarf print choir dirty drill flesh argue habit green smash agent march curve first wreck glove topic realm boost beach woken troop lucky frank decay media known check shove stuck video fever spike noise frame badly enjoy blast nurse elect opera lobby flood north fussy asset dodge treat solve thief space below spent total sober beast trial still exact suite logic enter grasp piano vocal blind white wrote paint dense agree civil limit reuse trunk thick drift field party sworn curly trade ocean slang alike block level sense steam sadly tutor relax terse graph actor given basic rabid grave metal amuse spare queue alarm brief blown blade refer sweet worse black tenth small forty might stamp hence broke pupil grain large urban range penny pulse offer brake acorn handy mouse proof queen slash worst radar witty stood clash vowel trick stall title movie crack skill stock dance jolly smith fresh fairy craft shame these royal carry prove diner leave stone often about hello flush paste shook laugh flame tower idiom rigid drama lemon sound fuzzy mercy shirt fleet mimic human brave shaky aloud equip crown quick spill vouch music shape union heavy weary pound drove sport sheep under older other clock floor thank imply allow eager above sixth chain crisp rhyme sweep pizza three whole cheat skull plate brush dream forth shake judge shone plane shock nasty fudge would scare unite shelf ghost coach cycle quota value cubic quiet unify today pride bench colon shoot stunt local storm brick scope shout power optic novel flash ratio arise frown great brown stick trash hardy risky sharp daily board float array photo maize vinyl sleep spout sniff teeth ample wrath stark prose align squad valve their abide shall apple juice jelly cause whose swamp waste genre equal furry build timer cover grind eight wrist river stair magic teach dozen thumb early crazy worry fancy tribe snail eaten doubt close risen beard guest staff broad house those twice chord thing fifty point unity clean badge scrap alert chair trail mayor faint prone digit crush relay paper alive earth after chalk amend break await ought serve could sweat shade spoil peace climb court alone fruit pilot polar model brand order threw count oddly rapid cheek legal tense wound mount farce noble nerve until reach begin upper verse claim sneak outer minor angry tread blink began quite ozone orbit straw weird gnome start truck cloth acute spite deter elite organ screw renew stiff stray motto coast adult least happy marry noisy hasty drawn built razor reset creep smell utter light input abuse react brain seven short final ruler cruel lodge awake place depth motor pitch stuff spoke incur vital dealt sauce meter solar birth messy event hairy worth water flour shine think token chart usual route share group forum adapt theme swore merge havoc silly awful taken giant quest faith angle while youth stack stage chunk comma swear false lunch ideal panic state diary laser clear wrong woman truly vague avoid catch hurry sight voice shell spell quote money super world aware fewer prior never drive fight bring sixty right trust young solid venue irony merry touch blame album hobby snack blood write horse proud women phone lower grace style alpha chuck lyric rusty again shiny witch blank chest major upset round flute entry fence cider cable infer later occur fifth crude amaze bread aside annoy cliff where lousy groan weigh stole honey chase".split(" ");
+const wordFor = d => { const [y, m, dd] = String(d).split("-").map(Number); const n = Math.round(Date.UTC(y, m - 1, dd) / 864e5); return WORD_ANSWERS[((n % WORD_ANSWERS.length) + WORD_ANSWERS.length) % WORD_ANSWERS.length]; };
 const SHOP = [
  {id:"h1", name:"1 hint token", desc:"Shows the best next 3 moves.", price:15, give:1},
  {id:"h5", name:"5 hint tokens", desc:"Value pack: 1 token free.", price:60, give:5}
 ];
 const PACKS = [
- {id:"c1", coins:100, eur:"0.99", name:"Handful of coins"},
- {id:"c2", coins:550, eur:"4.99", name:"Bag of coins", tag:"10% extra"},
- {id:"c3", coins:1200, eur:"9.99", name:"Treasure chest", tag:"20% extra"}
+ {id:"c1", coins:250, eur:"0.99", name:"Handful of coins"},
+ {id:"c2", coins:1400, eur:"4.99", name:"Bag of coins", tag:"10% extra"},
+ {id:"c3", coins:3000, eur:"9.99", name:"Treasure chest", tag:"20% extra"}
 ];
 const KEY = "spiegeldoolhof.v1";
 const DIRS = [[0,-1],[0,1],[-1,0],[1,0]];
@@ -1212,7 +1235,7 @@ function finishDaily() {
   runEnd = Date.now(); clearInterval(tick);
   const n = hist.length, ms = runEnd - runT0, d = today(), lv = W.levels[0];
   const prev = null, better = true;
-  const gain = 20; save.coins += gain;
+  const gain = DAILY_COINS; save.coins += gain;
   save.daily = {date: d, moves: n, ms}; save.dailyRun = null;
   store(); pushChal();
   if (moves.length === n) claimChallenge({type: "daily", date: d, path: moves.join("")});
@@ -1230,7 +1253,7 @@ function finishRace() {
   const prev = save.race && save.race.date === d ? save.race : null;
   const better = !prev || ms < prev.ms;
   let gain = 0;
-  if (!prev) { gain = 20; save.coins += gain; }
+  if (!prev) { gain = RACE_COINS; save.coins += gain; }
   if (better) save.race = {date: d, ms};
   store(); pushChal();
   if (gain) claimChallenge({type: "race", date: d, paths: race.paths.slice()});
@@ -1261,13 +1284,14 @@ async function board(el, rows, main, sub) {
     : `<p class="empty">Nobody yet today. Be the first!</p>`;
 }
 function renderChal() {
+  renderWord();
   const d = today(), dw = dailyWorld();
   $("dailywhat").textContent = `Today: ${DAILY_CFG[new Date().getDay()].what}, it can be done in ${dw.levels[0].min} moves. Fewest moves wins; on a tie, the fastest time.`;
   $("dailyme").textContent = dailyDone() ? `Your result today: ${save.daily.moves} moves in ${fmtMs(save.daily.ms)}. A new puzzle comes tomorrow.` :
-    save.dailyRun && save.dailyRun.date === d ? "You already started: the clock is running. Keep going!" : "You can play it once a day. The clock starts on your first move and keeps running, even if you restart. No undo. Solve it for 20 coins.";
+    save.dailyRun && save.dailyRun.date === d ? "You already started: the clock is running. Keep going!" : "You can play it once a day. The clock starts on your first move and keeps running, even if you restart. No undo. Solve it for 15 coins.";
   $("dailygo").disabled = dailyDone();
   $("dailygo").textContent = dailyDone() ? "Back tomorrow" : save.dailyRun && save.dailyRun.date === d ? "Continue" : "Play";
-  $("raceme").textContent = save.race && save.race.date === d ? `Your best today: ${fmtMs(save.race.ms)}.` : "You haven't raced today yet. First finish: 20 coins.";
+  $("raceme").textContent = save.race && save.race.date === d ? `Your best today: ${fmtMs(save.race.ms)}.` : `You haven't raced today yet. First finish: ${RACE_COINS} coins.`;
   const dr = dailyRows.filter(x => x.date === d && Number.isFinite(x.moves)).sort((a, b) => a.moves - b.moves || a.ms - b.ms);
   const rr = raceRows.filter(x => x.date === d && Number.isFinite(x.ms)).sort((a, b) => a.ms - b.ms);
   board($("dailyrank"), dr, x => `${x.moves} moves`, x => fmtMs(x.ms));
@@ -1501,6 +1525,63 @@ $("versus").addEventListener("keydown", e => { if (e.key === "Enter" && e.target
   if (room) { pendingRoom = room.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5); history.replaceState(null, "", location.pathname); }
 }
 
+// ---------- word of the day: guess a 5-letter English word in 6 tries ----------
+const WORD_TRIES = 6;
+let wordValid = null, wordCur = "";
+const wordState = () => { const d = today(); if (!save.word || save.word.date !== d) save.word = {date: d, guesses: [], done: false, won: false}; return save.word; };
+// x = right letter, right spot; p = in the word, other spot; n = not in the word
+function wordScore(g, ans) {
+  const r = Array(5).fill("n"), left = {};
+  for (let i = 0; i < 5; i++) if (g[i] === ans[i]) r[i] = "x"; else left[ans[i]] = (left[ans[i]] || 0) + 1;
+  for (let i = 0; i < 5; i++) if (r[i] !== "x" && left[g[i]]) { r[i] = "p"; left[g[i]]--; }
+  return r;
+}
+function renderWord() {
+  const st = wordState(), ans = wordFor(st.date), cells = [];
+  for (let r = 0; r < WORD_TRIES; r++) {
+    const live = r === st.guesses.length && !st.done, g = st.guesses[r] || (live ? wordCur : ""), sc = st.guesses[r] ? wordScore(st.guesses[r], ans) : null;
+    for (let i = 0; i < 5; i++) cells.push(`<div class="${sc ? sc[i] : live && i === wordCur.length ? "cur" : ""}">${esc(g[i] || "")}</div>`);
+  }
+  $("wgrid").innerHTML = cells.join("");
+  const best = {}, rank = {x: 3, p: 2, n: 1};
+  for (const g of st.guesses) wordScore(g, ans).forEach((c, i) => { if (!best[g[i]] || rank[c] > rank[best[g[i]]]) best[g[i]] = c; });
+  $("wkeys").innerHTML = ["qwertyuiop", "asdfghjkl", "+zxcvbnm-"].map(row => `<div class="r">${[...row].map(k =>
+    k === "+" ? `<button type="button" class="wide" data-wk="Enter">Enter</button>` :
+    k === "-" ? `<button type="button" class="wide" data-wk="Backspace" aria-label="Delete">Del</button>` :
+    `<button type="button" data-wk="${k}" class="${best[k] || ""}">${k}</button>`).join("")}</div>`).join("");
+  $("wkeys").hidden = st.done;
+  $("wordme").textContent = st.done
+    ? (st.won ? `Solved in ${st.guesses.length} ${st.guesses.length === 1 ? "try" : "tries"}! You earned ${WORD_COINS} coins. A new word comes tomorrow.` : `The word was ${ans.toUpperCase()}. A new word comes tomorrow.`)
+    : `Guess the secret 5-letter word in ${WORD_TRIES} tries. Solve it for ${WORD_COINS} coins.`;
+  markChal();
+}
+function wordKey(k) {
+  const st = wordState(); if (st.done) return false;
+  if (k === "Enter") { wordSubmit(); return true; }
+  if (k === "Backspace") { wordCur = wordCur.slice(0, -1); renderWord(); return true; }
+  if (/^[a-zA-Z]$/.test(k)) { if (wordCur.length < 5) { wordCur += k.toLowerCase(); renderWord(); } return true; }
+  return false;
+}
+function wordSubmit() {
+  const st = wordState();
+  if (wordCur.length < 5) { toast("Type 5 letters."); return; }
+  if (!wordValid) wordValid = new Set((window.TWINVERT_WORDS || "").split(" ").concat(WORD_ANSWERS));
+  if (!wordValid.has(wordCur)) { toast("That word isn't in the list."); return; }
+  st.guesses.push(wordCur); wordCur = "";
+  const ans = wordFor(st.date);
+  if (st.guesses[st.guesses.length - 1] === ans) {
+    st.done = true; st.won = true; save.coins += WORD_COINS; toast(`Solved! +${WORD_COINS} coins`);
+    claimChallenge({type: "word", date: st.date, guesses: st.guesses.slice()});
+  } else if (st.guesses.length >= WORD_TRIES) { st.done = true; toast(`The word was ${ans.toUpperCase()}.`); }
+  store(); renderWord(); $("coins").textContent = save.coins;
+}
+function markChal() { const st = save.word; $("tab-chal").classList.toggle("dot", !(st && st.date === today() && st.done)); }
+$("wkeys").addEventListener("click", e => { const b = e.target.closest("button[data-wk]"); if (b) wordKey(b.dataset.wk); });
+addEventListener("keydown", e => {
+  if (tab !== "chal" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input,select,textarea")) return;
+  if (wordKey(e.key)) e.preventDefault();
+});
+
 // ---------- events ----------
 $("dailygo").addEventListener("click", startDaily);
 $("racego").addEventListener("click", startRace);
@@ -1586,6 +1667,8 @@ function start(d) {
   }
   connect();
   if (pendingRoom) show("versus");
+  markChal();
+  if (!(save.word && save.word.date === today() && save.word.done)) setTimeout(() => toast("A new word of the day is waiting under Challenges!"), 1200);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
 }

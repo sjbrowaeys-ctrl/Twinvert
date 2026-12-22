@@ -23,7 +23,7 @@ const siteFor = req => {
 };
 const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
 const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
-const CHALLENGE_COINS = 20;
+const CHALLENGE_COINS = { daily: G.DAILY_COINS, race: G.RACE_COINS, word: G.WORD_COINS };
 const START_FIGS = ["blob", "rond"];
 
 const fresh = () => ({ coins: 0, extra: 0, worlds: [], figs: START_FIGS.slice(), best: {}, claims: {} });
@@ -66,21 +66,21 @@ exports.claimLevels = onCall(async req => {
   });
 });
 
-// 20 coins for the first daily puzzle and the first time race of the day.
+// Coins for the word of the day, the daily puzzle and the first time race of the day.
 exports.claimChallenge = onCall({ timeoutSeconds: 120, memory: "512MiB" }, async req => {
   const uid = signedIn(req);
   const { type, date } = req.data || {};
-  if (type !== "daily" && type !== "race") throw new HttpsError("invalid-argument", "Unknown challenge.");
+  if (!Object.prototype.hasOwnProperty.call(CHALLENGE_COINS, type)) throw new HttpsError("invalid-argument", "Unknown challenge.");
   if (!V.dateIsCurrent(date)) throw new HttpsError("failed-precondition", "That challenge is not from today.");
   const snap = await db.doc(`wallets/${uid}`).get();
   if (snap.exists && snap.data().claims?.[type] === date) return { gain: 0, coins: snap.data().coins };
-  const ok = type === "daily" ? V.solvesDaily(date, req.data.path) : V.solvesRace(date, req.data.paths);
+  const ok = type === "daily" ? V.solvesDaily(date, req.data.path) : type === "race" ? V.solvesRace(date, req.data.paths) : V.solvesWord(date, req.data.guesses);
   if (!ok) throw new HttpsError("invalid-argument", "Those moves don't solve today's challenge.");
   return withWallet(uid, w => {
     if (w.claims[type] === date) return { gain: 0 };
     w.claims[type] = date;
-    w.coins += CHALLENGE_COINS;
-    return { gain: CHALLENGE_COINS };
+    w.coins += CHALLENGE_COINS[type];
+    return { gain: CHALLENGE_COINS[type] };
   });
 });
 

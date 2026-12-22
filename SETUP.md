@@ -59,3 +59,9 @@ Without signing in the game still works, but the shop needs an account. Stars ea
 8. Going live: in Stripe switch to live mode, repeat steps 4 (only the two `secrets:set` lines, with `sk_live_...`), 5 and 6 with the live keys, and deploy again.
 
 Enable Bancontact and other methods under Stripe > Settings > Payment methods. Checkout shows the methods that are switched on there.
+
+## Word list credit
+
+`words.js` and the daily answers in `index.html` come from SCOWL (via the `wordlist-english` npm package):
+
+> Copyright 2000-2016 by Kevin Atkinson. Permission to use, copy, modify, distribute and sell these word lists, the associated scripts, the output created from the scripts, and its documentation for any purpose is hereby granted without fee, provided that the above copyright notice appears in all copies and that both that copyright notice and this permission notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this array for any purpose. It is provided "as is" without express or implied warranty.

@@ -39,3 +39,11 @@ const rl = V.raceLevels(today);
 assert.ok(V.solvesRace(today, rl.map(shortest)));
 assert.ok(!V.solvesRace(today, rl.map(shortest).slice(0, 4)));
 console.log(`ok: ${n} levels, daily (${dl.min} moves) and race checked`);
+// word of the day
+const ans = G.wordFor(today);
+assert.ok(/^[a-z]{5}$/.test(ans));
+assert.ok(V.solvesWord(today, ["crane", ans].filter((x, i, a) => a.indexOf(x) === i)));
+assert.ok(!V.solvesWord(today, ["crane"].concat(ans === "crane" ? ["xxxxx"] : [])));
+assert.ok(!V.solvesWord(today, ["aaaaa", "bbbbb", "ccccc", "ddddd", "eeeee", "fffff", ans]));
+assert.ok(!V.solvesWord(today, [ans, ans]));
+console.log(`ok: word of the day ${today} checked`);
