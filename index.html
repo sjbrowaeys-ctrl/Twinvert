@@ -129,8 +129,16 @@ button:disabled{opacity:.45;cursor:default}
 .cols{display:flex;gap:8px;flex-wrap:wrap}
 .cols button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--c);box-shadow:inset 0 -4px 0 #0003}
 .trail{position:relative;margin:8px auto 30px;max-width:900px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 60px),transparent);mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 60px),transparent)}
-.pbg{position:absolute;opacity:.13;color:#fff;pointer-events:none;line-height:1;width:1.6em;height:1.6em}
-.pbg svg{width:100%;height:100%}
+.pbg{position:absolute;opacity:.42;color:var(--c,#fff);pointer-events:none;line-height:1;width:1.6em;height:1.6em;text-shadow:0 0 12px var(--c,#fff);animation:pbob var(--d,7s) ease-in-out var(--dl,0s) infinite alternate}
+.pbg svg{width:100%;height:100%;filter:drop-shadow(0 0 8px var(--c,#fff))}
+.pbg.fig{opacity:.55}
+.pbg.tw{animation:ptwinkle var(--d,3s) ease-in-out var(--dl,0s) infinite;opacity:.8;text-shadow:0 0 10px var(--c,#fff),0 0 22px var(--c,#fff)}
+.pblob{position:absolute;border-radius:50%;pointer-events:none;filter:blur(34px);opacity:.42;animation:pdrift var(--d,14s) ease-in-out var(--dl,0s) infinite alternate}
+.pband{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent,var(--c1) 18%,transparent 36%,var(--c2) 55%,transparent 72%,var(--c3) 88%,transparent);opacity:.16;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+@keyframes pbob{from{translate:0 -7px;rotate:var(--r0,0deg)}to{translate:0 7px;rotate:var(--r1,0deg)}}
+@keyframes ptwinkle{0%,100%{opacity:.15;scale:.7}50%{opacity:.95;scale:1.15}}
+@keyframes pdrift{from{translate:-24px -18px;scale:.9}to{translate:24px 18px;scale:1.12}}
+@media (prefers-reduced-motion:reduce){.pbg,.pblob{animation:none}}
 .ptop{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .ptop>div:first-child{flex:1 1 320px}
 .ptop p{color:var(--mute);margin:4px 0 0}
@@ -164,6 +172,17 @@ button:disabled{opacity:.45;cursor:default}
 .pgift.coins{grid-template-columns:auto;font:700 14px Fredoka,sans-serif;text-align:center}
 .pgift.coins .coin{margin:0 auto}
 .pgift.world .swatch{width:48px;height:48px}
+.grid.blind .t:not(.e){background:#ffffff0d!important;box-shadow:none!important;border-color:transparent!important}
+.grid.blind .t:not(.e)::before,.grid.blind .t:not(.e)::after{display:none!important}
+.grid.cover::after{content:"?";position:absolute;inset:0;border-radius:10px;background:repeating-linear-gradient(45deg,#1d2030,#1d2030 12px,#23283a 12px,#23283a 24px);display:grid;place-items:center;font:700 48px Fredoka,sans-serif;color:#ffffff30;z-index:1}
+.hearts{color:#ff5d73}.hearts s{opacity:.25;text-decoration:none}
+.osbar{text-align:center;margin:6px auto 0;max-width:640px}
+.osbar .plan{font:700 22px Fredoka,sans-serif;letter-spacing:4px;min-height:30px;word-break:break-all;color:var(--sun,#ffd166)}
+.osbar .row{justify-content:center;gap:10px;margin-top:6px}
+.osbar .look{height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden;margin:6px 0}
+.osbar .look i{display:block;height:100%;background:var(--sun,#ffd166);transition:width .1s linear}
+body.swapped .board.l{outline:3px solid #ff8a4c;outline-offset:3px;border-radius:14px}
+.mcard .tag{font-size:12px;background:#ffffff1a;border-radius:8px;padding:2px 8px;color:var(--mute)}
 .betabar{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#ff8a4c22;border:1px solid #ff8a4c88;font-size:14px}
 .betabar b{background:#ff8a4c;color:#1d1410;border-radius:8px;padding:1px 8px;margin-right:8px}
 .cols button.buyc{position:relative;opacity:.55}
@@ -225,6 +244,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <button role="tab" id="tab-play" data-t="play" aria-selected="true">Play</button>
     <button role="tab" id="tab-worlds" data-t="worlds" aria-selected="false">Worlds</button>
     <button role="tab" id="tab-chal" data-t="chal" aria-selected="false">Challenges</button>
+    <button role="tab" id="tab-modes" data-t="modes" aria-selected="false">Modes</button>
     <button role="tab" id="tab-pass" data-t="pass" aria-selected="false">TwinPass</button>
     <button role="tab" id="tab-versus" data-t="versus" aria-selected="false">Versus</button>
     <button role="tab" id="tab-rank" data-t="rank" aria-selected="false">Leaderboard</button>
@@ -242,6 +262,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
       <div class="board r"><div class="grid" id="gr"></div></div>
     </div>
     <p class="mode" id="mode"></p>
+    <div class="osbar" id="osbar" hidden></div>
     <div class="bar">
       <button id="undo" type="button" title="Undo (Z)">↶ Undo</button>
       <span class="count" id="count"></span>
@@ -294,6 +315,14 @@ dialog p{color:var(--mute);margin:0 0 10px}
         <div class="board-rank" id="worldrank"></div>
       </div>
     </div>
+  </section>
+
+  <section id="modes" hidden>
+    <h2>Modes</h2>
+    <p class="note">New ways to play the mirror. Every game is a fresh level. You can also pick these modes in Versus to play them against friends.</p>
+    <div class="cards" id="mcards"></div>
+    <h3 style="margin-top:22px">Endless Mirror leaderboard</h3>
+    <div class="board-rank" id="endrank"></div>
   </section>
 
   <section id="pass" hidden>
@@ -423,8 +452,19 @@ dialog p{color:var(--mute);margin:0 0 10px}
       <li><b>Time race:</b> 5 small levels in a row, each with a move limit (goal + 3). Going over restarts that level, but the clock runs on. Race as often as you like; your best time counts. Your first finish of the day gives 10 coins.</li>
     </ul>
 
+    <h3>Modes</h3>
+    <p>The Modes tab has five new ways to play, each on a fresh level. Pick Easy, Medium or Hard and press Play. Hints and undo are off in modes, and they give no coins: they are for fun and for bragging rights.</p>
+    <ul>
+      <li><b>Blind Mirror:</b> you only see Lefty's maze. Righty's maze is hidden; you see Righty and its exit, so you mirror the walls in your head.</li>
+      <li><b>Swap:</b> every 5 moves Lefty and Righty swap roles. Then Lefty mirrors your arrows and Righty follows them. The counter shows when the next swap comes.</li>
+      <li><b>Echo:</b> Righty does your previous move, one turn late. Your very first move only moves Lefty.</li>
+      <li><b>One Shot:</b> you look at the level for 10 seconds. Then the mazes go dark: type all your moves (arrows or swipes) and press Play. The whole plan runs at once. Miss, and you look again for a new try.</li>
+      <li><b>Endless Mirror:</b> level after level, each a bit harder, with a move limit. Going over the limit costs one of your 3 lives and restarts that level. Your best run goes on the Endless Mirror leaderboard on the Modes tab.</li>
+    </ul>
+
     <h3>Versus: play live against friends</h3>
     <p>In the Versus tab you create a room and invite up to 3 friends: tap Invite next to a friend's name, or send the 5-letter code or the invite link (you all need to be signed in). An invited friend gets a message and joins with one tap. The host picks Easy, Medium or Hard and starts the round. Everyone gets the same new level at the same moment, and you see your friends' characters as see-through ghosts with their name above them, plus their move count. <b>Fewest moves wins; on a tie, the fastest time.</b> Undo and restart are allowed, hints are not. After everyone finishes, the results show up and the host can start a new round.</p>
+    <p>The host can also pick a mode for the round: Normal, Blind Mirror, Swap, Echo, One Shot or Endless Mirror. In Endless Mirror everyone gets the same row of levels; whoever clears the most levels wins, and on a tie whoever got there first.</p>
 
     <h3>Leaderboards and friends</h3>
     <p>Every player has a 6-character friend code, shown on the Leaderboard tab. Type a friend's code or send them your friend link to become friends: you are added to each other's list at once, and you can remove a friend at any time. The Leaderboard tab shows only you and your friends, ranked by most stars, then most levels solved, then fewest moves.</p>
@@ -1137,15 +1177,18 @@ function parse(lv) {
 }
 // state: positions, mirror mode (0 = left/right, 1 = up/down), crumbled tiles per board as bits
 const init = p => ({pos: [p.B[0].start, p.B[1].start], m: 0, br: [0, 0]});
-const skey = s => `${s.pos[0]},${s.pos[1]},${s.m},${s.br[0]},${s.br[1]}`;
+const skey = s => `${s.pos[0]},${s.pos[1]},${s.m},${s.br[0]},${s.br[1]},${s.e == null ? -1 : s.e}`;
 const atExits = (p, s) => s.pos[0] === p.B[0].exit && s.pos[1] === p.B[1].exit;
 const dirFor = (i, m, dx, dy) => i === 0 ? [dx, dy] : m ? [dx, -dy] : [-dx, dy];
 function openDoors(p, s) { return [0, 1].map(i => { const t = new Set(), b = p.B[1 - i].buttons[s.pos[1 - i]]; if (b) t.add(b); return t; }); }
-function step(p, s, dx, dy) {
+// echo: Righty does the move you made one turn earlier (s.e holds that waiting move)
+function step(p, s, dx, dy, echo) {
   const open = openDoors(p, s), pos = [], moved = [], slid = [], br = s.br.slice();
   let flip = false;
   for (let i = 0; i < 2; i++) {
-    const b = p.B[i], [ddx, ddy] = dirFor(i, s.m, dx, dy);
+    let inp = [dx, dy];
+    if (echo && i === 1) { if (s.e == null || s.e < 0) { pos.push(s.pos[i]); moved.push(false); slid.push(false); continue; } inp = DIRS[s.e]; }
+    const b = p.B[i], [ddx, ddy] = dirFor(i, s.m, inp[0], inp[1]);
     const free = k0 => { const x = k0 % p.cols, y = Math.floor(k0 / p.cols), nx = x + ddx, ny = y + ddy, k = ny * p.cols + nx;
       if (nx < 0 || ny < 0 || nx >= p.cols || ny >= p.rows || b.walls.has(k)) return -1;
       if (k in b.crack && (s.br[i] >> b.crack[k]) & 1) return -1;
@@ -1156,7 +1199,9 @@ function step(p, s, dx, dy) {
     if (ok && b.rot.has(k)) flip = true;
     pos.push(ok ? k : s.pos[i]); moved.push(ok); slid.push(sl);
   }
-  return {s: {pos, m: flip ? s.m ^ 1 : s.m, br}, moved, slid, flip};
+  const ns = {pos, m: flip ? s.m ^ 1 : s.m, br};
+  if (echo) ns.e = DIRS.findIndex(q => q[0] === dx && q[1] === dy);
+  return {s: ns, moved, slid, flip};
 }
 function bestDir(p, s0) {
   if (atExits(p, s0)) return -1;
@@ -1175,14 +1220,14 @@ function bestDir(p, s0) {
   }
   return -1;
 }
-function solveMin(p, cap) {
+function solveMin(p, cap, echo) {
   const s0 = init(p), seen = new Set([skey(s0)]);
   let q = [s0], d = 0;
   while (q.length) {
     const nq = [];
     for (const s of q) {
       if (atExits(p, s)) return d;
-      for (let k = 0; k < 4; k++) { const t = step(p, s, DIRS[k][0], DIRS[k][1]).s, key = skey(t); if (!seen.has(key)) { seen.add(key); nq.push(t); } }
+      for (let k = 0; k < 4; k++) { const t = step(p, s, DIRS[k][0], DIRS[k][1], echo).s, key = skey(t); if (!seen.has(key)) { seen.add(key); nq.push(t); } }
     }
     if (seen.size > cap) return -1;
     q = nq; d++;
@@ -1202,7 +1247,7 @@ function genLevel(seedStr, o) {
     for (let i = 0; i < (o.pairs || 0); i++) { const [dg, bg] = i ? [L, R] : [R, L]; ok = ok && put(dg, "AB"[i]) && put(bg, "ab"[i]); }
     if (!ok) continue;
     const lv = {L: L.map(x => x.join("")), R: R.map(x => x.join(""))};
-    const m = solveMin(parse(lv), 60000);
+    const m = solveMin(parse(lv), 60000, o.echo);
     if (m >= o.min && m <= o.max) { lv.min = m; return lv; }
   }
   return null;
@@ -1375,11 +1420,16 @@ function build() {
     }).join("") + `<div class="fig" id="f${i}">${figSVG(lk.s, lk.c)}<div class="hintar"></div></div>`;
   });
   const b = save.best[lvKey(W, li)];
-  if (mode === "daily") $("lvl").innerHTML = `<b>Daily puzzle · ${esc(today())}</b>`;
-  else if (mode === "versus") $("lvl").innerHTML = `<b>Versus · round ${vs && vs.room ? vs.room.round : ""}</b>`;
+  if (W.twist === "endless") $("lvl").innerHTML = `<b>Endless Mirror · level ${en.n + 1}</b> &nbsp;<span class="hearts">${"♥".repeat(en.lives)}<s>${"♥".repeat(3 - en.lives)}</s></span>`;
+  else if (mode === "daily") $("lvl").innerHTML = `<b>Daily puzzle · ${esc(today())}</b>`;
+  else if (mode === "versus") $("lvl").innerHTML = `<b>Versus · round ${vs && vs.room ? vs.room.round : ""}${TWISTS[W.twist] ? ` · ${TWISTS[W.twist].name}` : ""}</b>`;
   else if (mode === "race") $("lvl").innerHTML = `<b>Time race · level ${li + 1} of ${RACE_LEVELS}</b>`;
+  else if (mode === "modes") $("lvl").innerHTML = `<b>${esc(TWISTS[W.twist].name)} · ${esc(VS_DIFF[W.diff] ? VS_DIFF[W.diff].name : "")}</b>`;
   else $("lvl").innerHTML = `<b>${esc(W.name)} · level ${li + 1}</b> &nbsp;${b == null ? "not solved yet" : starTxt(starsFor(lvKey(W, li), b))}`;
   $("hint").textContent = W.levels[li].hint;
+  $("gr").classList.toggle("blind", W.twist === "blind");
+  document.body.classList.remove("swapped");
+  if (W.twist === "oneshot") osStart(); else { os = null; $("osbar").hidden = true; ["gl", "gr"].forEach(g => $(g).classList.remove("cover")); }
   sizeBoards();
 }
 function sizeBoards() {
@@ -1392,6 +1442,9 @@ function place(anim = true, slid = [false, false]) {
   const open = openDoors(P, S);
   document.body.classList.toggle("flip", S.m === 1);
   $("mode").textContent = S.m ? "Righty now mirrors up and down" : (Object.values(P.B).some(b => b.rot.size) ? "Righty mirrors left and right" : "");
+  if (W.twist === "swap") { const left = 5 - hist.length % 5; document.body.classList.toggle("swapped", swapped()); $("mode").textContent = (swapped() ? `Swapped: Lefty mirrors, Righty follows you · back in ${left}` : `Swap in ${left} ${left === 1 ? "move" : "moves"}`) + (S.m ? " · up/down mirror" : ""); }
+  if (W.twist === "echo") $("mode").textContent = "Echo: Righty does your previous move" + (S.m ? " · up/down mirror" : "");
+  if (W.twist === "blind") $("mode").textContent = "Blind: Righty's maze is hidden, only the exit shows";
   for (let i = 0; i < 2; i++) {
     const g = $(i ? "gr" : "gl"), f = $("f" + i), cell = g.children[S.pos[i]];
     if (!f || !cell) continue;
@@ -1418,14 +1471,15 @@ function place(anim = true, slid = [false, false]) {
   if (mode === "versus") { vsPush(); renderGhosts(); }
 }
 const fmtMs = ms => { const t = Math.max(0, ms) / 1000, m = Math.floor(t / 60), sec = t - m * 60; return `${m}:${sec < 10 ? "0" : ""}${sec.toFixed(1)}`; };
-const clockT0 = () => mode === "race" ? race && race.t0 : runT0;
+const clockT0 = () => mode === "race" ? race && race.t0 : W && W.twist === "endless" && en ? (en.vs ? runT0 : en.t0) : runT0;
 function showCount() {
   const n = hist.length, lv = W.levels[li], t0 = clockT0();
-  const clock = mode ? ` <small class="timer">· ${fmtMs(t0 ? Math.max(0, (won && (mode === "daily" || mode === "versus") ? runEnd : Date.now()) - t0) : 0)}</small>` : "";
+  const clock = mode && mode !== "modes" ? ` <small class="timer">· ${fmtMs(t0 ? Math.max(0, (won && (mode === "daily" || mode === "versus") ? runEnd : Date.now()) - t0) : 0)}</small>` : "";
+  if (W.twist === "endless") { $("count").innerHTML = `${n} / ${lv.limit} moves${clock}`; return; }
   $("count").innerHTML = mode === "race" ? `${n} / ${lv.limit} moves${clock}` : `${n} ${n === 1 ? "move" : "moves"} <small>· goal ${lv.min}</small>${clock}`;
 }
 let runEnd = 0;
-function startTick() { clearInterval(tick); tick = setInterval(() => { if (mode && clockT0() && !((mode === "daily" || mode === "versus") && won)) showCount(); }, 100); }
+function startTick() { clearInterval(tick); tick = setInterval(() => { if (mode && clockT0() && !((mode === "daily" || mode === "versus") && won)) showCount(); if (os && os.phase === "look") renderOs(); }, 100); }
 function load(w, i, keep) {
   mode = w.mode || null; if (mode !== "race") race = mode ? race : null;
   if (mode === "daily" && !keep) { runT0 = 0; runEnd = 0; }
@@ -1447,15 +1501,22 @@ function move(d) {
   if (mode === "versus" && (!vs || vsMeDone())) { toast(vs ? "You finished this round. Wait for the next one!" : "You left the room."); return; }
   if (mode === "daily" && !runT0) { runT0 = Date.now(); save.dailyRun = {date: today(), t0: runT0}; store(); startTick(); }
   if (mode === "race" && !race.t0) { race.t0 = Date.now(); startTick(); }
-  const [dx, dy] = DIRS[d], r = step(P, S, dx, dy);
-  look = [dirFor(0, S.m, dx, dy), dirFor(1, S.m, dx, dy)];
+  if (W.twist === "oneshot" && !osRun) { osInput(d); return; }
+  if (W.twist === "endless" && !en.t0) { en.t0 = Date.now(); startTick(); }
+  let [dx, dy] = DIRS[d];
+  if (W.twist === "swap" && swapped()) [dx, dy] = dirFor(1, S.m, dx, dy);
+  const echo = W.twist === "echo", r = step(P, S, dx, dy, echo);
+  const rIn = echo ? (S.e == null || S.e < 0 ? null : DIRS[S.e]) : [dx, dy];
+  look = [dirFor(0, S.m, dx, dy), rIn ? dirFor(1, S.m, ...rIn) : look[1]];
   if (!r.moved[0]) bump(0, ...look[0]);
-  if (!r.moved[1]) bump(1, ...look[1]);
-  if (!r.moved[0] && !r.moved[1]) { place(); return; }
+  if (!r.moved[1] && rIn) bump(1, ...look[1]);
+  if (!r.moved[0] && !r.moved[1] && !(echo && r.s.e !== S.e)) { place(); return; }
   hist.push(S); moves.push(d); S = r.s;
   if (r.flip) toast(S.m ? "Twist tile! Righty now mirrors up and down." : "Twist tile! Righty mirrors left and right again.");
   if (hintLeft > 0) { if (d === hintDir) hintLeft--; else hintLeft = 0; }
+  if (W.twist === "swap" && hist.length % 5 === 0) toast(swapped() ? "Swap! Now Lefty mirrors and Righty follows you." : "Swap back! Righty mirrors again.");
   if (atExits(P, S)) finish();
+  else if (W.twist === "endless" && hist.length >= W.levels[li].limit) { place(true, r.slid); endlessFail(); return; }
   else if (mode === "race" && hist.length >= W.levels[li].limit) {
     toast(`Move limit of ${W.levels[li].limit} reached. This level restarts.`);
     hist = []; moves = []; S = init(P); place(false); snap(); return;
@@ -1466,6 +1527,9 @@ function move(d) {
 }
 function finish() {
   won = true;
+  if (W.twist === "endless") return endlessCleared();
+  if (W.twist === "oneshot") osDone();
+  if (mode === "modes") return finishMode();
   if (mode === "daily") return finishDaily();
   if (mode === "race") return finishRace();
   if (mode === "versus") return finishVersus();
@@ -1489,11 +1553,13 @@ function finish() {
   setTimeout(() => { try { $("win").showModal(); } catch (e) {} $("next").focus(); }, 520);
 }
 function undo() { if (!hist.length || $("win").open) return;
+  if (W.twist === "endless" || W.twist === "oneshot") { $("hint").textContent = "No undo in this mode."; return; }
   if (mode === "daily") { $("hint").textContent = "No undo in the daily puzzle. You can restart, but the clock keeps running."; return; } won = false; S = hist.pop(); moves.pop(); refreshHint(); place(); snap(); }
-function reset() { if ($("win").open || (mode === "daily" && won)) return; won = false; hist = []; moves = []; S = init(P); look = [[0,1],[0,1]]; refreshHint(); place(); snap(); }
+function reset() { if ($("win").open || (mode === "daily" && won)) return;
+  if (W.twist === "oneshot") { if (!osRun && os) { os.plan = []; renderOs(); } return; } won = false; hist = []; moves = []; S = init(P); look = [[0,1],[0,1]]; refreshHint(); place(); snap(); }
 function useHint() {
   if (tab !== "play" || won || $("win").open || hintLeft > 0) return;
-  if (mode) { $("hint").textContent = "Hints are off in challenges."; return; }
+  if (mode || W.twist) { $("hint").textContent = "Hints are off in challenges and modes."; return; }
   if (bestDir(P, S) < 0) { $("hint").textContent = "You can't win from here. Undo a few moves or restart."; return; }
   if (tokens() <= 0) { $("hint").textContent = "You're out of hint tokens. You get 2 new ones tomorrow, or buy some in the shop."; return; }
   if (dailyLeft() > 0) save.hints.left--; else { save.extra--; if (!BETA && uid && fns) call("useHint").catch(() => {}); }
@@ -1507,12 +1573,13 @@ function useHint() {
 function show(t) {
   tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
-  ["play", "worlds", "chal", "pass", "versus", "rank", "shop", "settings", "guide"].forEach(s => $(s).hidden = s !== t);
+  ["play", "worlds", "chal", "modes", "pass", "versus", "rank", "shop", "settings", "guide"].forEach(s => $(s).hidden = s !== t);
   if (t === "worlds") renderWorlds();
   if (t === "shop") renderShop();
   if (t === "rank") renderRank();
   if (t === "chal") renderChal();
   if (t === "versus") renderVs();
+  if (t === "modes") renderModes();
   if (t === "pass") { renderPass(); requestAnimationFrame(() => { const n = document.querySelector(".pnode.now"); if (n && n.getBoundingClientRect().top > innerHeight * .7) n.scrollIntoView({block: "center", behavior: "smooth"}); }); }
   if (t === "settings") renderSettings();
   if (t === "play") requestAnimationFrame(() => sizeBoards());
@@ -1713,7 +1780,7 @@ function connect() {
     db = firebase.firestore(); auth = firebase.auth();
     fns = firebase.functions ? firebase.app().functions("europe-west1") : null;
   } catch (e) { db = null; renderAcct(); return; }
-  watchRank(); watchWorld(); watchChal();
+  watchRank(); watchWorld(); watchChal(); watchEndless();
   auth.onAuthStateChanged(async u => {
     uid = u ? u.uid : null; me = u ? u.displayName : null;
     docRef = uid ? db.doc(`data/users/${uid}/progress`) : null;
@@ -1977,12 +2044,19 @@ function renderPass() {
   const H = top + (n - 1) * gap + 150;
   const curve = pts => pts.map(([x, y], i) => i ? `C${pts[i - 1][0]} ${pts[i - 1][1] + gap / 2} ${x} ${y - gap / 2} ${x} ${y}` : `M${x} ${y}`).join(" ");
   const pts = xs.map((x, i) => [x, ys[i]]), all = [[W0 / 2, 20], ...pts], done = all.slice(0, Math.min(cur, n - 1) + 2);
-  // soft background icons, away from the trail so everything stays readable
+  // lively background in this month's colours: glowing blobs, floating icons and twinkles, kept away from the trail so the cards stay readable
   let bg = "", r = mulberry(hashStr(se.id));
-  for (let i = 0; i < Math.round(H / 55); i++) {
+  const tint = se.cols.flatMap(c => PASS_GRAD[c] || []).filter(c => !/^#f{3,6}$/i.test(c)), tc = () => tint[Math.floor(r() * tint.length)] || "#ffd166";
+  bg += `<div class="pband" style="--c1:${tint[1] || "#ffd166"};--c2:${tint[4] || "#9ef3ff"};--c3:${tint[7] || "#ff8ad8"}"></div>`;
+  for (let i = 0; i < Math.round(H / 260); i++) {
+    const sz = Math.min(160 + r() * 180, W0 * .6), y = 40 + r() * (H - sz - 80), x = 50 + r() * Math.max(0, W0 - sz - 100);
+    bg += `<span class="pblob" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:radial-gradient(circle,${tc()},transparent 70%);--d:${10 + r() * 10}s;--dl:-${(r() * 10).toFixed(1)}s"></span>`;
+  }
+  for (let i = 0; i < Math.round(H / 34); i++) {
     const y = 30 + r() * (H - 60), k = Math.max(0, Math.min(n - 1, Math.round((y - top) / gap))), side = r() < .5 ? -1 : 1;
-    const x = Math.max(12, Math.min(W0 - 30, xs[k] + side * (150 + r() * W0 * .3)));
-    bg += `<span class="pbg" style="left:${x}px;top:${y}px;font-size:${14 + r() * 22}px;transform:rotate(${(r() * 40 - 20).toFixed(0)}deg)">${i % 5 === 0 ? figSVG(se.figs[i % 3], PASS_COLORS[se.cols[i % 3]] ? se.cols[i % 3] : "#ffffff") : DECO_BG[i % DECO_BG.length]}</span>`;
+    const x = Math.max(8, Math.min(W0 - 34, xs[k] + side * (130 + r() * W0 * .35))), fig = i % 6 === 0, tw = !fig && i % 3 === 1, rot = (r() * 40 - 20).toFixed(0);
+    const st = `left:${x}px;top:${y}px;font-size:${fig ? 26 + r() * 22 : tw ? 10 + r() * 10 : 16 + r() * 22}px;--c:${tc()};--d:${(tw ? 2 + r() * 3 : 5 + r() * 5).toFixed(1)}s;--dl:-${(r() * 6).toFixed(1)}s;--r0:${rot}deg;--r1:${-rot}deg`;
+    bg += `<span class="pbg${fig ? " fig" : tw ? " tw" : ""}" style="${st}">${fig ? figSVG(se.figs[i % 3], PASS_COLORS[se.cols[i % 3]] ? se.cols[i % 3] : "#ffffff") : tw ? "✦" : DECO_BG[i % DECO_BG.length]}</span>`;
   }
   let html = bg + `<svg class="tpath" width="${W0}" height="${H}" viewBox="0 0 ${W0} ${H}" aria-hidden="true"><path d="${curve(all)}" class="road"/><path d="${curve(all)}" class="dash"/>${cur ? `<path d="${curve(done)}" class="lit"/>` : ""}</svg>
     <div class="tstart" style="left:${W0 / 2}px;top:0">Start</div>`;
@@ -2123,6 +2197,142 @@ $("rank").addEventListener("click", e => {
 });
 $("rank").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fradd") addFriend(e.target.value); });
 
+// ---------- modes: Blind Mirror, Swap, Echo, One Shot and Endless Mirror ----------
+const TWISTS = {
+  blind: {name: "Blind Mirror", tag: "Memory", desc: "You only see Lefty's maze. Righty's maze is hidden: you see Righty and its exit, so you mirror the walls in your head."},
+  swap: {name: "Swap", tag: "Switch", desc: "Every 5 moves Lefty and Righty swap roles: suddenly Lefty mirrors and Righty follows you. Plan around the switch."},
+  echo: {name: "Echo", tag: "Delay", desc: "Righty does your previous move, one turn late. Every move you make now is Righty's next move."},
+  oneshot: {name: "One Shot", tag: "Plan", desc: "Look at the level for 10 seconds. Then the mazes go dark: type all your moves and play them in one go."},
+  endless: {name: "Endless Mirror", tag: "Survive", desc: "Level after level, each a bit harder, with a move limit. Go over it and you lose one of your 3 lives. How far do you get?"}};
+const swapped = () => Math.floor(hist.length / 5) % 2 === 1;
+function modeWorld(twist, diff, seed) {
+  const d = VS_DIFF[diff] || VS_DIFF.easy, cfg = Object.assign({}, d.cfg, twist === "echo" ? {echo: true, pairs: 0} : {});
+  const lv = genLevel(seed, cfg) || genLevel(seed + "-b", Object.assign({n: 5, dens: .2, min: 4, max: 20}, twist === "echo" ? {echo: true} : {}));
+  lv.hint = TWISTS[twist].desc;
+  return {id: "mode", mode: "modes", twist, diff, name: TWISTS[twist].name, th: WORLDS[hashStr(seed) % WORLDS.length].th, levels: [lv]};
+}
+function playMode(twist, diff) {
+  if (twist === "endless") return startEndless();
+  load(modeWorld(twist, diff, `mode-${twist}-${diff}-${Date.now()}`), 0); show("play");
+}
+function finishMode() {
+  const n = hist.length, m = W.levels[0].min;
+  $("wstars").innerHTML = starTxt(n <= m ? 3 : n <= Math.ceil(m * 1.4) ? 2 : 1);
+  $("wt").textContent = n <= m ? "Perfect!" : "Solved!";
+  $("wmsg").textContent = `${TWISTS[W.twist].name}: ${n} moves${W.twist === "oneshot" ? ` (try ${os ? os.tries : 1})` : ""}. It can be done in ${m}.`;
+  $("again").textContent = "New level"; $("again").hidden = false; $("next").textContent = "Back to modes";
+  place(); setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 520);
+}
+function renderModes() {
+  $("mcards").innerHTML = Object.entries(TWISTS).map(([k, t]) => `<div class="card mcard"><div class="row"><h3>${t.name}</h3><span class="tag">${t.tag}</span></div><p>${t.desc}</p>
+    ${k === "endless" ? `<p class="note">Your best: ${save.endlessBest ? `${save.endlessBest.n} levels` : "not played yet"}</p><div class="row"><button class="btn2 go" type="button" data-mode="endless">Start</button></div>`
+      : `<div class="row"><select data-diff="${k}" aria-label="Difficulty">${Object.entries(VS_DIFF).map(([dk, d]) => `<option value="${dk}">${d.name}</option>`).join("")}</select><button class="btn2 go" type="button" data-mode="${k}">Play</button></div>`}</div>`).join("");
+  const rows = endRows.slice().sort((a, b) => b.n - a.n || a.ms - b.ms).slice(0, 30);
+  board($("endrank"), rows, x => `${Number(x.n) || 0} levels`, x => fmtMs(Number(x.ms) || 0), "Nobody has played Endless Mirror yet.");
+}
+$("modes").addEventListener("click", e => {
+  const b = e.target.closest("button[data-mode]"); if (!b) return;
+  const k = b.dataset.mode, sel = document.querySelector(`select[data-diff="${k}"]`);
+  playMode(k, sel ? sel.value : "easy");
+});
+// One Shot: look, plan blind, then play the whole plan
+let os = null, osRun = false;
+const OS_LOOK = 10000, ARROWS = "↑↓←→";
+function osStart() { os = {phase: "look", until: Date.now() + OS_LOOK, plan: [], tries: os && os.keep ? os.tries : 1}; osRun = false; ["gl", "gr"].forEach(g => $(g).classList.remove("cover")); startTick(); renderOs(); }
+function renderOs() {
+  if (!os) return;
+  const bar = $("osbar"); bar.hidden = false;
+  if (os.phase === "look") {
+    const left = os.until - Date.now();
+    if (left <= 0) { os.phase = "plan"; ["gl", "gr"].forEach(g => $(g).classList.add("cover")); return renderOs(); }
+    bar.innerHTML = `<b>Look closely: ${Math.ceil(left / 1000)} s</b><div class="look"><i style="width:${100 * left / OS_LOOK}%"></i></div><p class="note">Try ${os.tries}. Then the mazes go dark and you type your moves.</p>`;
+    return;
+  }
+  if (os.phase === "plan") bar.innerHTML = `<b>Type your moves (arrows or swipes), then play them</b><div class="plan">${os.plan.map(d => ARROWS[d]).join("") || "&nbsp;"}</div>
+    <div class="row"><button class="btn2" type="button" data-os="back">⌫ Remove</button><button class="btn2" type="button" data-os="clear">Clear</button><button class="btn2 go" type="button" data-os="play"${os.plan.length ? "" : " disabled"}>▶ Play ${os.plan.length} moves</button></div>`;
+  if (os.phase === "run") bar.innerHTML = `<b>Playing your plan...</b><div class="plan">${os.plan.map((d, i) => i < hist.length ? `<span style="opacity:.4">${ARROWS[d]}</span>` : ARROWS[d]).join("")}</div>`;
+}
+function osInput(d) {
+  if (!os || os.phase === "run") return;
+  if (os.phase === "look") { toast("Look first: you can type your moves when the mazes go dark."); return; }
+  if (os.plan.length >= 80) return;
+  os.plan.push(d); renderOs();
+}
+function osPlay() {
+  if (!os || os.phase !== "plan" || !os.plan.length) return;
+  os.phase = "run"; ["gl", "gr"].forEach(g => $(g).classList.remove("cover"));
+  hist = []; moves = []; S = init(P); place(false);
+  let i = 0; renderOs();
+  const tickRun = () => {
+    if (!os || os.phase !== "run" || won) return;
+    if (i >= os.plan.length) {
+      toast("Missed! Look again and make a new plan.");
+      os.keep = true; os.tries++; hist = []; moves = []; S = init(P); place(false); osStart(); return;
+    }
+    osRun = true; const before = hist.length; move(os.plan[i]); osRun = false;
+    if (hist.length === before) { hist.push(S); moves.push(os.plan[i]); place(); } // a move into a wall still counts in the plan
+    i++; renderOs(); setTimeout(tickRun, 260);
+  };
+  setTimeout(tickRun, 300);
+}
+function osDone() { if (os) { os.phase = "done"; $("osbar").hidden = true; } }
+$("osbar").addEventListener("click", e => {
+  const b = e.target.closest("button[data-os]"); if (!b || b.disabled || !os) return;
+  if (b.dataset.os === "back") os.plan.pop();
+  if (b.dataset.os === "clear") os.plan = [];
+  if (b.dataset.os === "play") return osPlay();
+  renderOs();
+});
+// Endless Mirror: 3 lives, a move limit per level, harder and harder
+let en = null, endRows = [];
+function endlessCfg(n) {
+  return n < 3 ? {n: 5, dens: .22, min: 4, max: 7} : n < 6 ? {n: 5, dens: .24, min: 7, max: 10} : n < 10 ? {n: 6, dens: .22, ice: .15, min: 9, max: 13}
+    : n < 15 ? {n: 6, dens: .24, pairs: 1, min: 11, max: 15} : n < 20 ? {n: 7, dens: .22, ice: .18, rot: 1, min: 13, max: 18} : {n: 7, dens: .22, ice: .2, pairs: 1, crack: 2, min: 15, max: 22};
+}
+function endlessWorld() {
+  const key = `${en.seed}-${en.n}`;
+  if (!cache[key]) {
+    const lv = genLevel(key, endlessCfg(en.n)) || genLevel(key + "-b", {n: 5, dens: .2, min: 4, max: 20});
+    lv.limit = lv.min + Math.max(2, 6 - Math.floor(en.n / 4));
+    lv.hint = `Solve it in at most ${lv.limit} moves. Going over costs a life.`;
+    cache[key] = {id: "endless", mode: en.vs ? "versus" : "endless", twist: "endless", name: "Endless Mirror", th: WORLDS[hashStr(key) % WORLDS.length].th, levels: [lv]};
+  }
+  return cache[key];
+}
+function startEndless(seed, vsMode) {
+  en = {seed: seed || `endless-${Date.now()}`, n: 0, lives: 3, t0: 0, vs: !!vsMode};
+  load(endlessWorld(), 0); show("play");
+}
+function endlessCleared() {
+  en.n++;
+  if (en.vs) vsPushNow({moves: en.n, lvl: en.n, ms: Date.now() - runT0}); // a tie on levels goes to whoever got there first
+  toast(`Level ${en.n} cleared!`);
+  setTimeout(() => { if (W.twist !== "endless" || !en) return; won = false; load(endlessWorld(), 0); if (en.vs) vsPush(); }, 450);
+}
+function endlessFail() {
+  en.lives--;
+  if (en.lives <= 0) return endlessOver();
+  toast(`Over the move limit: you lose a life. ${en.lives} ${en.lives === 1 ? "life" : "lives"} left.`);
+  hist = []; moves = []; S = init(P); build(); place(false); snap();
+}
+async function endlessOver() {
+  won = true; clearInterval(tick);
+  const ms = Math.max(0, Date.now() - (en.vs ? runT0 : en.t0 || Date.now()));
+  $("wstars").innerHTML = ""; $("wt").textContent = "Game over";
+  if (en.vs) {
+    vsPushNow({moves: en.n, lvl: en.n, done: true});
+    $("wmsg").textContent = `You cleared ${en.n} ${en.n === 1 ? "level" : "levels"} in ${fmtMs(ms)}. Waiting for the others...`;
+    $("next").textContent = "See the results"; $("again").hidden = true;
+  } else {
+    const best = save.endlessBest, better = !best || en.n > best.n || (en.n === best.n && ms < best.ms);
+    if (better) { save.endlessBest = {n: en.n, ms}; store(); if (db && uid && en.n > 0) { try { await db.doc(`endless/${uid}`).set({nick: (save.nick || "").slice(0, 20), n: en.n, ms, vip: !!save.vip, t: Date.now()}); } catch (e) {} } }
+    $("wmsg").textContent = `You cleared ${en.n} ${en.n === 1 ? "level" : "levels"} in ${fmtMs(ms)}.${better && en.n ? " A new personal best!" : ""}`;
+    $("again").textContent = "Play again"; $("again").hidden = false; $("next").textContent = "Back to modes";
+  }
+  setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 400);
+}
+function watchEndless() { db.collection("endless").orderBy("n", "desc").limit(30).onSnapshot(sn => { endRows = sn.docs.map(d => Object.assign({id: d.id}, d.data())); if (tab === "modes") renderModes(); }, () => {}); }
+
 // ---------- versus: live rooms with friends (Firestore rooms/{code}) ----------
 const VS_DIFF = {
   easy: {name: "Easy", cfg: {n: 5, dens: .22, min: 6, max: 10}},
@@ -2135,9 +2345,10 @@ function vsWorld(r) {
   const key = `vs-${r.code}-${r.round}`;
   if (!cache[key]) {
     const d = VS_DIFF[r.diff] || VS_DIFF.easy;
-    const lv = genLevel(key, d.cfg) || genLevel(key + "-b", {n: 5, dens: .2, min: 4, max: 20});
-    lv.hint = "Versus: fewest moves wins, on a tie the fastest. The see-through characters are your friends.";
-    cache[key] = {id: "vs", mode: "versus", name: "Versus", th: WORLDS[hashStr(key) % WORLDS.length].th, levels: [lv]};
+    const tw = TWISTS[r.twist] ? r.twist : null, echo = tw === "echo";
+    const lv = genLevel(key, Object.assign({}, d.cfg, echo ? {echo: true, pairs: 0} : {})) || genLevel(key + "-b", {n: 5, dens: .2, min: 4, max: 20, echo});
+    lv.hint = (tw ? TWISTS[tw].name + ": " + TWISTS[tw].desc + " " : "") + "Fewest moves wins, on a tie the fastest. The see-through characters are your friends.";
+    cache[key] = {id: "vs", mode: "versus", twist: tw, name: "Versus", th: WORLDS[hashStr(key) % WORLDS.length].th, levels: [lv]};
   }
   return cache[key];
 }
@@ -2193,17 +2404,19 @@ async function vsLeave() {
 }
 async function vsStart() {
   if (!vs || !vs.room || vs.room.host !== uid) return;
-  try { await vs.ref.update({round: (vs.room.round || 0) + 1, diff: $("vsdiff").value, state: "play", startAt: Date.now() + 3000}); }
+  try { await vs.ref.update({round: (vs.room.round || 0) + 1, diff: $("vsdiff").value, twist: $("vstwist").value, state: "play", startAt: Date.now() + 3000}); }
   catch (e) { toast("Couldn't start the round."); }
 }
 function vsStartRound() {
   const r = vs.room; vsLoadedRound = r.round;
   try { $("win").close(); } catch (e) {}
-  mode = "versus"; load(vsWorld(r), 0);
   runT0 = r.startAt; runEnd = 0; vsPushed = "";
-  vsPushNow({round: r.round, pos: S.pos, moves: 0, done: false, ms: 0});
+  if (r.twist === "endless") { startEndless(`vs-${r.code}-${r.round}`, true); mode = "versus"; }
+  else { mode = "versus"; load(vsWorld(r), 0); }
+  runT0 = r.startAt;
+  vsPushNow({round: r.round, pos: S.pos, moves: 0, lvl: 0, done: false, ms: 0});
   startTick(); show("play");
-  toast(`Round ${r.round} starts in 3 seconds. Fewest moves wins!`);
+  toast(r.twist === "endless" ? `Round ${r.round}: Endless Mirror starts in 3 seconds. Most levels wins!` : `Round ${r.round}${TWISTS[r.twist] ? ` (${TWISTS[r.twist].name})` : ""} starts in 3 seconds. Fewest moves wins!`);
 }
 function vsPushNow(fields) {
   if (!vs) return;
@@ -2214,8 +2427,9 @@ function vsPushNow(fields) {
 }
 function vsPush() {
   if (mode !== "versus" || !vs || won) return;
-  const j = S.pos.join(",") + "/" + hist.length; if (j === vsPushed) return;
-  vsPushed = j; vsPushNow({pos: S.pos, moves: hist.length});
+  const end = W.twist === "endless" && en;
+  const j = S.pos.join(",") + "/" + hist.length + "/" + (end ? en.n : ""); if (j === vsPushed) return;
+  vsPushed = j; vsPushNow(end ? {pos: S.pos, moves: en.n, lvl: en.n} : {pos: S.pos, moves: hist.length});
 }
 const vsMeDone = () => !!(vs && vs.room && vs.room.players[uid] && vs.room.players[uid].round === vs.room.round && vs.room.players[uid].done);
 function finishVersus() {
@@ -2230,20 +2444,22 @@ function finishVersus() {
 const vsNum = x => Number.isFinite(+x) ? +x : 0;
 const vsRanked = r => Object.entries(r.players || {}).filter(([, p]) => p && p.round === r.round)
   .map(([id, p]) => ({id, nick: String(p.nick || "Player").slice(0, 20), vip: p.vip === true, moves: vsNum(p.moves), ms: vsNum(p.ms), done: !!p.done}))
-  .sort((a, b) => (b.done - a.done) || (a.done ? a.moves - b.moves || a.ms - b.ms : a.moves - b.moves));
+  .sort(r.twist === "endless" ? (a, b) => b.moves - a.moves || (b.done - a.done) || a.ms - b.ms
+    : (a, b) => (b.done - a.done) || (a.done ? a.moves - b.moves || a.ms - b.ms : a.moves - b.moves));
+const vsUnit = (r, n) => r && r.twist === "endless" ? `${n} ${n === 1 ? "level" : "levels"}` : `${n} ${n === 1 ? "move" : "moves"}`;
 function vsStatus() {
   if (!vs || !vs.room || mode !== "versus") return;
   const all = vsRanked(vs.room), others = all.filter(p => p.id !== uid);
-  if (others.length) $("hint").textContent = others.map(p => `${p.nick}: ${p.moves} ${p.moves === 1 ? "move" : "moves"}${p.done ? " (finished)" : ""}`).join("  ·  ");
+  if (others.length && W.twist !== "oneshot") $("hint").textContent = others.map(p => `${p.nick}: ${vsUnit(vs.room, p.moves)}${p.done ? " (finished)" : ""}`).join("  ·  ");
   if (won && all.length > 1 && all.every(p => p.done)) {
     const top = all[0];
     $("wt").textContent = top.id === uid ? "You win!" : "Round over";
-    $("wmsg").textContent = top.id === uid ? `You won round ${vs.room.round} with ${top.moves} moves.` : `${top.nick} wins round ${vs.room.round} with ${top.moves} moves.`;
+    $("wmsg").textContent = top.id === uid ? `You won round ${vs.room.round} with ${vsUnit(vs.room, top.moves)}.` : `${top.nick} wins round ${vs.room.round} with ${vsUnit(vs.room, top.moves)}.`;
   }
 }
 function renderGhosts() {
   const on = mode === "versus" && vs && vs.room;
-  const ps = on ? Object.entries(vs.room.players || {}).filter(([id, p]) => id !== uid && p && p.round === vs.room.round && Array.isArray(p.pos)) : [];
+  const ps = on ? Object.entries(vs.room.players || {}).filter(([id, p]) => id !== uid && p && p.round === vs.room.round && Array.isArray(p.pos) && !(W.twist === "endless" && en && vsNum(p.lvl) !== en.n)) : [];
   const ids = new Set(ps.map(([id]) => id));
   document.querySelectorAll(".fig.ghost").forEach(g => { if (!ids.has(g.dataset.u)) g.remove(); });
   for (const [id, p] of ps) for (let i = 0; i < 2; i++) {
@@ -2286,12 +2502,12 @@ function renderVs() {
   const host = r.host === uid, n = Object.keys(r.players || {}).length, inRound = r.state === "play";
   const ranked = vsRanked(r), allDone = inRound && ranked.length > 0 && ranked.every(p => p.done);
   const people = Object.entries(r.players || {}).map(([id, p]) => `<li>${esc(String(p.nick || "Player").slice(0, 20))}${crown(p)}${id === r.host ? " (host)" : ""}${id === uid ? " (you)" : ""}</li>`).join("");
-  const res = inRound ? `<h3>Round ${r.round}: ${allDone ? "results" : "playing"}</h3><div class="board-rank">${ranked.map((p, i) => `<div class="rk${p.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(p.nick)}${crown(p)}<small>${p.done ? fmtMs(p.ms) : "still playing"}</small></span><span class="sc">${p.moves} moves</span></div>`).join("")}</div>` : "";
+  const res = inRound ? `<h3>Round ${r.round}: ${allDone ? "results" : "playing"}</h3><div class="board-rank">${ranked.map((p, i) => `<div class="rk${p.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(p.nick)}${crown(p)}<small>${p.done ? fmtMs(p.ms) : "still playing"}</small></span><span class="sc">${vsUnit(r, p.moves)}</span></div>`).join("")}</div>` : "";
   const mine = r.players[uid];
   el.innerHTML = `<div class="card"><div class="row"><h3>Room ${esc(r.code)}</h3><button class="btn2" type="button" data-vs="copy">Copy invite link</button></div>
     <p class="note">Invite your friends below, or send them the code <b>${esc(r.code)}</b> or the invite link.</p><ul class="vsppl">${people}</ul>
     ${vsFriends(r)}
-    ${host ? `<div class="row"><label>Difficulty <select id="vsdiff">${Object.entries(VS_DIFF).map(([k, d]) => `<option value="${k}"${r.diff === k ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><button class="btn2 go" type="button" data-vs="start"${n < 2 ? " disabled" : ""}>${inRound ? "New round" : "Start"}</button></div>${n < 2 ? `<p class="note">Waiting for a friend to join...</p>` : ""}`
+    ${host ? `<div class="row"><label>Mode <select id="vstwist"><option value="">Normal</option>${Object.entries(TWISTS).map(([k, t]) => `<option value="${k}"${r.twist === k ? " selected" : ""}>${t.name}</option>`).join("")}</select></label></div><div class="row"><label>Difficulty <select id="vsdiff">${Object.entries(VS_DIFF).map(([k, d]) => `<option value="${k}"${r.diff === k ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><button class="btn2 go" type="button" data-vs="start"${n < 2 ? " disabled" : ""}>${inRound ? "New round" : "Start"}</button></div>${n < 2 ? `<p class="note">Waiting for a friend to join...</p>` : ""}`
       : `<p class="note">${inRound ? "The host can start a new round at any time." : "Waiting for the host to start..."}</p>`}
     ${inRound && mine && mine.round === r.round && !mine.done ? `<div class="row"><button class="btn2 go" type="button" data-vs="play">Back to the game</button></div>` : ""}
     ${res}<div class="row"><button class="btn2" type="button" data-vs="leave">${host ? "Close room" : "Leave room"}</button></div></div>`;
@@ -2429,10 +2645,11 @@ $("wipe").addEventListener("click", () => {
   wipeArm = false; $("wipe").textContent = "Erase everything";
   const s = save.sync; save = fresh(); save.sync = s; store(); load(WORLDS[0], 0); renderSettings(); toast("Everything erased.");
 });
-$("again").addEventListener("click", () => { $("win").close(); won = false; if (mode === "race") startRace(); else reset(); });
+$("again").addEventListener("click", () => { $("win").close(); won = false; if (mode === "race") startRace(); else if (mode === "endless") startEndless(); else if (mode === "modes") playMode(W.twist, W.diff); else reset(); });
 $("next").addEventListener("click", () => {
   $("win").close();
   if (mode === "versus") { show("versus"); return; }
+  if (mode === "modes" || mode === "endless") { won = false; show("modes"); return; }
   if (mode) { won = false; show("chal"); return; }
   if (li === W.levels.length - 1) { won = false; place(); show("worlds"); } else load(W, li + 1);
 });
@@ -2440,6 +2657,7 @@ $("win").addEventListener("cancel", e => { e.preventDefault(); $("win").close();
 const KEYS = {ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowRight:3,KeyD:3};
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || tab !== "play" || e.target.closest?.("input")) return;
+  if (W.twist === "oneshot" && os && !osRun && (e.code === "Enter" || e.code === "Backspace")) { e.preventDefault(); if (e.code === "Enter") osPlay(); else { os.plan.pop(); renderOs(); } return; }
   if (e.code in KEYS) { e.preventDefault(); move(KEYS[e.code]); }
   else if (e.code === "KeyZ" || e.code === "Backspace") { e.preventDefault(); undo(); }
   else if (e.code === "KeyR") reset();

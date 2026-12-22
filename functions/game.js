@@ -528,6 +528,7 @@ const COLORS = ["#ffd166","#ff8a4c","#ff5fa2","#ff6b6b","#c8f25c","#4fd69c","#9e
 // supporters (anyone who bought something) also get these: gradients drawn from the <defs> in the page
 const VIP_COLORS = {gold: "linear-gradient(135deg,#fff3a8,#ffc21a 45%,#b8740a)", rainbow: "linear-gradient(135deg,#ff5f6d,#ffc371,#c8f25c,#36c6d6,#c9a7ff)", galaxy: "linear-gradient(135deg,#1b1450,#6a3df0 50%,#ff5fd2)"};
 const VIP_HINTS = 3;
+const BETA = true; // free test version until the server is live; set to false at launch (resets all beta saves)
 // the two start colours are free, the others cost coins; finishing every level of a world gives a bonus
 const FREE_COLORS = ["#ffd166", "#9ef3ff"], COLOR_PRICE = 20, WORLD_BONUS = 100;
 const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 5, DAILY_COINS = 15, RACE_COINS = 10, WORD_COINS = 20;
@@ -611,15 +612,18 @@ function parse(lv) {
 }
 // state: positions, mirror mode (0 = left/right, 1 = up/down), crumbled tiles per board as bits
 const init = p => ({pos: [p.B[0].start, p.B[1].start], m: 0, br: [0, 0]});
-const skey = s => `${s.pos[0]},${s.pos[1]},${s.m},${s.br[0]},${s.br[1]}`;
+const skey = s => `${s.pos[0]},${s.pos[1]},${s.m},${s.br[0]},${s.br[1]},${s.e == null ? -1 : s.e}`;
 const atExits = (p, s) => s.pos[0] === p.B[0].exit && s.pos[1] === p.B[1].exit;
 const dirFor = (i, m, dx, dy) => i === 0 ? [dx, dy] : m ? [dx, -dy] : [-dx, dy];
 function openDoors(p, s) { return [0, 1].map(i => { const t = new Set(), b = p.B[1 - i].buttons[s.pos[1 - i]]; if (b) t.add(b); return t; }); }
-function step(p, s, dx, dy) {
+// echo: Righty does the move you made one turn earlier (s.e holds that waiting move)
+function step(p, s, dx, dy, echo) {
   const open = openDoors(p, s), pos = [], moved = [], slid = [], br = s.br.slice();
   let flip = false;
   for (let i = 0; i < 2; i++) {
-    const b = p.B[i], [ddx, ddy] = dirFor(i, s.m, dx, dy);
+    let inp = [dx, dy];
+    if (echo && i === 1) { if (s.e == null || s.e < 0) { pos.push(s.pos[i]); moved.push(false); slid.push(false); continue; } inp = DIRS[s.e]; }
+    const b = p.B[i], [ddx, ddy] = dirFor(i, s.m, inp[0], inp[1]);
     const free = k0 => { const x = k0 % p.cols, y = Math.floor(k0 / p.cols), nx = x + ddx, ny = y + ddy, k = ny * p.cols + nx;
       if (nx < 0 || ny < 0 || nx >= p.cols || ny >= p.rows || b.walls.has(k)) return -1;
       if (k in b.crack && (s.br[i] >> b.crack[k]) & 1) return -1;
@@ -630,7 +634,9 @@ function step(p, s, dx, dy) {
     if (ok && b.rot.has(k)) flip = true;
     pos.push(ok ? k : s.pos[i]); moved.push(ok); slid.push(sl);
   }
-  return {s: {pos, m: flip ? s.m ^ 1 : s.m, br}, moved, slid, flip};
+  const ns = {pos, m: flip ? s.m ^ 1 : s.m, br};
+  if (echo) ns.e = DIRS.findIndex(q => q[0] === dx && q[1] === dy);
+  return {s: ns, moved, slid, flip};
 }
 function bestDir(p, s0) {
   if (atExits(p, s0)) return -1;
@@ -649,14 +655,14 @@ function bestDir(p, s0) {
   }
   return -1;
 }
-function solveMin(p, cap) {
+function solveMin(p, cap, echo) {
   const s0 = init(p), seen = new Set([skey(s0)]);
   let q = [s0], d = 0;
   while (q.length) {
     const nq = [];
     for (const s of q) {
       if (atExits(p, s)) return d;
-      for (let k = 0; k < 4; k++) { const t = step(p, s, DIRS[k][0], DIRS[k][1]).s, key = skey(t); if (!seen.has(key)) { seen.add(key); nq.push(t); } }
+      for (let k = 0; k < 4; k++) { const t = step(p, s, DIRS[k][0], DIRS[k][1], echo).s, key = skey(t); if (!seen.has(key)) { seen.add(key); nq.push(t); } }
     }
     if (seen.size > cap) return -1;
     q = nq; d++;
@@ -676,7 +682,7 @@ function genLevel(seedStr, o) {
     for (let i = 0; i < (o.pairs || 0); i++) { const [dg, bg] = i ? [L, R] : [R, L]; ok = ok && put(dg, "AB"[i]) && put(bg, "ab"[i]); }
     if (!ok) continue;
     const lv = {L: L.map(x => x.join("")), R: R.map(x => x.join(""))};
-    const m = solveMin(parse(lv), 60000);
+    const m = solveMin(parse(lv), 60000, o.echo);
     if (m >= o.min && m <= o.max) { lv.min = m; return lv; }
   }
   return null;
