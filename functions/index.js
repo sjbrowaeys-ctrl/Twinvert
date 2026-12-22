@@ -118,17 +118,19 @@ exports.useHint = onCall(async req => {
 // Start a Stripe payment for a coin pack. The page sends the player to the returned url.
 exports.createCheckout = onCall({ secrets: [STRIPE_SECRET_KEY] }, async req => {
   const uid = signedIn(req);
-  const pack = G.PACKS.find(x => x.id === req.data?.pack);
-  if (!pack) throw new HttpsError("not-found", "Unknown coin pack.");
+  const fig = req.data?.fig ? G.FIGS.find(x => x.id === req.data.fig && x.eur) : null;
+  const pack = fig ? null : G.PACKS.find(x => x.id === req.data?.pack);
+  if (!pack && !fig) throw new HttpsError("not-found", "Unknown coin pack or character.");
+  const item = pack || fig;
   const stripe = new Stripe(STRIPE_SECRET_KEY.value()), site = siteFor(req);
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     line_items: [{
       quantity: 1,
-      price_data: { currency: "eur", unit_amount: cents(pack), product_data: { name: pack.all ? "Twinvert: Everything bundle (all worlds and characters)" : `Twinvert: ${pack.name} (${pack.coins} coins)` } },
+      price_data: { currency: "eur", unit_amount: cents(item), product_data: { name: fig ? `Twinvert: ${fig.name} character` : pack.all ? "Twinvert: Everything bundle (all worlds and characters)" : `Twinvert: ${pack.name} (${pack.coins} coins)` } },
     }],
     client_reference_id: uid,
-    metadata: { uid, pack: pack.id },
+    metadata: fig ? { uid, fig: fig.id } : { uid, pack: pack.id },
     success_url: `${site}?paid=ok`,
     cancel_url: `${site}?paid=cancel`,
   });
@@ -147,23 +149,26 @@ exports.stripeWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_
   }
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const s = event.data.object;
-    const pack = G.PACKS.find(x => x.id === s.metadata?.pack);
+    const fig = s.metadata?.fig ? G.FIGS.find(x => x.id === s.metadata.fig && x.eur) : null;
+    const pack = fig ? null : G.PACKS.find(x => x.id === s.metadata?.pack);
+    const item = pack || fig;
     const uid = s.metadata?.uid;
-    if (s.payment_status === "paid" && pack && uid && s.currency === "eur" && s.amount_total === cents(pack)) {
+    if (s.payment_status === "paid" && item && uid && s.currency === "eur" && s.amount_total === cents(item)) {
       const payRef = db.doc(`payments/${s.id}`), walRef = db.doc(`wallets/${uid}`);
       await db.runTransaction(async t => {
         const [p, wsn] = await Promise.all([t.get(payRef), t.get(walRef)]);
         if (p.exists) return; // already credited
         const w = Object.assign(fresh(), wsn.exists ? wsn.data() : {});
-        if (pack.all) {
+        if (fig && !w.figs.includes(fig.id)) w.figs.push(fig.id);
+        if (pack && pack.all) {
           // the Everything bundle: every paid world and character
           w.worlds = [...new Set([...w.worlds, ...G.WORLDS.filter(x => x.price).map(x => x.id)])];
           w.figs = [...new Set([...w.figs, ...G.FIGS.filter(x => x.price).map(x => x.id)])];
         }
-        w.coins += pack.coins;
+        w.coins += pack ? pack.coins : 0;
         w.vip = true; // any real purchase makes the player a Supporter, for good
         w.t = Date.now();
-        t.set(payRef, { uid, pack: pack.id, coins: pack.coins, amount: s.amount_total, at: FieldValue.serverTimestamp() });
+        t.set(payRef, { uid, pack: pack ? pack.id : null, fig: fig ? fig.id : null, coins: pack ? pack.coins : 0, amount: s.amount_total, at: FieldValue.serverTimestamp() });
         t.set(walRef, w);
       });
     }

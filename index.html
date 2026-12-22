@@ -285,6 +285,9 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <div class="cards" id="scards"></div>
     <h3 style="margin-top:22px">Special characters</h3>
     <div class="cards" id="fcards"></div>
+    <h3 style="margin-top:22px">Premium characters</h3>
+    <p class="note">€ 0.50 each, paid securely through Stripe. Buying one also makes you a Supporter.</p>
+    <div class="cards" id="pcards"></div>
   </section>
 
   <section id="settings" hidden>
@@ -379,7 +382,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <p>The world leaderboards with everyone are under Challenges: the top 50 players by stars, plus today's daily puzzle and time race. Sign in with Google under Settings to appear on them. You can set a nickname on the Leaderboard tab.</p>
 
     <h3>Coins, shop and characters</h3>
-    <p>You earn 5 coins for every new star, 20 for the word of the day, 15 for the daily puzzle and 10 for your first time race of the day. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 20 characters (Blobby and Marble are free, the others cost 30 to 150 coins) in one of 10 colours, chosen under Settings. Coin packs (250 for €0.99, 1,400 for €4.99, 3,000 for €9.99) and the Everything bundle (all worlds and all characters at once for €29.99) are paid safely through Stripe.</p>
+    <p>You earn 5 coins for every new star, 20 for the word of the day, 15 for the daily puzzle and 10 for your first time race of the day. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 40 characters (Blobby and Marble are free, 18 cost 30 to 150 coins, 15 premium characters cost €0.50 each and 5 are for Supporters) in one of 10 colours, chosen under Settings. Coin packs (250 for €0.99, 1,400 for €4.99, 3,000 for €9.99) and the Everything bundle (all worlds and all characters at once for €29.99) are paid safely through Stripe.</p>
     <h3>Supporters</h3>
     <p>Any real purchase makes you a Supporter, for good. Supporters get things that can't be bought with coins: a golden crown 👑 next to their name on every leaderboard and in Versus, 3 extra free hints every day (5 instead of 2), 5 exclusive characters (Dragon, Unicorn, Phoenix, Astronaut and Wizard), 3 exclusive colours (gold, rainbow and galaxy) and the bonus world Golden Vault with 15 extra levels.</p>
 
@@ -695,7 +698,22 @@ const FIGS = [
  {id:"eenhoorn", name:"Unicorn", price:0, vip:true},
  {id:"feniks", name:"Phoenix", price:0, vip:true},
  {id:"astronaut", name:"Astronaut", price:0, vip:true},
- {id:"tovenaar", name:"Wizard", price:0, vip:true}
+ {id:"tovenaar", name:"Wizard", price:0, vip:true},
+ {id:"vos", name:"Fox", price:0, eur:"0.50"},
+ {id:"panda", name:"Panda", price:0, eur:"0.50"},
+ {id:"octopus", name:"Octopus", price:0, eur:"0.50"},
+ {id:"bij", name:"Bee", price:0, eur:"0.50"},
+ {id:"cactus", name:"Cactus", price:0, eur:"0.50"},
+ {id:"sneeuwman", name:"Snowman", price:0, eur:"0.50"},
+ {id:"paddo", name:"Mushroom", price:0, eur:"0.50"},
+ {id:"cupcake", name:"Cupcake", price:0, eur:"0.50"},
+ {id:"leeuw", name:"Lion", price:0, eur:"0.50"},
+ {id:"haai", name:"Shark", price:0, eur:"0.50"},
+ {id:"duivel", name:"Devil", price:0, eur:"0.50"},
+ {id:"engel", name:"Angel", price:0, eur:"0.50"},
+ {id:"piraat", name:"Pirate", price:0, eur:"0.50"},
+ {id:"viking", name:"Viking", price:0, eur:"0.50"},
+ {id:"dino", name:"Dino", price:0, eur:"0.50"}
 ];
 const COLORS = ["#ffd166","#ff8a4c","#ff5fa2","#ff6b6b","#c8f25c","#4fd69c","#9ef3ff","#5b8cff","#c9a7ff","#ffffff"];
 // supporters (anyone who bought something) also get these: gradients drawn from the <defs> in the page
@@ -910,7 +928,22 @@ function figSVG(s, c) {
     eenhoorn: `<rect x="12" y="22" width="76" height="68" rx="32"/><path d="M22 34 L18 14 L34 26Z M78 34 L82 14 L66 26Z"/>`,
     feniks: `<path d="M14 56 L0 34 L4 62 L-2 72 L14 70Z M86 56 L100 34 L96 62 L102 72 L86 70Z"/><path d="M50 16 C80 16 90 40 88 60 A38 34 0 0 1 12 60 C10 40 20 16 50 16Z"/>`,
     astronaut: `<circle cx="50" cy="52" r="40"/><rect x="40" y="2" width="20" height="10" rx="4"/>`,
-    tovenaar: `<rect x="12" y="34" width="76" height="56" rx="28"/><path d="M14 40 H86 L58 0 L40 18Z"/>`
+    tovenaar: `<rect x="12" y="34" width="76" height="56" rx="28"/><path d="M14 40 H86 L58 0 L40 18Z"/>`,
+    vos: `<path d="M14 44 L16 4 L42 26Z M86 44 L84 4 L58 26Z"/><path d="M12 40 Q50 4 88 40 L80 74 Q50 96 20 74Z"/>`,
+    panda: `<rect x="11" y="18" width="78" height="72" rx="34"/>`,
+    octopus: `<path d="M14 56 A36 40 0 0 1 86 56 L86 66 Q92 84 82 92 Q76 78 70 76 Q68 94 58 94 Q56 78 50 78 Q44 78 42 94 Q32 94 30 76 Q24 78 18 92 Q8 84 14 66Z"/>`,
+    bij: `<ellipse cx="50" cy="58" rx="38" ry="34"/>`,
+    cactus: `<rect x="30" y="12" width="40" height="80" rx="20"/><path d="M30 56 H18 Q10 56 10 46 V34 Q10 28 16 28 Q22 28 22 34 V44 H30Z M70 48 H82 V28 Q82 22 88 22 Q94 22 94 28 V50 Q94 60 84 60 H70Z"/>`,
+    sneeuwman: `<circle cx="50" cy="68" r="28"/><circle cx="50" cy="32" r="24"/>`,
+    paddo: `<rect x="30" y="50" width="40" height="42" rx="14" fill="#fff4e0"/><path d="M6 56 Q6 10 50 10 Q94 10 94 56Z"/>`,
+    cupcake: `<path d="M18 50 Q10 26 34 24 Q40 6 58 12 Q82 12 82 34 Q94 40 82 52Z"/>`,
+    leeuw: `<circle cx="50" cy="54" r="44" opacity=".55"/><circle cx="50" cy="56" r="32"/>`,
+    haai: `<path d="M50 0 L62 24 L38 24Z"/><ellipse cx="50" cy="58" rx="42" ry="34"/><path d="M8 58 L-2 44 L-2 72Z"/>`,
+    duivel: `<path d="M18 34 Q8 16 18 4 Q22 20 38 24Z M82 34 Q92 16 82 4 Q78 20 62 24Z"/><rect x="12" y="20" width="76" height="70" rx="33"/><path d="M86 74 Q100 70 96 56 L104 58 L98 48 L92 54 Q94 66 84 68Z"/>`,
+    engel: `<path d="M14 52 Q-4 40 4 24 Q14 36 24 40Z M86 52 Q104 40 96 24 Q86 36 76 40Z" opacity=".7"/><rect x="14" y="24" width="72" height="66" rx="32"/>`,
+    piraat: `<rect x="11" y="22" width="78" height="68" rx="33"/>`,
+    viking: `<rect x="11" y="24" width="78" height="66" rx="33"/>`,
+    dino: `<path d="M20 28 L28 12 L36 24 L44 6 L52 22 L60 6 L68 24 L76 12 L82 28Z"/><rect x="11" y="20" width="78" height="70" rx="32"/>`
   }[s] || "";
   const extra = s === "kroon" ? `<path d="M28 24 L30 2 L41 14 L50 0 L59 14 L70 2 L72 24Z" fill="#ffd34d" stroke="#c98a12" stroke-width="2"/>` :
     s === "robot" ? `<rect x="34" y="72" width="32" height="8" rx="3" fill="#0004"/>` :
@@ -925,12 +958,26 @@ function figSVG(s, c) {
     s === "eenhoorn" ? `<path d="M44 26 L50 -2 L56 26Z" fill="#ffd34d" stroke="#c98a12" stroke-width="2"/><path d="M14 40 Q4 60 16 80" stroke="#ff5fa2" stroke-width="6" fill="none"/><path d="M44 72 Q50 78 56 72" stroke="#0006" stroke-width="3" fill="none"/>` :
     s === "feniks" ? `<path d="M50 18 C40 10 46 4 44 -2 C54 4 58 10 56 18Z M38 22 C30 14 34 8 30 4 C40 8 44 14 44 20Z M62 22 C70 14 66 8 70 4 C60 8 56 14 56 20Z" fill="#ff9f1c" stroke="#ffd34d" stroke-width="2"/><path d="M44 70 L50 80 L56 70Z" fill="#ff9f1c"/>` :
     s === "astronaut" ? `<rect x="20" y="34" width="60" height="38" rx="19" fill="#1d2a44" opacity=".85"/><path d="M28 42 Q34 38 40 42" stroke="#fff8" stroke-width="3" fill="none"/>` :
+    s === "vos" ? `<path d="M30 62 Q50 92 70 62 Q50 74 30 62Z" fill="#fff" opacity=".9"/><circle cx="50" cy="72" r="4" fill="#1d1410"/>` :
+    s === "panda" ? `<circle cx="20" cy="22" r="13" fill="#26222c"/><circle cx="80" cy="22" r="13" fill="#26222c"/><ellipse cx="36" cy="54" rx="14" ry="12" fill="#26222c"/><ellipse cx="64" cy="54" rx="14" ry="12" fill="#26222c"/><ellipse cx="50" cy="72" rx="5" ry="3.5" fill="#26222c"/>` :
+    s === "bij" ? `<ellipse cx="28" cy="20" rx="14" ry="10" fill="#e8f7ff" opacity=".85"/><ellipse cx="72" cy="20" rx="14" ry="10" fill="#e8f7ff" opacity=".85"/><path d="M18 66 H82 M22 80 H78" stroke="#26222c" stroke-width="8" stroke-linecap="round"/>` :
+    s === "cactus" ? `<path d="M40 22 L36 18 M60 30 L64 26 M42 82 L38 86 M62 78 L66 82" stroke="#fff8" stroke-width="3"/><circle cx="50" cy="12" r="6" fill="#ff5fa2"/>` :
+    s === "sneeuwman" ? `<path d="M50 34 L68 38 L50 40Z" fill="#ff9f1c"/><rect x="34" y="0" width="32" height="14" rx="3" fill="#26222c"/><rect x="26" y="12" width="48" height="5" rx="2" fill="#26222c"/><circle cx="50" cy="62" r="3.5" fill="#26222c"/><circle cx="50" cy="74" r="3.5" fill="#26222c"/>` :
+    s === "paddo" ? `<circle cx="28" cy="36" r="7" fill="#fff" opacity=".9"/><circle cx="72" cy="34" r="8" fill="#fff" opacity=".9"/><circle cx="50" cy="22" r="6" fill="#fff" opacity=".9"/>` :
+    s === "cupcake" ? `<path d="M20 50 H80 L72 92 H28Z" fill="#f2c48d"/><path d="M34 52 L38 92 M50 52 V92 M66 52 L62 92" stroke="#0002" stroke-width="3"/><circle cx="54" cy="8" r="7" fill="#ff3b5c"/><path d="M30 34 L34 32 M66 30 L70 34 M46 22 L50 24" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` :
+    s === "leeuw" ? `<ellipse cx="50" cy="72" rx="12" ry="8" fill="#fff" opacity=".7"/><path d="M45 68 L55 68 L50 74Z" fill="#1d1410"/>` :
+    s === "haai" ? `<path d="M26 72 L32 66 L38 72 L44 66 L50 72 L56 66 L62 72 L68 66 L74 72" stroke="#fff" stroke-width="3" fill="none"/><ellipse cx="50" cy="78" rx="26" ry="12" fill="#fff" opacity=".35"/>` :
+    s === "duivel" ? `<path d="M40 72 Q50 80 60 72" stroke="#0007" stroke-width="3" fill="none"/>` :
+    s === "engel" ? `<ellipse cx="50" cy="10" rx="22" ry="7" fill="none" stroke="#ffd34d" stroke-width="5"/><path d="M42 70 Q50 78 58 70" stroke="#0006" stroke-width="3" fill="none"/>` :
+    s === "piraat" ? `<path d="M6 30 Q50 -10 94 30 Q50 18 6 30Z" fill="#26222c"/><circle cx="50" cy="16" r="5" fill="#fff"/><path d="M20 40 L80 66" stroke="#26222c" stroke-width="4"/>` :
+    s === "viking" ? `<path d="M14 44 Q14 10 50 10 Q86 10 86 44Z" fill="#9aa4b2"/><path d="M16 30 Q0 22 4 0 Q14 18 24 22Z M84 30 Q100 22 96 0 Q86 18 76 22Z" fill="#fff4e0"/><path d="M30 74 Q50 100 70 74 Q50 82 30 74Z" fill="#e8a25a"/>` :
+    s === "dino" ? `<circle cx="44" cy="74" r="2.5" fill="#0006"/><circle cx="56" cy="74" r="2.5" fill="#0006"/><circle cx="26" cy="66" r="5" fill="#0002"/><circle cx="76" cy="62" r="4" fill="#0002"/>` :
     s === "tovenaar" ? `<path d="M14 40 H86" stroke="#ffd34d" stroke-width="5"/><path d="${star(52, 22, 7, 3)}" fill="#ffd34d"/><path d="M30 74 Q50 98 70 74 Q50 84 30 74Z" fill="#fff" opacity=".9"/>` : "";
-  const ey = {astronaut: 53, tovenaar: 58, feniks: 58, eenhoorn: 54, ster: 56, robot: 50, kikker: 36, druppel: 62, hart: 44, wolk: 56, pinguin: 40, uil: 50, pompoen: 52, alien: 54, diamant: 46, konijn: 56}[s] || 52;
+  const ey = {bij: 50, cactus: 40, sneeuwman: 32, paddo: 66, cupcake: 66, octopus: 50, vos: 48, leeuw: 52, haai: 52, viking: 56, piraat: 54, engel: 54, dino: 54, duivel: 52, astronaut: 53, tovenaar: 58, feniks: 58, eenhoorn: 54, ster: 56, robot: 50, kikker: 36, druppel: 62, hart: 44, wolk: 56, pinguin: 40, uil: 50, pompoen: 52, alien: 54, diamant: 46, konijn: 56}[s] || 52;
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="30" ry="5" fill="#0005"/><g fill="${c}" stroke="none">${body}</g>
     <ellipse cx="36" cy="34" rx="16" ry="9" fill="#fff" opacity=".35"/>${extra}
     <circle cx="37" cy="${ey}" r="10.5" fill="#fff"/><circle cx="63" cy="${ey}" r="10.5" fill="#fff"/>
-    <g class="pup"><circle cx="37" cy="${ey}" r="5.5" fill="#1d1410"/><circle cx="63" cy="${ey}" r="5.5" fill="#1d1410"/></g></svg>`;
+    <g class="pup"><circle cx="37" cy="${ey}" r="5.5" fill="#1d1410"/><circle cx="63" cy="${ey}" r="5.5" fill="#1d1410"/></g>${s === "piraat" ? `<ellipse cx="63" cy="${ey}" rx="13" ry="12" fill="#26222c"/>` : ""}</svg>`;
 }
 
 // ---------- play ----------
@@ -1120,7 +1167,15 @@ async function buyPack(id, btn) {
   try { const r = await call("createCheckout", {pack: id}); location.href = r.url; }
   catch (e) { toast("The payment page couldn't open. Please try again."); renderShop(); }
 }
+async function buyFigEur(id, btn) {
+  if (!uid || !fns) { toast("Sign in under Settings to buy characters."); return; }
+  btn.disabled = true; btn.textContent = "Opening payment...";
+  try { const r = await call("createCheckout", {fig: id}); location.href = r.url; }
+  catch (e) { toast("The payment page couldn't open. Please try again."); renderShop(); }
+}
 function renderShop() {
+  $("pcards").innerHTML = FIGS.filter(f => f.eur).map(f => { const own = save.owned.figs.includes(f.id);
+    return `<div class="card"><div class="row"><div style="width:72px;height:72px">${figSVG(f.id, save.look.L.c)}</div><div style="width:72px;height:72px">${figSVG(f.id, save.look.R.c)}</div></div><h3>${f.name}</h3><div class="row"><span class="price">€ ${f.eur}</span>${own ? `<button class="btn2" type="button" data-wear="${f.id}">Choose in settings</button>` : `<button class="btn2 go" type="button" data-buye="${f.id}" ${shopBusy ? "disabled" : ""}>Buy for € ${f.eur}</button>`}</div></div>`; }).join("");
   const items = SHOP.map(s => `<div class="card"><h3>${s.name}</h3><p>${s.desc}</p><div class="row"><span class="price"><span class="coin"></span>${s.price}</span><button class="btn2 go" type="button" data-buy="${s.id}" ${save.coins < s.price ? "disabled" : ""}>Buy</button></div></div>`);
   const worlds = WORLDS.filter(w => w.price).map(w => { const own = save.owned.worlds.includes(w.id);
     return `<div class="card">${swatch(w)}<h3>World: ${esc(w.name)}</h3><p>${esc(w.desc)} ${w.levels.length} levels.</p><div class="row"><span class="price"><span class="coin"></span>${w.price}</span>${own ? `<button class="btn2" type="button" data-playw="${w.id}">Play</button>` : `<button class="btn2 go" type="button" data-buyw="${w.id}" ${save.coins < w.price ? "disabled" : ""}>Buy</button>`}</div></div>`; });
@@ -1144,7 +1199,7 @@ function renderSettings() {
     const lk = save.look[side];
     return `<div class="card"><div class="row"><h3>${nm}</h3><div style="width:64px;height:64px">${figSVG(lk.s, lk.c)}</div></div>
       <div class="figpick">${FIGS.map(f => { const own = f.vip ? !!save.vip : save.owned.figs.includes(f.id);
-        return `<button type="button" data-side="${side}" data-fig="${f.id}" aria-pressed="${lk.s === f.id}" aria-label="${f.name}${own ? "" : f.vip ? ", supporters only" : ", for sale"}" title="${f.name}${f.vip ? " (supporters only)" : ""}">${figSVG(f.id, lk.c)}${own ? "" : `<span class="lock">${f.vip ? "👑" : f.price}</span>`}</button>`; }).join("")}</div>
+        return `<button type="button" data-side="${side}" data-fig="${f.id}" aria-pressed="${lk.s === f.id}" aria-label="${f.name}${own ? "" : f.vip ? ", supporters only" : ", for sale"}" title="${f.name}${f.vip ? " (supporters only)" : ""}">${figSVG(f.id, lk.c)}${own ? "" : `<span class="lock">${f.vip ? "👑" : f.eur ? "€" + f.eur : f.price}</span>`}</button>`; }).join("")}</div>
       <div class="cols">${COLORS.map(c => `<button type="button" data-side="${side}" data-col="${c}" style="--c:${c}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}"></button>`).join("")}${Object.entries(VIP_COLORS).map(([c, g]) => `<button type="button" class="vipc" data-side="${side}" data-col="${c}" style="--c:${g}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${save.vip ? "" : ", supporters only"}" title="${c[0].toUpperCase() + c.slice(1)} (supporters only)">${save.vip ? "" : "👑"}</button>`).join("")}</div></div>`;
   }).join("");
   renderAcct();
@@ -1832,6 +1887,7 @@ $("shop").addEventListener("click", e => {
   if (d.buyw) { const w = WORLDS.find(x => x.id === d.buyw); buy("world", w.id, w.price, `World ${w.name}`); }
   if (d.buyf) { const f = FIGS.find(x => x.id === d.buyf); buy("fig", f.id, f.price, f.name); }
   if (d.pack) buyPack(d.pack, b);
+  if (d.buye) buyFigEur(d.buye, b);
   if (d.playw) { load(WORLDS.find(x => x.id === d.playw), 0); show("play"); }
   if (d.wear) show("settings");
 });
@@ -1841,7 +1897,7 @@ $("figset").addEventListener("click", e => {
   if (b.dataset.fig) {
     const f = FIGS.find(x => x.id === b.dataset.fig);
     if (f.vip && !save.vip) { toast(`${f.name} is for Supporters: buy anything in the shop to unlock it.`); return; }
-    if (!f.vip && !save.owned.figs.includes(f.id)) { toast(`${f.name} is in the shop for ${f.price} coins.`); return; }
+    if (!f.vip && !save.owned.figs.includes(f.id)) { toast(f.eur ? `${f.name} is in the shop for € ${f.eur}.` : `${f.name} is in the shop for ${f.price} coins.`); return; }
     lk.s = b.dataset.fig;
   }
   if (b.dataset.col) { if (VIP_COLORS[b.dataset.col] && !save.vip) { toast("This colour is for Supporters: buy anything in the shop to unlock it."); return; } lk.c = b.dataset.col; }

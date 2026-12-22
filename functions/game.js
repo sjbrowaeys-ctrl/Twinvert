@@ -283,7 +283,22 @@ const FIGS = [
  {id:"eenhoorn", name:"Unicorn", price:0, vip:true},
  {id:"feniks", name:"Phoenix", price:0, vip:true},
  {id:"astronaut", name:"Astronaut", price:0, vip:true},
- {id:"tovenaar", name:"Wizard", price:0, vip:true}
+ {id:"tovenaar", name:"Wizard", price:0, vip:true},
+ {id:"vos", name:"Fox", price:0, eur:"0.50"},
+ {id:"panda", name:"Panda", price:0, eur:"0.50"},
+ {id:"octopus", name:"Octopus", price:0, eur:"0.50"},
+ {id:"bij", name:"Bee", price:0, eur:"0.50"},
+ {id:"cactus", name:"Cactus", price:0, eur:"0.50"},
+ {id:"sneeuwman", name:"Snowman", price:0, eur:"0.50"},
+ {id:"paddo", name:"Mushroom", price:0, eur:"0.50"},
+ {id:"cupcake", name:"Cupcake", price:0, eur:"0.50"},
+ {id:"leeuw", name:"Lion", price:0, eur:"0.50"},
+ {id:"haai", name:"Shark", price:0, eur:"0.50"},
+ {id:"duivel", name:"Devil", price:0, eur:"0.50"},
+ {id:"engel", name:"Angel", price:0, eur:"0.50"},
+ {id:"piraat", name:"Pirate", price:0, eur:"0.50"},
+ {id:"viking", name:"Viking", price:0, eur:"0.50"},
+ {id:"dino", name:"Dino", price:0, eur:"0.50"}
 ];
 const COLORS = ["#ffd166","#ff8a4c","#ff5fa2","#ff6b6b","#c8f25c","#4fd69c","#9ef3ff","#5b8cff","#c9a7ff","#ffffff"];
 // supporters (anyone who bought something) also get these: gradients drawn from the <defs> in the page
