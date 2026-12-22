@@ -128,6 +128,8 @@ button:disabled{opacity:.45;cursor:default}
 .figpick .lock{position:absolute;right:4px;bottom:2px;font-size:12px;font-weight:800;color:var(--coin)}
 .cols{display:flex;gap:8px;flex-wrap:wrap}
 .cols button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--c);box-shadow:inset 0 -4px 0 #0003}
+.cols button.buyc{position:relative;opacity:.55}
+.cols button.buyc span{position:absolute;inset:auto 0 -2px 0;font:800 11px Nunito,sans-serif;color:#1d1410;background:var(--coin,#ffd34d);border-radius:8px;padding:0 3px;width:max-content;margin:auto}
 .cols button.vipc{color:#fff;font-size:16px;line-height:1}
 .card.vip{border:2px solid #ffc21a;background:linear-gradient(160deg,#ffc21a22,transparent 60%),var(--card,#0000)}
 .card.vip ul{margin:6px 0 10px 18px;padding:0;line-height:1.5}
@@ -276,7 +278,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
 
   <section id="shop" hidden>
     <h2>Shop</h2>
-    <p class="note">You earn 5 coins for every new star, 20 for the word of the day, 15 for the daily puzzle and 10 for the time race. <span id="shopacct"></span></p>
+    <p class="note">You earn 5 coins for every new star, 100 bonus coins for every world you finish, 20 for the word of the day, 15 for the daily puzzle and 10 for the time race. <span id="shopacct"></span></p>
     <h3 style="margin-top:18px">Buy coins</h3>
     <p class="note">Payments are handled securely by Stripe (card, Bancontact and more). Your coins are added to your account right after paying.</p>
     <div class="cards" id="vipcard"></div>
@@ -382,7 +384,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     <p>The world leaderboards with everyone are under Challenges: the top 50 players by stars, plus today's daily puzzle and time race. Sign in with Google under Settings to appear on them. You can set a nickname on the Leaderboard tab.</p>
 
     <h3>Coins, shop and characters</h3>
-    <p>You earn 5 coins for every new star, 20 for the word of the day, 15 for the daily puzzle and 10 for your first time race of the day. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 40 characters (Blobby and Marble are free, 18 cost 30 to 150 coins, 15 premium characters cost €0.75 each and 5 are for Supporters) in one of 10 colours, chosen under Settings. Coin packs (250 for €0.99, 1,400 for €4.99, 3,000 for €9.99) and the Everything bundle (all worlds and all characters at once for €29.99) are paid safely through Stripe.</p>
+    <p>You earn 5 coins for every new star, a bonus of 100 coins the first time you solve every level of a world, 20 for the word of the day, 15 for the daily puzzle and 10 for your first time race of the day. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 40 characters (Blobby and Marble are free, 18 cost 30 to 150 coins, 15 premium characters cost €0.75 each and 5 are for Supporters) in one of 10 colours, chosen under Settings (yellow and light blue are free, the other colours cost 20 coins each; tap a colour there to buy it). Coin packs (250 for €0.99, 1,400 for €4.99, 3,000 for €9.99) and the Everything bundle (all worlds and all characters at once for €29.99) are paid safely through Stripe.</p>
     <h3>Supporters</h3>
     <p>Buying any coin pack or the Everything bundle makes you a Supporter, for good (premium characters don't count). Supporters get things that can't be bought with coins: a golden crown 👑 next to their name on every leaderboard and in Versus, 3 extra free hints every day (5 instead of 2), 5 exclusive characters (Dragon, Unicorn, Phoenix, Astronaut and Wizard), 3 exclusive colours (gold, rainbow and galaxy) and the bonus world Golden Vault with 15 extra levels.</p>
 
@@ -719,6 +721,8 @@ const COLORS = ["#ffd166","#ff8a4c","#ff5fa2","#ff6b6b","#c8f25c","#4fd69c","#9e
 // supporters (anyone who bought something) also get these: gradients drawn from the <defs> in the page
 const VIP_COLORS = {gold: "linear-gradient(135deg,#fff3a8,#ffc21a 45%,#b8740a)", rainbow: "linear-gradient(135deg,#ff5f6d,#ffc371,#c8f25c,#36c6d6,#c9a7ff)", galaxy: "linear-gradient(135deg,#1b1450,#6a3df0 50%,#ff5fd2)"};
 const VIP_HINTS = 3;
+// the two start colours are free, the others cost coins; finishing every level of a world gives a bonus
+const FREE_COLORS = ["#ffd166", "#9ef3ff"], COLOR_PRICE = 20, WORLD_BONUS = 100;
 const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 5, DAILY_COINS = 15, RACE_COINS = 10, WORD_COINS = 20;
 // word of the day: the answers in a fixed shuffled order, one per day
 const WORD_ANSWERS = "ready enemy froze steal rural admit match spend scale reply crash pause uncle knife swing swept ditch purge sheet whale cramp sunny anger radio naive exist metro slope audio stale pence prime stand adopt pinch sorry truth merit draft slept slide delay clone drink maybe index story study harsh eagle click smoke taste trend twist grand tough error price drank delta stare burnt shown grade rough meant fully fluid petty charm award month fault pedal comic arena train cheap cough drown crawl dusty tempt grown width fizzy cream yield score query trace skirt scene chief image ahead punch shift heard owner along chose lover third tooth arose knock drain onion apply spray extra smart there table cloud loose irate fetch glory patch plant smile every tight guard curry heart south angel sword panel hotel layer steep bound moral steer steel front toast essay split alien night label plain erase valid speak apart saint inner learn visit sheer stake prize batch watch begun throw liver cheer cease freak disco store piece alter bunch wheel strip child empty flown burst since tiger robot guide crowd which amber fatal grant loyal sugar mouth newly force mania slice arrow issue raise rival funny reign found track phase joint scarf print choir dirty drill flesh argue habit green smash agent march curve first wreck glove topic realm boost beach woken troop lucky frank decay media known check shove stuck video fever spike noise frame badly enjoy blast nurse elect opera lobby flood north fussy asset dodge treat solve thief space below spent total sober beast trial still exact suite logic enter grasp piano vocal blind white wrote paint dense agree civil limit reuse trunk thick drift field party sworn curly trade ocean slang alike block level sense steam sadly tutor relax terse graph actor given basic rabid grave metal amuse spare queue alarm brief blown blade refer sweet worse black tenth small forty might stamp hence broke pupil grain large urban range penny pulse offer brake acorn handy mouse proof queen slash worst radar witty stood clash vowel trick stall title movie crack skill stock dance jolly smith fresh fairy craft shame these royal carry prove diner leave stone often about hello flush paste shook laugh flame tower idiom rigid drama lemon sound fuzzy mercy shirt fleet mimic human brave shaky aloud equip crown quick spill vouch music shape union heavy weary pound drove sport sheep under older other clock floor thank imply allow eager above sixth chain crisp rhyme sweep pizza three whole cheat skull plate brush dream forth shake judge shone plane shock nasty fudge would scare unite shelf ghost coach cycle quota value cubic quiet unify today pride bench colon shoot stunt local storm brick scope shout power optic novel flash ratio arise frown great brown stick trash hardy risky sharp daily board float array photo maize vinyl sleep spout sniff teeth ample wrath stark prose align squad valve their abide shall apple juice jelly cause whose swamp waste genre equal furry build timer cover grind eight wrist river stair magic teach dozen thumb early crazy worry fancy tribe snail eaten doubt close risen beard guest staff broad house those twice chord thing fifty point unity clean badge scrap alert chair trail mayor faint prone digit crush relay paper alive earth after chalk amend break await ought serve could sweat shade spoil peace climb court alone fruit pilot polar model brand order threw count oddly rapid cheek legal tense wound mount farce noble nerve until reach begin upper verse claim sneak outer minor angry tread blink began quite ozone orbit straw weird gnome start truck cloth acute spite deter elite organ screw renew stiff stray motto coast adult least happy marry noisy hasty drawn built razor reset creep smell utter light input abuse react brain seven short final ruler cruel lodge awake place depth motor pitch stuff spoke incur vital dealt sauce meter solar birth messy event hairy worth water flour shine think token chart usual route share group forum adapt theme swore merge havoc silly awful taken giant quest faith angle while youth stack stage chunk comma swear false lunch ideal panic state diary laser clear wrong woman truly vague avoid catch hurry sight voice shell spell quote money super world aware fewer prior never drive fight bring sixty right trust young solid venue irony merry touch blame album hobby snack blood write horse proud women phone lower grace style alpha chuck lyric rusty again shiny witch blank chest major upset round flute entry fence cider cable infer later occur fifth crude amaze bread aside annoy cliff where lousy groan weigh stole honey chase".split(" ");
@@ -741,7 +745,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 // ---------- saved progress ----------
 const MOVE_V3 = {"w2-0":"w2-3","w2-1":"w2-6","w2-2":"w2-8","w2-3":"w2-9","w2-4":"w2-13","w3-1":"w3-2","w3-2":"w3-3","w3-3":"w3-6","w3-4":"w3-10","w6-2":"w6-3","w6-3":"w6-6","w6-4":"w6-10","w7-3":"w7-4","w7-4":"w7-5","w4-4":"w4-7","w9-4":"w9-6","w8-4":"w8-8","w5-4":"w5-8","w13-2":"w13-7","w13-3":"w13-8","w13-4":"w13-14","w14-2":"w14-3","w14-3":"w14-5","w14-4":"w14-10"};
-const fresh = () => ({v:3, best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, friends:{}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
+const fresh = () => ({v:3, best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"], cols:["#ffd166","#9ef3ff"]}, friends:{}, wbonus:{}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
 let save = fresh();
 function normalize(s) {
   const ver = (s && s.v) || 1;
@@ -749,6 +753,10 @@ function normalize(s) {
   s.owned = Object.assign(fresh().owned, s.owned || {});
   s.look = Object.assign(fresh().look, s.look || {});
   if (!s.friends || typeof s.friends !== "object" || Array.isArray(s.friends)) s.friends = {};
+  if (!s.wbonus || typeof s.wbonus !== "object") s.wbonus = {};
+  if (!Array.isArray(s.owned.cols)) s.owned.cols = FREE_COLORS.slice();
+  // colours worn before they cost coins stay yours
+  for (const side of ["L", "R"]) if (COLORS.includes(s.look[side].c) && !s.owned.cols.includes(s.look[side].c)) s.owned.cols.push(s.look[side].c);
   // version 1 stored best moves under "0".."9"
   for (const k of Object.keys(s.best)) if (/^\d+$/.test(k)) {
     const i = +k, nk = `${i < 5 ? "w1" : "w2"}-${i % 5}`;
@@ -1099,14 +1107,15 @@ function finish() {
   const before = starsFor(k, prev), s = starsFor(k, n);
   const path = moves.length === n ? moves.join("") : null;
   if (prev == null || n < prev) { save.best[k] = n; if (path) save.paths[k] = path; }
-  const gain = Math.max(0, s - before) * COINS_PER_STAR;
-  save.coins += gain; store();
+  let gain = Math.max(0, s - before) * COINS_PER_STAR, bonus = 0;
+  if (!W.mode && !save.wbonus[W.id] && W.levels.every((_, i) => save.best[lvKey(W, i)] != null)) { save.wbonus[W.id] = 1; bonus = WORLD_BONUS; }
+  save.coins += gain + bonus; store();
   if (gain && path) claimLevels([{k, p: path}]);
   const m = W.levels[li].min;
   $("wstars").innerHTML = starTxt(s);
   $("wt").textContent = s === 3 ? "Perfectly mirrored!" : "Solved!";
   $("wmsg").textContent = (s === 3 ? `In ${n} moves, the minimum.` : `In ${n} moves. It can be done in ${m}.`) +
-    (gain ? ` You earn ${gain} coins.` : "");
+    (gain ? ` You earn ${gain} coins.` : "") + (bonus ? ` World complete: +${bonus} bonus coins!` : "");
   $("again").textContent = "Play again"; $("again").hidden = false;
   const last = li === W.levels.length - 1;
   $("next").textContent = last ? "To the worlds" : "Next level";
@@ -1179,13 +1188,13 @@ function renderShop() {
   const items = SHOP.map(s => `<div class="card"><h3>${s.name}</h3><p>${s.desc}</p><div class="row"><span class="price"><span class="coin"></span>${s.price}</span><button class="btn2 go" type="button" data-buy="${s.id}" ${save.coins < s.price ? "disabled" : ""}>Buy</button></div></div>`);
   const worlds = WORLDS.filter(w => w.price).map(w => { const own = save.owned.worlds.includes(w.id);
     return `<div class="card">${swatch(w)}<h3>World: ${esc(w.name)}</h3><p>${esc(w.desc)} ${w.levels.length} levels.</p><div class="row"><span class="price"><span class="coin"></span>${w.price}</span>${own ? `<button class="btn2" type="button" data-playw="${w.id}">Play</button>` : `<button class="btn2 go" type="button" data-buyw="${w.id}" ${save.coins < w.price ? "disabled" : ""}>Buy</button>`}</div></div>`; });
-  const hasAll = WORLDS.every(w => !w.price || save.owned.worlds.includes(w.id)) && FIGS.every(f => !f.price || save.owned.figs.includes(f.id));
+  const hasAll = WORLDS.every(w => !w.price || save.owned.worlds.includes(w.id)) && FIGS.every(f => !f.price || save.owned.figs.includes(f.id)) && COLORS.every(c => save.owned.cols.includes(c));
   $("vipcard").innerHTML = `<div class="card vip"><div class="row"><h3>${save.vip ? "You are a Supporter" : "Become a Supporter"}</h3><span class="crown" aria-hidden="true">👑</span></div>
     <p>${save.vip ? "Thank you for supporting Twinvert! These are yours for good:" : "Buying any coin pack or the Everything bundle makes you a Supporter for good. Supporters get things that can't be bought with coins:"}</p>
     <ul><li>A golden crown next to your name on every leaderboard and in Versus</li><li>${VIP_HINTS} extra free hints every day (${HINTS_PER_DAY + VIP_HINTS} instead of ${HINTS_PER_DAY})</li><li>${FIGS.filter(f => f.vip).length} exclusive characters: ${FIGS.filter(f => f.vip).map(f => f.name).join(", ")}</li><li>${Object.keys(VIP_COLORS).length} exclusive colours: gold, rainbow and galaxy</li><li>The bonus world ${esc(WORLDS.find(w => w.vip).name)} with ${WORLDS.find(w => w.vip).levels.length} extra levels</li></ul>
     <div class="row" style="justify-content:flex-start;gap:14px">${FIGS.filter(f => f.vip).map((f, i) => `<div style="width:52px;height:52px">${figSVG(f.id, Object.keys(VIP_COLORS)[i % 3])}</div>`).join("")}</div></div>`;
   $("ccards").innerHTML = PACKS.map(c => `<div class="card"><div class="row"><h3>${c.name}</h3>${c.tag ? `<span class="st">${c.tag}</span>` : ""}</div>${c.all
-    ? `<p>Unlocks all ${WORLDS.filter(w => w.price).length} worlds and all ${FIGS.filter(f => f.price).length} special characters at once, for good.</p>`
+    ? `<p>Unlocks all ${WORLDS.filter(w => w.price).length} worlds, all ${FIGS.filter(f => f.price).length} special characters and all colours at once, for good.</p>`
     : `<div class="row"><span class="price"><span class="coin"></span>${c.coins}</span></div>`}${c.all && hasAll
     ? `<button class="btn2" type="button" disabled>You have everything</button>`
     : `<button class="btn2 go" type="button" data-pack="${c.id}" ${shopBusy ? "disabled" : ""}>Buy for € ${c.eur}</button>`}</div>`).join("");
@@ -1200,7 +1209,8 @@ function renderSettings() {
     return `<div class="card"><div class="row"><h3>${nm}</h3><div style="width:64px;height:64px">${figSVG(lk.s, lk.c)}</div></div>
       <div class="figpick">${FIGS.map(f => { const own = f.vip ? !!save.vip : save.owned.figs.includes(f.id);
         return `<button type="button" data-side="${side}" data-fig="${f.id}" aria-pressed="${lk.s === f.id}" aria-label="${f.name}${own ? "" : f.vip ? ", supporters only" : ", for sale"}" title="${f.name}${f.vip ? " (supporters only)" : ""}">${figSVG(f.id, lk.c)}${own ? "" : `<span class="lock">${f.vip ? "👑" : f.eur ? "€" + f.eur : f.price}</span>`}</button>`; }).join("")}</div>
-      <div class="cols">${COLORS.map(c => `<button type="button" data-side="${side}" data-col="${c}" style="--c:${c}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}"></button>`).join("")}${Object.entries(VIP_COLORS).map(([c, g]) => `<button type="button" class="vipc" data-side="${side}" data-col="${c}" style="--c:${g}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${save.vip ? "" : ", supporters only"}" title="${c[0].toUpperCase() + c.slice(1)} (supporters only)">${save.vip ? "" : "👑"}</button>`).join("")}</div></div>`;
+      <div class="cols">${COLORS.map(c => { const own = save.owned.cols.includes(c);
+        return `<button type="button" class="${own ? "" : "buyc"}" data-side="${side}" data-col="${c}" style="--c:${c}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${own ? "" : `, ${COLOR_PRICE} coins`}" title="${own ? "" : `${COLOR_PRICE} coins`}">${own ? "" : `<span>${COLOR_PRICE}</span>`}</button>`; }).join("")}${Object.entries(VIP_COLORS).map(([c, g]) => `<button type="button" class="vipc" data-side="${side}" data-col="${c}" style="--c:${g}" aria-pressed="${lk.c === c}" aria-label="Colour ${c}${save.vip ? "" : ", supporters only"}" title="${c[0].toUpperCase() + c.slice(1)} (supporters only)">${save.vip ? "" : "👑"}</button>`).join("")}</div></div>`;
   }).join("");
   renderAcct();
 }
@@ -1218,6 +1228,8 @@ function merge(a, b) {
     for (const [k, v] of Object.entries(s.best || {})) if (m.best[k] == null || v < m.best[k]) m.best[k] = v;
     for (const x of s.owned?.worlds || []) if (!m.owned.worlds.includes(x)) m.owned.worlds.push(x);
     for (const x of s.owned?.figs || []) if (!m.owned.figs.includes(x)) m.owned.figs.push(x);
+    for (const x of s.owned?.cols || []) if (!m.owned.cols.includes(x)) m.owned.cols.push(x);
+    Object.assign(m.wbonus, s.wbonus || {});
   }
   return m;
 }
@@ -1247,13 +1259,14 @@ const call = async (name, data) => (await fns.httpsCallable(name)(data || {})).d
 function applyWallet() {
   if (!uid || !wallet) return;
   save.coins = wallet.coins || 0; save.extra = wallet.extra || 0;
-  save.owned = {worlds: (wallet.worlds || []).slice(), figs: [...new Set(["blob", "rond", ...(wallet.figs || [])])]};
+  save.owned = {worlds: (wallet.worlds || []).slice(), figs: [...new Set(["blob", "rond", ...(wallet.figs || [])])], cols: [...new Set([...FREE_COLORS, ...(wallet.cols || [])])]};
   for (const [k, v] of Object.entries(wallet.best || {})) if (save.best[k] == null || v < save.best[k]) save.best[k] = v;
   save.vip = !!wallet.vip;
   for (const side of ["L", "R"]) {
     const f = FIGS.find(x => x.id === save.look[side].s);
     if (!f || (f.vip ? !save.vip : !save.owned.figs.includes(f.id))) save.look[side].s = "blob";
-    if (VIP_COLORS[save.look[side].c] && !save.vip) save.look[side].c = side === "L" ? "#ffd166" : "#9ef3ff";
+    const c = save.look[side].c;
+    if (VIP_COLORS[c] ? !save.vip : !save.owned.cols.includes(c)) save.look[side].c = side === "L" ? "#ffd166" : "#9ef3ff";
   }
   try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   $("coins").textContent = save.coins;
@@ -1900,6 +1913,7 @@ $("figset").addEventListener("click", e => {
     if (!f.vip && !save.owned.figs.includes(f.id)) { toast(f.eur ? `${f.name} is in the shop for € ${f.eur}.` : `${f.name} is in the shop for ${f.price} coins.`); return; }
     lk.s = b.dataset.fig;
   }
+  if (b.dataset.col && COLORS.includes(b.dataset.col) && !save.owned.cols.includes(b.dataset.col)) { buy("col", b.dataset.col, COLOR_PRICE, "Colour"); return; }
   if (b.dataset.col) { if (VIP_COLORS[b.dataset.col] && !save.vip) { toast("This colour is for Supporters: buy any coin pack in the shop to unlock it."); return; } lk.c = b.dataset.col; }
   store(); renderSettings(); build();
 });

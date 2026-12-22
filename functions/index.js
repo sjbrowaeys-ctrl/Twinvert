@@ -26,7 +26,7 @@ const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
 const CHALLENGE_COINS = { daily: G.DAILY_COINS, race: G.RACE_COINS, word: G.WORD_COINS };
 const START_FIGS = ["blob", "rond"];
 
-const fresh = () => ({ coins: 0, extra: 0, worlds: [], figs: START_FIGS.slice(), best: {}, claims: {} });
+const fresh = () => ({ coins: 0, extra: 0, worlds: [], figs: START_FIGS.slice(), cols: [], best: {}, claims: {} });
 const signedIn = req => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first.");
   return req.auth.uid;
@@ -62,6 +62,11 @@ exports.claimLevels = onCall(async req => {
       gain += Math.max(0, V.stars(c.lv, c.n) - V.stars(c.lv, prev)) * G.COINS_PER_STAR;
       if (prev == null || c.n < prev) w.best[c.k] = c.n;
     }
+    // a bonus the first time every level of a world is solved
+    for (const world of new Set(checked.map(c => c.world))) {
+      const key = `world-${world.id}`;
+      if (!w.claims[key] && world.levels.every((_, i) => w.best[`${world.id}-${i}`] != null)) { w.claims[key] = 1; gain += G.WORLD_BONUS; }
+    }
     w.coins += gain;
     return { gain };
   });
@@ -91,16 +96,19 @@ exports.buy = onCall(async req => {
   const { kind, id } = req.data || {};
   const item = kind === "hint" ? G.SHOP.find(x => x.id === id)
     : kind === "world" ? G.WORLDS.find(x => x.id === id && x.price)
-    : kind === "fig" ? G.FIGS.find(x => x.id === id && x.price) : null;
+    : kind === "fig" ? G.FIGS.find(x => x.id === id && x.price)
+    : kind === "col" && G.COLORS.includes(id) && !G.FREE_COLORS.includes(id) ? { price: G.COLOR_PRICE } : null;
   if (!item) throw new HttpsError("not-found", "That item doesn't exist.");
   return withWallet(uid, w => {
     if (kind === "world" && w.worlds.includes(id)) return { bought: false, owned: true };
     if (kind === "fig" && w.figs.includes(id)) return { bought: false, owned: true };
+    if (kind === "col" && w.cols.includes(id)) return { bought: false, owned: true };
     if (w.coins < item.price) throw new HttpsError("failed-precondition", `You need ${item.price - w.coins} more coins.`);
     w.coins -= item.price;
     if (kind === "hint") w.extra += item.give;
     if (kind === "world") w.worlds.push(id);
     if (kind === "fig") w.figs.push(id);
+    if (kind === "col") w.cols.push(id);
     return { bought: true };
   });
 });
@@ -164,6 +172,7 @@ exports.stripeWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_
           // the Everything bundle: every paid world and character
           w.worlds = [...new Set([...w.worlds, ...G.WORLDS.filter(x => x.price).map(x => x.id)])];
           w.figs = [...new Set([...w.figs, ...G.FIGS.filter(x => x.price).map(x => x.id)])];
+          w.cols = [...new Set([...w.cols, ...G.COLORS.filter(c => !G.FREE_COLORS.includes(c))])];
         }
         w.coins += pack ? pack.coins : 0;
         if (pack) w.vip = true; // a coin pack or the bundle makes the player a Supporter, for good
