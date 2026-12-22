@@ -42,7 +42,7 @@ section[hidden]{display:none}
 .fig.ghost[hidden]{display:none}
 .gname{position:absolute;left:50%;top:-16px;transform:translateX(-50%);font:600 11px Fredoka,sans-serif;white-space:nowrap;background:#000b;color:#fff;border-radius:6px;padding:1px 6px}
 #vscode,#fradd{font:600 20px Fredoka,sans-serif;letter-spacing:4px;width:9ch;text-transform:uppercase;border-radius:12px;border:0;padding:8px 10px;background:#ffffff1f;color:inherit}
-#vsdiff{font:inherit;border-radius:10px;border:0;padding:6px 8px;margin-left:6px}
+#vsdiff,#vstwist{margin-left:6px}
 .vsppl{margin:0;padding-left:20px;color:var(--mute)}
 .frl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .frl li,.frl .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -164,6 +164,12 @@ button:disabled{opacity:.45;cursor:default}
 .pcard small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .pcard small.ok{color:#4fd69c;font-weight:800}
 .pcard .btn2{margin-top:6px;padding:6px 14px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:16px;background:#0000004d;box-shadow:inset 0 2px 4px #0005}
+.seg button{border:0;min-height:38px;padding:0 12px;border-radius:12px;background:transparent;color:var(--mute);font:700 14px Fredoka,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover{color:#fff;background:#ffffff14}
+.seg button[aria-checked=true]{background:var(--sun,#ffd166);color:#2a1c00;box-shadow:inset 0 -3px 0 #0003}
+select{appearance:none;-webkit-appearance:none;border:0;border-radius:12px;min-height:40px;padding:0 34px 0 12px;background:#ffffff1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;color:inherit;font:700 14px Fredoka,sans-serif;box-shadow:inset 0 -3px 0 #0004;cursor:pointer}
+select option{background:#23283a;color:#fff}
 .pbar{height:7px;border-radius:4px;background:#ffffff1a;margin-top:6px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--sun,#ffd166)}
 .pgift{flex:none;width:48px;height:48px;border-radius:12px;background:#ffffff12;display:grid;place-items:center}
@@ -2226,14 +2232,16 @@ function finishMode() {
 function renderModes() {
   $("mcards").innerHTML = Object.entries(TWISTS).map(([k, t]) => `<div class="card mcard"><div class="row"><h3>${t.name}</h3><span class="tag">${t.tag}</span></div><p>${t.desc}</p>
     ${k === "endless" ? `<p class="note">Your best: ${save.endlessBest ? `${save.endlessBest.n} levels` : "not played yet"}</p><div class="row"><button class="btn2 go" type="button" data-mode="endless">Start</button></div>`
-      : `<div class="row"><select data-diff="${k}" aria-label="Difficulty">${Object.entries(VS_DIFF).map(([dk, d]) => `<option value="${dk}">${d.name}</option>`).join("")}</select><button class="btn2 go" type="button" data-mode="${k}">Play</button></div>`}</div>`).join("");
+      : `<div class="row"><div class="seg" role="radiogroup" aria-label="Difficulty" data-diff="${k}">${Object.entries(VS_DIFF).map(([dk, d]) => `<button type="button" role="radio" data-d="${dk}" aria-checked="${(modeDiff[k] || "easy") === dk}">${d.name}</button>`).join("")}</div><button class="btn2 go" type="button" data-mode="${k}">Play</button></div>`}</div>`).join("");
   const rows = endRows.slice().sort((a, b) => b.n - a.n || a.ms - b.ms).slice(0, 30);
   board($("endrank"), rows, x => `${Number(x.n) || 0} levels`, x => fmtMs(Number(x.ms) || 0), "Nobody has played Endless Mirror yet.");
 }
+const modeDiff = {};
 $("modes").addEventListener("click", e => {
+  const d = e.target.closest(".seg button[data-d]");
+  if (d) { const g = d.parentElement; modeDiff[g.dataset.diff] = d.dataset.d; g.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === d)); return; }
   const b = e.target.closest("button[data-mode]"); if (!b) return;
-  const k = b.dataset.mode, sel = document.querySelector(`select[data-diff="${k}"]`);
-  playMode(k, sel ? sel.value : "easy");
+  playMode(b.dataset.mode, modeDiff[b.dataset.mode] || "easy");
 });
 // One Shot: look, plan blind, then play the whole plan
 let os = null, osRun = false;
