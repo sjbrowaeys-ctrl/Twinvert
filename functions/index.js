@@ -57,6 +57,7 @@ exports.claimLevels = onCall(async req => {
     let gain = 0;
     for (const c of checked) {
       if (c.world.price && !w.worlds.includes(c.world.id)) continue;
+      if (c.world.vip && !w.vip) continue; // the bonus world is for supporters only
       const prev = w.best[c.k];
       gain += Math.max(0, V.stars(c.lv, c.n) - V.stars(c.lv, prev)) * G.COINS_PER_STAR;
       if (prev == null || c.n < prev) w.best[c.k] = c.n;
@@ -160,6 +161,7 @@ exports.stripeWebhook = onRequest({ secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_
           w.figs = [...new Set([...w.figs, ...G.FIGS.filter(x => x.price).map(x => x.id)])];
         }
         w.coins += pack.coins;
+        w.vip = true; // any real purchase makes the player a Supporter, for good
         w.t = Date.now();
         t.set(payRef, { uid, pack: pack.id, coins: pack.coins, amount: s.amount_total, at: FieldValue.serverTimestamp() });
         t.set(walRef, w);
