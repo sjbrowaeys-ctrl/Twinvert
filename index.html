@@ -1272,6 +1272,8 @@ const levelOpen = (w, i) => worldOpen(w) && (i === 0 || save.best[lvKey(w, i - 1
 const worldStars = w => w.levels.reduce((a, _, i) => a + starsFor(lvKey(w, i), save.best[lvKey(w, i)]), 0);
 const starTxt = n => "★".repeat(n) + "<s>" + "★".repeat(3 - n) + "</s>";
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+// In the beta Supporter status is only local: the server wallet has no vip, so the crown is not sent online (the rules would refuse it).
+const pubVip = () => !BETA && !!save.vip;
 const hintsPerDay = () => HINTS_PER_DAY + (save.vip ? VIP_HINTS : 0);
 function dailyLeft() {
   if (!save.hints || save.hints.day !== today()) save.hints = {day: today(), left: hintsPerDay(), max: hintsPerDay()};
@@ -1913,7 +1915,7 @@ function finishRace() {
 let dailyRows = [], raceRows = [], lastChal = "";
 async function pushChal() {
   if (!db || !uid) return;
-  const d = today(), nick = (save.nick || "").slice(0, 20), vip = !!save.vip;
+  const d = today(), nick = (save.nick || "").slice(0, 20), vip = pubVip();
   const jobs = [];
   if (save.daily && save.daily.date === d) jobs.push(["daily", {date: d, moves: save.daily.moves, ms: save.daily.ms, nick, vip}]);
   if (save.race && save.race.date === d) jobs.push(["race", {date: d, ms: save.race.ms, nick, vip}]);
@@ -1959,7 +1961,7 @@ function summary() {
 }
 async function pushRank() {
   if (!db || !uid) return;
-  const row = Object.assign({nick: (save.nick || "").slice(0, 20), vip: !!save.vip}, summary());
+  const row = Object.assign({nick: (save.nick || "").slice(0, 20), vip: pubVip()}, summary());
   const j = JSON.stringify(row); if (j === lastRank) return;
   lastRank = j;
   try { await db.doc(`ranking/${uid}`).set(Object.assign(row, {t: Date.now()})); rankState = "ok"; }
@@ -2333,7 +2335,7 @@ async function endlessOver() {
     $("next").textContent = "See the results"; $("again").hidden = true;
   } else {
     const best = save.endlessBest, better = !best || en.n > best.n || (en.n === best.n && ms < best.ms);
-    if (better) { save.endlessBest = {n: en.n, ms}; store(); if (db && uid && en.n > 0) { try { await db.doc(`endless/${uid}`).set({nick: (save.nick || "").slice(0, 20), n: en.n, ms, vip: !!save.vip, t: Date.now()}); } catch (e) {} } }
+    if (better) { save.endlessBest = {n: en.n, ms}; store(); if (db && uid && en.n > 0) { try { await db.doc(`endless/${uid}`).set({nick: (save.nick || "").slice(0, 20), n: en.n, ms, vip: pubVip(), t: Date.now()}); } catch (e) {} } }
     $("wmsg").textContent = `You cleared ${en.n} ${en.n === 1 ? "level" : "levels"} in ${fmtMs(ms)}.${better && en.n ? " A new personal best!" : ""}`;
     $("again").textContent = "Play again"; $("again").hidden = false; $("next").textContent = "Back to modes";
   }
@@ -2360,7 +2362,7 @@ function vsWorld(r) {
   }
   return cache[key];
 }
-const vsMe = () => ({nick: vsName(), vip: !!save.vip, look: {s: save.look.L.s, cL: save.look.L.c, cR: save.look.R.c}, round: 0, pos: null, moves: 0, done: false, ms: 0, t: Date.now()});
+const vsMe = () => ({nick: vsName(), vip: pubVip(), look: {s: save.look.L.s, cL: save.look.L.c, cR: save.look.R.c}, round: 0, pos: null, moves: 0, done: false, ms: 0, t: Date.now()});
 async function vsCreate() {
   if (!uid || !db) { toast("Sign in under Settings to play against friends."); return; }
   try {
