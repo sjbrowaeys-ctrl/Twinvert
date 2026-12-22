@@ -1129,8 +1129,10 @@ function connect() {
     if (uid) {
       let first = true;
       walletOff = db.doc(`wallets/${uid}`).onSnapshot(sn => {
-        wallet = sn.exists ? sn.data() : {coins: 0, extra: 0, worlds: [], figs: [], best: {}};
-        applyWallet();
+        // no wallet yet means the server hasn't credited anything: keep the coins earned on this device in view
+        wallet = sn.exists ? sn.data() : null;
+        if (wallet) applyWallet();
+        else { save.coins = Math.max(save.coins, summary().stars * COINS_PER_STAR); $("coins").textContent = save.coins; }
         if (first) { first = false; claimAllLevels(); }
       }, () => {});
     }
