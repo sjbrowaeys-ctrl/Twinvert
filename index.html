@@ -41,9 +41,15 @@ section[hidden]{display:none}
 .fig.ghost{opacity:.4;z-index:1;filter:saturate(.7)}
 .fig.ghost[hidden]{display:none}
 .gname{position:absolute;left:50%;top:-16px;transform:translateX(-50%);font:600 11px Fredoka,sans-serif;white-space:nowrap;background:#000b;color:#fff;border-radius:6px;padding:1px 6px}
-#vscode{font:600 20px Fredoka,sans-serif;letter-spacing:4px;width:8ch;text-transform:uppercase;border-radius:12px;border:0;padding:8px 10px;background:#ffffff1f;color:inherit}
+#vscode,#fradd{font:600 20px Fredoka,sans-serif;letter-spacing:4px;width:9ch;text-transform:uppercase;border-radius:12px;border:0;padding:8px 10px;background:#ffffff1f;color:inherit}
 #vsdiff{font:inherit;border-radius:10px;border:0;padding:6px 8px;margin-left:6px}
 .vsppl{margin:0;padding-left:20px;color:var(--mute)}
+.frl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.frl li,.frl .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vsfr{margin:12px 0}
+.vsinv{border:2px solid #ff8a4c}
+.vsinv .row{flex-wrap:wrap;justify-content:space-between;margin-top:8px}
+.fcode{font:700 22px Fredoka,sans-serif;letter-spacing:3px;color:var(--sun)}
 .guide{max-width:820px;line-height:1.55}
 .guide h3{font:600 21px Fredoka,sans-serif;margin:22px 0 6px}
 .guide p,.guide li{color:var(--mute)}
@@ -218,7 +224,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
 
   <section id="chal" hidden>
     <h2>Challenges</h2>
-    <p class="note">New every day and the same for everyone. Hints are off here. The leaderboards show everyone who played today.</p>
+    <p class="note">New every day and the same for everyone. Hints are off here. The leaderboards here show players from all over the world.</p>
     <div class="cards">
       <div class="card">
         <h3>Word of the day</h3>
@@ -240,6 +246,11 @@ dialog p{color:var(--mute);margin:0 0 10px}
         <div class="row"><button class="btn2 go" id="racego" type="button">Start the race</button></div>
         <div class="board-rank" id="racerank"></div>
       </div>
+      <div class="card">
+        <h3>World leaderboard</h3>
+        <p class="note">The 50 players with the most stars, from all over the world.</p>
+        <div class="board-rank" id="worldrank"></div>
+      </div>
     </div>
   </section>
 
@@ -250,18 +261,15 @@ dialog p{color:var(--mute);margin:0 0 10px}
   </section>
 
   <section id="rank" hidden>
-    <h2>Leaderboard</h2>
-    <p class="note" id="ranknote">Who collects the most stars? Everyone who signs in shows up here.</p>
+    <h2>Friends leaderboard</h2>
+    <p class="note" id="ranknote">You and your friends, ranked by stars. The world leaderboard with everyone is under Challenges.</p>
     <div class="cards">
       <div class="card">
         <h3>Your player name</h3>
         <div class="row"><input id="nick" maxlength="20" placeholder="Pick a name" autocomplete="nickname"><button class="btn2 go" id="nicksave" type="button">Save</button></div>
-        <p class="note">Your name and score are visible to everyone who can open the game.</p>
+        <p class="note">Your name and score are visible to your friends and on the world leaderboard.</p>
       </div>
-      <div class="card">
-        <h3>Play with friends</h3>
-        <p>Send your friends the link to this site. Once they sign in with Google under Settings, their scores show up here next to yours.</p>
-      </div>
+      <div class="card" id="friendcard"></div>
     </div>
     <div class="board-rank" id="ranklist"></div>
   </section>
@@ -364,10 +372,11 @@ dialog p{color:var(--mute);margin:0 0 10px}
     </ul>
 
     <h3>Versus: play live against friends</h3>
-    <p>In the Versus tab you create a room and send the 5-letter code or the invite link to up to 3 friends (you all need to be signed in). The host picks Easy, Medium or Hard and starts the round. Everyone gets the same new level at the same moment, and you see your friends' characters as see-through ghosts with their name above them, plus their move count. <b>Fewest moves wins; on a tie, the fastest time.</b> Undo and restart are allowed, hints are not. After everyone finishes, the results show up and the host can start a new round.</p>
+    <p>In the Versus tab you create a room and invite up to 3 friends: tap Invite next to a friend's name, or send the 5-letter code or the invite link (you all need to be signed in). An invited friend gets a message and joins with one tap. The host picks Easy, Medium or Hard and starts the round. Everyone gets the same new level at the same moment, and you see your friends' characters as see-through ghosts with their name above them, plus their move count. <b>Fewest moves wins; on a tie, the fastest time.</b> Undo and restart are allowed, hints are not. After everyone finishes, the results show up and the host can start a new round.</p>
 
     <h3>Leaderboards and friends</h3>
-    <p>The overall leaderboard ranks most stars, then most levels solved, then fewest moves. The daily puzzle and time race each have their own leaderboard for today. Sign in with Google under Settings to put your score on them, and send friends the link to play together. You can set a nickname on the Leaderboard tab.</p>
+    <p>Every player has a 6-character friend code, shown on the Leaderboard tab. Type a friend's code or send them your friend link to become friends: you are added to each other's list at once, and you can remove a friend at any time. The Leaderboard tab shows only you and your friends, ranked by most stars, then most levels solved, then fewest moves.</p>
+    <p>The world leaderboards with everyone are under Challenges: the top 50 players by stars, plus today's daily puzzle and time race. Sign in with Google under Settings to appear on them. You can set a nickname on the Leaderboard tab.</p>
 
     <h3>Coins, shop and characters</h3>
     <p>You earn 5 coins for every new star, 20 for the word of the day, 15 for the daily puzzle and 10 for your first time race of the day. In the shop you buy hint tokens, worlds and characters; you need to be signed in. Lefty and Righty can each wear one of 20 characters (Blobby and Marble are free, the others cost 30 to 150 coins) in one of 10 colours, chosen under Settings. Coin packs (250 for €0.99, 1,400 for €4.99, 3,000 for €9.99) and the Everything bundle (all worlds and all characters at once for €29.99) are paid safely through Stripe.</p>
@@ -714,13 +723,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 // ---------- saved progress ----------
 const MOVE_V3 = {"w2-0":"w2-3","w2-1":"w2-6","w2-2":"w2-8","w2-3":"w2-9","w2-4":"w2-13","w3-1":"w3-2","w3-2":"w3-3","w3-3":"w3-6","w3-4":"w3-10","w6-2":"w6-3","w6-3":"w6-6","w6-4":"w6-10","w7-3":"w7-4","w7-4":"w7-5","w4-4":"w4-7","w9-4":"w9-6","w8-4":"w8-8","w5-4":"w5-8","w13-2":"w13-7","w13-3":"w13-8","w13-4":"w13-14","w14-2":"w14-3","w14-3":"w14-5","w14-4":"w14-10"};
-const fresh = () => ({v:3, best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
+const fresh = () => ({v:3, best:{}, paths:{}, coins:0, extra:0, owned:{worlds:[], figs:["blob","rond"]}, friends:{}, look:{L:{s:"blob",c:"#ffd166"},R:{s:"blob",c:"#9ef3ff"}}, hints:null, t:0});
 let save = fresh();
 function normalize(s) {
   const ver = (s && s.v) || 1;
   const f = fresh(); s = Object.assign(f, s || {});
   s.owned = Object.assign(fresh().owned, s.owned || {});
   s.look = Object.assign(fresh().look, s.look || {});
+  if (!s.friends || typeof s.friends !== "object" || Array.isArray(s.friends)) s.friends = {};
   // version 1 stored best moves under "0".."9"
   for (const k of Object.keys(s.best)) if (/^\d+$/.test(k)) {
     const i = +k, nk = `${i < 5 ? "w1" : "w2"}-${i % 5}`;
@@ -1212,7 +1222,7 @@ function connect() {
     db = firebase.firestore(); auth = firebase.auth();
     fns = firebase.functions ? firebase.app().functions("europe-west1") : null;
   } catch (e) { db = null; renderAcct(); return; }
-  watchRank(); watchChal();
+  watchRank(); watchWorld(); watchChal();
   auth.onAuthStateChanged(async u => {
     uid = u ? u.uid : null; me = u ? u.displayName : null;
     docRef = uid ? db.doc(`data/users/${uid}/progress`) : null;
@@ -1241,7 +1251,9 @@ function connect() {
         await pushRemote();
       } catch (e) { syncState = "fout"; }
     }
-    if (uid) { pushRank(); pushChal(); }
+    if (uid) { pushRank(); pushChal(); ensureCode(); }
+    watchRank(); watchInbox();
+    if (uid && pendingFriend) { const c = pendingFriend; pendingFriend = null; show("rank"); addFriend(c); }
     if (!uid && vs) vsStop();
     if (uid && pendingRoom) { const c = pendingRoom; pendingRoom = null; vsJoin(c); }
     if (tab === "versus") renderVs();
@@ -1346,15 +1358,15 @@ async function pushChal() {
   }
 }
 const crown = x => x && x.vip === true ? `<span class="crown" title="Supporter" aria-label="Supporter">👑</span>` : "";
-async function board(el, rows, main, sub) {
+async function board(el, rows, main, sub, empty) {
   if (!db) { el.innerHTML = `<p class="empty">The leaderboard is offline right now.</p>`; return; }
   let names = {};
   try { if (rankUser && rows.length) names = await rankUser.profiles(rows.map(x => x.id)) || {}; } catch (e) {}
   el.innerHTML = rows.length ? rows.map((x, i) => `<div class="rk${x.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(x.nick || names[x.id]?.name || "Player")}${crown(x)}${x.id === uid ? " (you)" : ""}<small>${esc(sub(x))}</small></span><span class="sc">${esc(main(x))}</span></div>`).join("")
-    : `<p class="empty">Nobody yet today. Be the first!</p>`;
+    : `<p class="empty">${empty || "Nobody yet today. Be the first!"}</p>`;
 }
 function renderChal() {
-  renderWord();
+  renderWord(); renderWorldRank();
   const d = today(), dw = dailyWorld();
   $("dailywhat").textContent = `Today: ${DAILY_CFG[new Date().getDay()].what}, it can be done in ${dw.levels[0].min} moves. Fewest moves wins; on a tie, the fastest time.`;
   $("dailyme").textContent = dailyDone() ? `Your result today: ${save.daily.moves} moves in ${fmtMs(save.daily.ms)}. A new puzzle comes tomorrow.` :
@@ -1390,27 +1402,158 @@ async function pushRank() {
   if (tab === "rank") renderRank();
 }
 async function renderRank() {
+  renderFriends();
   $("nick").value = document.activeElement === $("nick") ? $("nick").value : (save.nick || "");
   const el = $("ranklist");
   if (!db) { el.innerHTML = `<p class="empty">The leaderboard is offline right now.</p>`; return; }
   if (rankState === "wacht" && !rankRows.length) { el.innerHTML = `<p class="empty">Loading leaderboard...</p>`; return; }
-  const rows = rankRows.slice().sort((a, b) => b.stars - a.stars || b.done - a.done || a.moves - b.moves);
+  const ids = new Set([uid, ...Object.keys(save.friends || {})]);
+  const rows = rankRows.filter(r => ids.has(r.id)).sort((a, b) => b.stars - a.stars || b.done - a.done || a.moves - b.moves);
   let names = {};
   try { if (rankUser) names = await rankUser.profiles(rows.map(r => r.id)) || {}; } catch (e) {}
   el.innerHTML = rows.length ? rows.map((r, i) => {
     const nm = r.nick || names[r.id]?.name || "Player";
     return `<div class="rk${r.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(nm)}${crown(r)}${r.id === uid ? " (you)" : ""}<small>${Number(r.done) || 0} levels solved</small></span><span class="sc">${Number(r.stars) || 0} ★</span><span class="mv">${Number(r.moves) || 0}<br>moves</span></div>`;
-  }).join("") : `<p class="empty">Nobody on the leaderboard yet. Solve a level to be the first.</p>`;
+  }).join("") : `<p class="empty">${uid ? "Solve a level and add friends to fill your leaderboard." : "Sign in under Settings to add friends."}</p>`;
   if (rankState === "alleen-lezen" || (db && !uid)) el.insertAdjacentHTML("beforeend", `<p class="empty">Sign in under Settings to put your own score on the leaderboard.</p>`);
 }
+// the Leaderboard tab shows you and your friends; the world top 50 is under Challenges
+let rankOffs = [], rankParts = {}, rankKey = "", worldRows = [];
 function watchRank() {
+  const ids = uid ? [uid, ...Object.keys(save.friends || {})].sort() : [], key = ids.join(",");
+  if (key === rankKey && rankOffs.length) return;
+  rankKey = key; rankOffs.forEach(f => f()); rankOffs = []; rankParts = {}; rankRows = [];
+  if (!ids.length) { rankState = "ok"; if (tab === "rank") renderRank(); return; }
   let timer = setTimeout(() => { if (rankState === "wacht") { rankState = "traag"; if (tab === "rank") $("ranklist").innerHTML = `<p class="empty">The leaderboard can't be reached yet.</p>`; } }, 10000);
-  db.collection("ranking").onSnapshot(snap => {
-    rankRows = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
-    if (!snap.metadata.fromCache) { clearTimeout(timer); if (rankState === "wacht" || rankState === "traag") rankState = "ok"; }
-    if (tab === "rank") renderRank();
-  }, () => { clearTimeout(timer); rankState = "fout"; if (tab === "rank") $("ranklist").innerHTML = `<p class="empty">The leaderboard couldn't load.</p>`; });
+  for (let i = 0; i < ids.length; i += 10) {
+    const part = ids.slice(i, i + 10), n = i;
+    rankOffs.push(db.collection("ranking").where(firebase.firestore.FieldPath.documentId(), "in", part).onSnapshot(snap => {
+      rankParts[n] = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+      rankRows = Object.values(rankParts).flat();
+      for (const r of rankRows) if (save.friends[r.id] && r.nick && save.friends[r.id].nick !== r.nick) save.friends[r.id].nick = String(r.nick).slice(0, 20);
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if (rankState === "wacht" || rankState === "traag") rankState = "ok"; }
+      if (tab === "rank") renderRank();
+    }, () => { clearTimeout(timer); rankState = "fout"; if (tab === "rank") $("ranklist").innerHTML = `<p class="empty">The leaderboard couldn't load.</p>`; }));
+  }
 }
+function watchWorld() {
+  db.collection("ranking").orderBy("stars", "desc").limit(50).onSnapshot(snap => {
+    worldRows = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+    if (tab === "chal") renderWorldRank();
+  }, () => {});
+}
+function renderWorldRank() {
+  const rows = worldRows.slice().sort((a, b) => b.stars - a.stars || b.done - a.done || a.moves - b.moves);
+  board($("worldrank"), rows, x => `${Number(x.stars) || 0} ★`, x => `${Number(x.done) || 0} levels solved`, "Nobody on the world leaderboard yet.");
+}
+
+// ---------- friends: add each other with a friend code or link ----------
+// codes/{CODE} = {uid, nick} finds a player; inbox/{to}/friend/{from} tells them you added them,
+// inbox/{to}/invite/{from} invites them to your Versus room
+const FCODE_LEN = 6;
+let pendingFriend = null, invites = [], inboxOffs = [], friendBusy = false;
+const cleanCode = (c, n) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n);
+async function ensureCode() {
+  if (!db || !uid) return;
+  try {
+    if (save.fcode) {
+      const sn = await db.doc(`codes/${save.fcode}`).get();
+      if (sn.exists && sn.data().uid === uid) { if (sn.data().nick !== vsName()) await db.doc(`codes/${save.fcode}`).set({uid, nick: vsName()}); return; }
+    }
+    for (let t = 0; t < 8; t++) {
+      let c = ""; for (let i = 0; i < FCODE_LEN; i++) c += VS_CHARS[Math.floor(Math.random() * VS_CHARS.length)];
+      const ref = db.doc(`codes/${c}`);
+      if ((await ref.get()).exists) continue;
+      await ref.set({uid, nick: vsName()}); save.fcode = c; store(); break;
+    }
+  } catch (e) {}
+  if (tab === "rank") renderFriends();
+}
+async function addFriend(code) {
+  code = cleanCode(code, FCODE_LEN);
+  if (!uid || !db) { toast("Sign in under Settings to add friends."); return; }
+  if (code.length !== FCODE_LEN) { toast(`A friend code has ${FCODE_LEN} letters and numbers.`); return; }
+  if (code === save.fcode) { toast("That's your own code. Send it to a friend!"); return; }
+  if (friendBusy) return; friendBusy = true;
+  try {
+    const sn = await db.doc(`codes/${code}`).get();
+    const d = sn.exists ? sn.data() : null;
+    if (!d || !d.uid || d.uid === uid) toast("No player has that code. Check it and try again.");
+    else if (save.friends[d.uid]) toast(`${String(d.nick || "This player").slice(0, 20)} is already your friend.`);
+    else {
+      save.friends[d.uid] = {nick: String(d.nick || "Friend").slice(0, 20), t: Date.now()};
+      store();
+      await db.doc(`inbox/${d.uid}/friend/${uid}`).set({nick: vsName(), t: Date.now()});
+      toast(`${save.friends[d.uid].nick} is now your friend!`);
+      watchRank();
+    }
+  } catch (e) { toast("Adding a friend didn't work. Please try again."); }
+  friendBusy = false;
+  if (tab === "rank") renderRank();
+  if (tab === "versus") renderVs();
+}
+async function removeFriend(id) {
+  if (!save.friends[id]) return;
+  const nm = save.friends[id].nick || "Your friend";
+  delete save.friends[id]; store(); watchRank();
+  try { await db.doc(`inbox/${id}/friend/${uid}`).set({nick: vsName(), removed: true, t: Date.now()}); } catch (e) {}
+  toast(`${nm} was removed from your friends.`);
+  if (tab === "rank") renderRank();
+}
+function watchInbox() {
+  inboxOffs.forEach(f => f()); inboxOffs = []; invites = []; markVs();
+  if (!db || !uid) return;
+  inboxOffs.push(db.collection(`inbox/${uid}/friend`).onSnapshot(snap => {
+    let changed = false;
+    for (const d of snap.docs) {
+      const x = d.data() || {}, nm = String(x.nick || "A player").slice(0, 20);
+      if (x.removed) { if (save.friends[d.id]) { delete save.friends[d.id]; changed = true; } }
+      else if (!save.friends[d.id]) { save.friends[d.id] = {nick: nm, t: Date.now()}; changed = true; toast(`${nm} added you as a friend!`); }
+      d.ref.delete().catch(() => {});
+    }
+    if (changed) { store(); watchRank(); if (tab === "rank") renderRank(); if (tab === "versus") renderVs(); }
+  }, () => {}));
+  inboxOffs.push(db.collection(`inbox/${uid}/invite`).onSnapshot(snap => {
+    const old = new Set(invites.map(x => x.id + x.code + x.t));
+    invites = snap.docs.map(d => Object.assign({id: d.id}, d.data())).filter(x => {
+      const fresh = Date.now() - (Number(x.t) || 0) < 15 * 60000 && /^[A-Z0-9]{5}$/.test(String(x.code || ""));
+      if (!fresh) db.doc(`inbox/${uid}/invite/${x.id}`).delete().catch(() => {});
+      return fresh;
+    });
+    for (const x of invites) if (!old.has(x.id + x.code + x.t)) toast(`${String(x.nick || "A friend").slice(0, 20)} invites you to Versus!`);
+    markVs(); if (tab === "versus") renderVs();
+  }, () => {}));
+}
+function markVs() { $("tab-versus").classList.toggle("dot", invites.length > 0 && !(vs && vs.code)); }
+async function dropInvite(id) { invites = invites.filter(x => x.id !== id); markVs(); try { await db.doc(`inbox/${uid}/invite/${id}`).delete(); } catch (e) {} }
+async function inviteFriend(id) {
+  if (!vs || !vs.code || !save.friends[id]) return;
+  try { await db.doc(`inbox/${id}/invite/${uid}`).set({nick: vsName(), code: vs.code, t: Date.now()}); vs.invited = Object.assign(vs.invited || {}, {[id]: 1}); toast(`Invite sent to ${save.friends[id].nick}.`); }
+  catch (e) { toast("The invite couldn't be sent. Please try again."); }
+  renderVs();
+}
+const friendLink = () => `${location.origin}${location.pathname}?friend=${save.fcode}`;
+function renderFriends() {
+  const el = $("friendcard"); if (!el) return;
+  if (!db) { el.innerHTML = `<h3>Friends</h3><p class="note">Friends are offline right now.</p>`; return; }
+  if (!uid) { el.innerHTML = `<h3>Friends</h3><p>Sign in under Settings to add friends and compare stars.${pendingFriend ? " After signing in, the friend from your link is added." : ""}</p>`; return; }
+  const list = Object.entries(save.friends || {}).sort((a, b) => String(a[1].nick).localeCompare(String(b[1].nick)));
+  el.innerHTML = `<h3>Friends</h3>
+    <p>Your friend code: <b class="fcode">${save.fcode ? esc(save.fcode) : "..."}</b></p>
+    <div class="row"><button class="btn2" type="button" data-fr="copycode"${save.fcode ? "" : " disabled"}>Copy code</button><button class="btn2" type="button" data-fr="copylink"${save.fcode ? "" : " disabled"}>Copy friend link</button></div>
+    <div class="row" style="margin-top:10px"><input id="fradd" maxlength="${FCODE_LEN}" placeholder="Friend's code" autocomplete="off" aria-label="Friend's code"><button class="btn2 go" type="button" data-fr="add">Add</button></div>
+    ${list.length ? `<ul class="frl">${list.map(([id, f]) => `<li><span>${esc(String(f.nick || "Friend").slice(0, 20))}</span><button class="btn2" type="button" data-fr="rm" data-id="${esc(id)}">Remove</button></li>`).join("")}</ul>` : `<p class="note">No friends yet. Send your code or link to a friend, or type their code.</p>`}`;
+}
+$("rank").addEventListener("click", e => {
+  const b = e.target.closest("button[data-fr]"); if (!b || b.disabled) return;
+  const a = b.dataset.fr;
+  const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied."), () => toast(t));
+  if (a === "copycode") copy(save.fcode);
+  if (a === "copylink") copy(friendLink());
+  if (a === "add") addFriend($("fradd").value);
+  if (a === "rm") removeFriend(b.dataset.id);
+});
+$("rank").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "fradd") addFriend(e.target.value); });
 
 // ---------- versus: live rooms with friends (Firestore rooms/{code}) ----------
 const VS_DIFF = {
@@ -1472,7 +1615,7 @@ function vsWatch(code) {
   }, () => {});
   show("versus");
 }
-function vsStop() { if (vs && vs.off) vs.off(); vs = null; vsLoadedRound = 0; vsPushed = ""; }
+function vsStop() { if (vs && vs.off) vs.off(); vs = null; vsLoadedRound = 0; vsPushed = ""; markVs(); }
 async function vsLeave() {
   if (!vs) return;
   const {ref, room} = vs; vsStop();
@@ -1553,12 +1696,20 @@ function renderGhosts() {
     f.classList.toggle("home", !!p.done);
   }
 }
+function vsFriends(r) {
+  const list = Object.entries(save.friends || {}).filter(([id]) => !(r.players || {})[id]);
+  if (!list.length) return Object.keys(save.friends || {}).length ? "" : `<p class="note">Add friends in the Leaderboard tab to invite them here with one tap.</p>`;
+  if (Object.keys(r.players || {}).length >= VS_MAX) return "";
+  return `<div class="frl vsfr"><b>Invite friends</b>${list.map(([id, f]) => `<div class="row"><span>${esc(String(f.nick || "Friend").slice(0, 20))}</span>${vs.invited && vs.invited[id] ? `<button class="btn2" type="button" data-vs="invite" data-id="${esc(id)}">Invite again</button>` : `<button class="btn2 go" type="button" data-vs="invite" data-id="${esc(id)}">Invite</button>`}</div>`).join("")}</div>`;
+}
 function renderVs() {
+  markVs();
   const el = $("vsbody");
   if (!db) { el.innerHTML = `<p class="note">Playing against friends is offline right now.</p>`; return; }
   if (!uid) { el.innerHTML = `<p class="note">Sign in under Settings to play against friends.${pendingRoom ? ` After signing in you join room ${esc(pendingRoom)}.` : ""}</p>`; return; }
   if (!vs) {
-    el.innerHTML = `<div class="cards"><div class="card"><h3>Create a room</h3><p>You get a code to send to your friends. Up to ${VS_MAX} players.</p><div class="row"><button class="btn2 go" type="button" data-vs="create">Create room</button></div></div>
+    const inv = invites.length ? `<div class="card vsinv"><h3>Invitations</h3>${invites.map(x => `<div class="row"><span><b>${esc(String(x.nick || "A friend").slice(0, 20))}</b> invites you to room ${esc(x.code)}</span><span><button class="btn2 go" type="button" data-vs="accept" data-id="${esc(x.id)}">Join</button> <button class="btn2" type="button" data-vs="decline" data-id="${esc(x.id)}">No thanks</button></span></div>`).join("")}</div>` : "";
+    el.innerHTML = `<div class="cards">${inv}<div class="card"><h3>Create a room</h3><p>You get a code to send to your friends. Up to ${VS_MAX} players.</p><div class="row"><button class="btn2 go" type="button" data-vs="create">Create room</button></div></div>
       <div class="card"><h3>Join a room</h3><p>Type the code your friend sent you.</p><div class="row"><input id="vscode" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Room code"><button class="btn2 go" type="button" data-vs="join">Join</button></div></div></div>`;
     return;
   }
@@ -1570,7 +1721,8 @@ function renderVs() {
   const res = inRound ? `<h3>Round ${r.round}: ${allDone ? "results" : "playing"}</h3><div class="board-rank">${ranked.map((p, i) => `<div class="rk${p.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(p.nick)}${crown(p)}<small>${p.done ? fmtMs(p.ms) : "still playing"}</small></span><span class="sc">${p.moves} moves</span></div>`).join("")}</div>` : "";
   const mine = r.players[uid];
   el.innerHTML = `<div class="card"><div class="row"><h3>Room ${esc(r.code)}</h3><button class="btn2" type="button" data-vs="copy">Copy invite link</button></div>
-    <p class="note">Send your friends the code <b>${esc(r.code)}</b> or the invite link.</p><ul class="vsppl">${people}</ul>
+    <p class="note">Invite your friends below, or send them the code <b>${esc(r.code)}</b> or the invite link.</p><ul class="vsppl">${people}</ul>
+    ${vsFriends(r)}
     ${host ? `<div class="row"><label>Difficulty <select id="vsdiff">${Object.entries(VS_DIFF).map(([k, d]) => `<option value="${k}"${r.diff === k ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><button class="btn2 go" type="button" data-vs="start"${n < 2 ? " disabled" : ""}>${inRound ? "New round" : "Start"}</button></div>${n < 2 ? `<p class="note">Waiting for a friend to join...</p>` : ""}`
       : `<p class="note">${inRound ? "The host can start a new round at any time." : "Waiting for the host to start..."}</p>`}
     ${inRound && mine && mine.round === r.round && !mine.done ? `<div class="row"><button class="btn2 go" type="button" data-vs="play">Back to the game</button></div>` : ""}
@@ -1584,6 +1736,9 @@ $("versus").addEventListener("click", e => {
   if (a === "start") vsStart();
   if (a === "leave") vsLeave();
   if (a === "play") show("play");
+  if (a === "invite") inviteFriend(b.dataset.id);
+  if (a === "accept") { const x = invites.find(y => y.id === b.dataset.id); if (x) { dropInvite(x.id); vsJoin(x.code); } }
+  if (a === "decline") { dropInvite(b.dataset.id); renderVs(); }
   if (a === "copy" && vs) {
     const link = `${location.origin}${location.pathname}?room=${vs.code}`;
     (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast("Invite link copied."), () => toast(link));
@@ -1593,6 +1748,8 @@ $("versus").addEventListener("keydown", e => { if (e.key === "Enter" && e.target
 {
   const room = new URLSearchParams(location.search).get("room");
   if (room) { pendingRoom = room.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5); history.replaceState(null, "", location.pathname); }
+  const fr = new URLSearchParams(location.search).get("friend");
+  if (fr) { pendingFriend = cleanCode(fr, FCODE_LEN); history.replaceState(null, "", location.pathname); setTimeout(() => { if (!uid) { show("rank"); toast("Sign in under Settings to add your friend."); } }, 1500); }
 }
 
 // ---------- word of the day: guess a 5-letter English word in 6 tries ----------
