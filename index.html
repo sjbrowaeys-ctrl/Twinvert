@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Twinvert</title>
 <meta name="description" content="A mirror maze puzzle game: steer two characters at once, the right one mirrors every move.">
 <meta name="x-claude-search" content="Twinvert is a browser puzzle game where you steer two characters through two side-by-side mazes at once, and the right one mirrors every move. Play with arrow keys or by swiping, earn coins with stars, and unlock fourteen worlds with ice, buttons and doors, twist tiles and crumble tiles, plus twenty characters to customise. It has a daily puzzle and a time race, each with its own leaderboard, in warm and cool colours around a glowing mirror line.">
@@ -62,6 +62,7 @@ section[hidden]{display:none}
 .lvl{font:600 18px/1.2 Fredoka,sans-serif;color:var(--mute)}
 .lvl b{color:var(--ink);font-size:22px}
 .hint{margin:0;color:var(--mute);min-height:1.5em;max-width:70ch}
+html,body,button,a,.pad,.bar{touch-action:manipulation}
 .stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:center;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 0;margin-top:8px}
 .mirror{align-self:stretch;justify-self:center;width:4px;border-radius:4px;background:var(--glow);box-shadow:0 0 10px 2px #fff,0 0 28px 6px #ffb38a,0 0 28px 10px #6fe6f5aa}
 .board{position:relative;width:100%;max-width:420px;justify-self:end;border-radius:14px;padding:6px;background:#0005}
@@ -2707,6 +2708,10 @@ function start(d) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
 }
+</script>
+<script>
+// No zoom on a double tap (iOS Safari ignores user-scalable): drop the second tap's default on plain areas. Buttons keep their clicks (fast taps on the arrows) and rely on touch-action:manipulation.
+(() => { let last = 0; document.addEventListener("touchend", e => { const now = Date.now(); if (now - last < 350 && !e.target.closest("input,textarea,select,button,a,label")) e.preventDefault(); last = now; }, {passive: false}); })();
 </script>
 </body>
 </html>
