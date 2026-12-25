@@ -182,6 +182,9 @@ select option{background:#23283a;color:#fff}
 .grid.blind .t:not(.e){background:#ffffff0d!important;box-shadow:none!important;border-color:transparent!important}
 .grid.blind .t:not(.e)::before,.grid.blind .t:not(.e)::after{display:none!important}
 .grid.cover::after{content:"?";position:absolute;inset:0;border-radius:10px;background:repeating-linear-gradient(45deg,#1d2030,#1d2030 12px,#23283a 12px,#23283a 24px);display:grid;place-items:center;font:700 48px Fredoka,sans-serif;color:#ffffff30;z-index:1}
+.t.blk{background:repeating-linear-gradient(45deg,#ff5d73,#ff5d73 6px,#7a1d2b 6px,#7a1d2b 12px)!important;box-shadow:0 0 12px #ff5d73aa!important;animation:blkin .25s ease-out}
+@keyframes blkin{from{scale:.3}to{scale:1}}
+#blkb b{margin-left:6px;background:#0005;border-radius:8px;padding:0 6px}
 .hearts{color:#ff5d73}.hearts s{opacity:.25;text-decoration:none}
 .osbar{text-align:center;margin:6px auto 0;max-width:640px}
 .osbar .plan{font:700 22px Fredoka,sans-serif;letter-spacing:4px;min-height:30px;word-break:break-all;color:var(--sun,#ffd166)}
@@ -275,6 +278,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
       <span class="count" id="count"></span>
       <button id="reset" type="button" title="Restart (R)">⟲ Restart</button>
       <button id="hintb" type="button" title="Hint (H)">Hint<b id="hintn">2</b></button>
+      <button id="blkb" type="button" title="Block your friends (B)" hidden>⛔ Block<b id="blkn">2</b></button>
       <button id="lvls" type="button">Levels</button>
     </div>
     <div class="pad" id="pad">
@@ -450,7 +454,7 @@ dialog p{color:var(--mute);margin:0 0 10px}
     </table>
 
     <h3>Hints</h3>
-    <p>A hint shows arrows for the best next 3 moves. You get 2 free hints every day (Supporters get 5); extra hint tokens cost 15 coins (1) or 60 coins (5) and never expire. Hints are off in challenges.</p>
+    <p>A hint shows arrows for the best next 3 moves. You get 2 free hints every day (Supporters get 5); extra hint tokens cost 40 coins (1) or 150 coins (5) and never expire. Hints are off in challenges.</p>
 
     <h3>Challenges</h3>
     <ul>
@@ -470,7 +474,9 @@ dialog p{color:var(--mute);margin:0 0 10px}
     </ul>
 
     <h3>Versus: play live against friends</h3>
-    <p>In the Versus tab you create a room and invite up to 3 friends: tap Invite next to a friend's name, or send the 5-letter code or the invite link (you all need to be signed in). An invited friend gets a message and joins with one tap. The host picks Easy, Medium or Hard and starts the round. Everyone gets the same new level at the same moment, and you see your friends' characters as see-through ghosts with their name above them, plus their move count. <b>Fewest moves wins; on a tie, the fastest time.</b> Undo and restart are allowed, hints are not. After everyone finishes, the results show up and the host can start a new round.</p>
+    <p>In the Versus tab you create a room and invite up to 3 friends: tap Invite next to a friend's name, or send the 5-letter code or the invite link (you all need to be signed in). An invited friend gets a message and joins with one tap. The host picks Easy, Medium or Hard and starts the round. Everyone gets the same new level at the same moment, and you see your friends' characters as see-through ghosts with their name above them, plus their move count. <b>Fewest moves wins; on a tie, the fastest time.</b> Undo and restart are allowed, hints are not. After everyone finishes, the results show up and the host can start a new round. Restarting doesn't help you: every move you make keeps counting, also the ones before a restart or an undo.</p>
+    <p><b>Block:</b> every round you get 2 blocks (the ⛔ button). A block puts a red wall right in front of your friends' characters, on their best route, for 6 seconds: they have to wait or walk around it.</p>
+    <p><b>Together (co-op):</b> the host can also pick Together for 2 players. Then you play on the same level as a team: the host moves Lefty, the friend moves Righty, each straight in the direction of their own arrows (no mirror). Doors only open while the other one stands on the button of the same colour, so you need each other. Both on the exit at the same time and you win together; your team's moves are added up.</p>
     <p>The host can also pick a mode for the round: Normal, Blind Mirror, Swap, Echo, One Shot or Endless Mirror. In Endless Mirror everyone gets the same row of levels; whoever clears the most levels wins, and on a tie whoever got there first.</p>
 
     <h3>Leaderboards and friends</h3>
@@ -1050,8 +1056,8 @@ const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 5, DAILY_COINS = 15, R
 const WORD_ANSWERS = "ready enemy froze steal rural admit match spend scale reply crash pause uncle knife swing swept ditch purge sheet whale cramp sunny anger radio naive exist metro slope audio stale pence prime stand adopt pinch sorry truth merit draft slept slide delay clone drink maybe index story study harsh eagle click smoke taste trend twist grand tough error price drank delta stare burnt shown grade rough meant fully fluid petty charm award month fault pedal comic arena train cheap cough drown crawl dusty tempt grown width fizzy cream yield score query trace skirt scene chief image ahead punch shift heard owner along chose lover third tooth arose knock drain onion apply spray extra smart there table cloud loose irate fetch glory patch plant smile every tight guard curry heart south angel sword panel hotel layer steep bound moral steer steel front toast essay split alien night label plain erase valid speak apart saint inner learn visit sheer stake prize batch watch begun throw liver cheer cease freak disco store piece alter bunch wheel strip child empty flown burst since tiger robot guide crowd which amber fatal grant loyal sugar mouth newly force mania slice arrow issue raise rival funny reign found track phase joint scarf print choir dirty drill flesh argue habit green smash agent march curve first wreck glove topic realm boost beach woken troop lucky frank decay media known check shove stuck video fever spike noise frame badly enjoy blast nurse elect opera lobby flood north fussy asset dodge treat solve thief space below spent total sober beast trial still exact suite logic enter grasp piano vocal blind white wrote paint dense agree civil limit reuse trunk thick drift field party sworn curly trade ocean slang alike block level sense steam sadly tutor relax terse graph actor given basic rabid grave metal amuse spare queue alarm brief blown blade refer sweet worse black tenth small forty might stamp hence broke pupil grain large urban range penny pulse offer brake acorn handy mouse proof queen slash worst radar witty stood clash vowel trick stall title movie crack skill stock dance jolly smith fresh fairy craft shame these royal carry prove diner leave stone often about hello flush paste shook laugh flame tower idiom rigid drama lemon sound fuzzy mercy shirt fleet mimic human brave shaky aloud equip crown quick spill vouch music shape union heavy weary pound drove sport sheep under older other clock floor thank imply allow eager above sixth chain crisp rhyme sweep pizza three whole cheat skull plate brush dream forth shake judge shone plane shock nasty fudge would scare unite shelf ghost coach cycle quota value cubic quiet unify today pride bench colon shoot stunt local storm brick scope shout power optic novel flash ratio arise frown great brown stick trash hardy risky sharp daily board float array photo maize vinyl sleep spout sniff teeth ample wrath stark prose align squad valve their abide shall apple juice jelly cause whose swamp waste genre equal furry build timer cover grind eight wrist river stair magic teach dozen thumb early crazy worry fancy tribe snail eaten doubt close risen beard guest staff broad house those twice chord thing fifty point unity clean badge scrap alert chair trail mayor faint prone digit crush relay paper alive earth after chalk amend break await ought serve could sweat shade spoil peace climb court alone fruit pilot polar model brand order threw count oddly rapid cheek legal tense wound mount farce noble nerve until reach begin upper verse claim sneak outer minor angry tread blink began quite ozone orbit straw weird gnome start truck cloth acute spite deter elite organ screw renew stiff stray motto coast adult least happy marry noisy hasty drawn built razor reset creep smell utter light input abuse react brain seven short final ruler cruel lodge awake place depth motor pitch stuff spoke incur vital dealt sauce meter solar birth messy event hairy worth water flour shine think token chart usual route share group forum adapt theme swore merge havoc silly awful taken giant quest faith angle while youth stack stage chunk comma swear false lunch ideal panic state diary laser clear wrong woman truly vague avoid catch hurry sight voice shell spell quote money super world aware fewer prior never drive fight bring sixty right trust young solid venue irony merry touch blame album hobby snack blood write horse proud women phone lower grace style alpha chuck lyric rusty again shiny witch blank chest major upset round flute entry fence cider cable infer later occur fifth crude amaze bread aside annoy cliff where lousy groan weigh stole honey chase".split(" ");
 const wordFor = d => { const [y, m, dd] = String(d).split("-").map(Number); const n = Math.round(Date.UTC(y, m - 1, dd) / 864e5); return WORD_ANSWERS[((n % WORD_ANSWERS.length) + WORD_ANSWERS.length) % WORD_ANSWERS.length]; };
 const SHOP = [
- {id:"h1", name:"1 hint token", desc:"Shows the best next 3 moves.", price:15, give:1},
- {id:"h5", name:"5 hint tokens", desc:"Value pack: 1 token free.", price:60, give:5}
+ {id:"h1", name:"1 hint token", desc:"Shows the best next 3 moves.", price:40, give:1},
+ {id:"h5", name:"5 hint tokens", desc:"Value pack: save 50 coins.", price:150, give:5}
 ];
 const PACKS = [
  {id:"c1", coins:250, eur:"0.99", name:"Handful of coins"},
@@ -1189,22 +1195,35 @@ const atExits = (p, s) => s.pos[0] === p.B[0].exit && s.pos[1] === p.B[1].exit;
 const dirFor = (i, m, dx, dy) => i === 0 ? [dx, dy] : m ? [dx, -dy] : [-dx, dy];
 function openDoors(p, s) { return [0, 1].map(i => { const t = new Set(), b = p.B[1 - i].buttons[s.pos[1 - i]]; if (b) t.add(b); return t; }); }
 // echo: Righty does the move you made one turn earlier (s.e holds that waiting move)
+// move one figure i in board direction (ddx, ddy): returns its new cell (or -1), whether it slid, and its crumbled tiles
+function figMove(p, s, i, ddx, ddy, open) {
+  const b = p.B[i];
+  const free = k0 => { const x = k0 % p.cols, y = Math.floor(k0 / p.cols), nx = x + ddx, ny = y + ddy, k = ny * p.cols + nx;
+    if (nx < 0 || ny < 0 || nx >= p.cols || ny >= p.rows || b.walls.has(k)) return -1;
+    if (k in b.crack && (s.br[i] >> b.crack[k]) & 1) return -1;
+    const d = b.doors[k]; if (d && !open[i].has(d)) return -1; return k; };
+  let k = free(s.pos[i]), n, sl = false, br = s.br[i];
+  if (k < 0) return {k: -1, sl, br, rot: false};
+  while (b.ice.has(k) && (n = free(k)) >= 0) { k = n; sl = true; }
+  if (s.pos[i] in b.crack) br |= 1 << b.crack[s.pos[i]];
+  return {k, sl, br, rot: b.rot.has(k)};
+}
+// co-op: only figure i moves, straight in the arrow's direction
+function stepOne(p, s, i, dx, dy) {
+  const r = figMove(p, s, i, dx, dy, openDoors(p, s)), pos = s.pos.slice(), br = s.br.slice();
+  if (r.k >= 0) { pos[i] = r.k; br[i] = r.br; }
+  const moved = [false, false], slid = [false, false]; moved[i] = r.k >= 0; slid[i] = r.sl;
+  return {s: {pos, m: s.m, br}, moved, slid, flip: false};
+}
 function step(p, s, dx, dy, echo) {
   const open = openDoors(p, s), pos = [], moved = [], slid = [], br = s.br.slice();
   let flip = false;
   for (let i = 0; i < 2; i++) {
     let inp = [dx, dy];
     if (echo && i === 1) { if (s.e == null || s.e < 0) { pos.push(s.pos[i]); moved.push(false); slid.push(false); continue; } inp = DIRS[s.e]; }
-    const b = p.B[i], [ddx, ddy] = dirFor(i, s.m, inp[0], inp[1]);
-    const free = k0 => { const x = k0 % p.cols, y = Math.floor(k0 / p.cols), nx = x + ddx, ny = y + ddy, k = ny * p.cols + nx;
-      if (nx < 0 || ny < 0 || nx >= p.cols || ny >= p.rows || b.walls.has(k)) return -1;
-      if (k in b.crack && (s.br[i] >> b.crack[k]) & 1) return -1;
-      const d = b.doors[k]; if (d && !open[i].has(d)) return -1; return k; };
-    let k = free(s.pos[i]), n, sl = false; const ok = k >= 0;
-    if (ok) while (b.ice.has(k) && (n = free(k)) >= 0) { k = n; sl = true; }
-    if (ok && s.pos[i] in b.crack) br[i] |= 1 << b.crack[s.pos[i]];
-    if (ok && b.rot.has(k)) flip = true;
-    pos.push(ok ? k : s.pos[i]); moved.push(ok); slid.push(sl);
+    const r = figMove(p, s, i, ...dirFor(i, s.m, inp[0], inp[1]), open), ok = r.k >= 0;
+    if (ok) { br[i] = r.br; if (r.rot) flip = true; }
+    pos.push(ok ? r.k : s.pos[i]); moved.push(ok); slid.push(r.sl);
   }
   const ns = {pos, m: flip ? s.m ^ 1 : s.m, br};
   if (echo) ns.e = DIRS.findIndex(q => q[0] === dx && q[1] === dy);
@@ -1478,6 +1497,7 @@ function place(anim = true, slid = [false, false]) {
   $("hintb").title = t > 0 ? `Hint (H) · ${dailyLeft()} free left today, ${save.extra} bought` : "No hints left: buy some in the shop";
   $("coins").textContent = save.coins;
   if (mode === "versus") { vsPush(); renderGhosts(); }
+  markBlk();
 }
 const fmtMs = ms => { const t = Math.max(0, ms) / 1000, m = Math.floor(t / 60), sec = t - m * 60; return `${m}:${sec < 10 ? "0" : ""}${sec.toFixed(1)}`; };
 const clockT0 = () => mode === "race" ? race && race.t0 : W && W.twist === "endless" && en ? (en.vs ? runT0 : en.t0) : runT0;
@@ -1485,6 +1505,7 @@ function showCount() {
   const n = hist.length, lv = W.levels[li], t0 = clockT0();
   const clock = mode && mode !== "modes" ? ` <small class="timer">· ${fmtMs(t0 ? Math.max(0, (won && (mode === "daily" || mode === "versus") ? runEnd : Date.now()) - t0) : 0)}</small>` : "";
   if (W.twist === "endless") { $("count").innerHTML = `${n} / ${lv.limit} moves${clock}`; return; }
+  if (mode === "versus") { const tot = W.twist === "coop" ? coopTotal() : vsTot; $("count").innerHTML = `${tot} ${tot === 1 ? "move" : "moves"} <small>· goal ${lv.min}${W.twist === "coop" ? " together" : ""}</small>${clock}`; return; }
   $("count").innerHTML = mode === "race" ? `${n} / ${lv.limit} moves${clock}` : `${n} ${n === 1 ? "move" : "moves"} <small>· goal ${lv.min}</small>${clock}`;
 }
 let runEnd = 0;
@@ -1513,6 +1534,14 @@ function move(d) {
   if (W.twist === "oneshot" && !osRun) { osInput(d); return; }
   if (W.twist === "endless" && !en.t0) { en.t0 = Date.now(); startTick(); }
   let [dx, dy] = DIRS[d];
+  if (W.twist === "coop") {
+    const ci = coopMe(), r = stepOne(P, S, ci, dx, dy);
+    look[ci] = [dx, dy];
+    if (!r.moved[ci]) { bump(ci, dx, dy); place(); return; }
+    hist.push(S); moves.push(d); S = r.s; vsTot++;
+    if (atExits(P, S)) finish();
+    place(true, r.slid); return;
+  }
   if (W.twist === "swap" && swapped()) [dx, dy] = dirFor(1, S.m, dx, dy);
   const echo = W.twist === "echo", r = step(P, S, dx, dy, echo);
   const rIn = echo ? (S.e == null || S.e < 0 ? null : DIRS[S.e]) : [dx, dy];
@@ -1521,6 +1550,7 @@ function move(d) {
   if (!r.moved[1] && rIn) bump(1, ...look[1]);
   if (!r.moved[0] && !r.moved[1] && !(echo && r.s.e !== S.e)) { place(); return; }
   hist.push(S); moves.push(d); S = r.s;
+  if (mode === "versus") vsTot++;
   if (r.flip) toast(S.m ? "Twist tile! Righty now mirrors up and down." : "Twist tile! Righty mirrors left and right again.");
   if (hintLeft > 0) { if (d === hintDir) hintLeft--; else hintLeft = 0; }
   if (W.twist === "swap" && hist.length % 5 === 0) toast(swapped() ? "Swap! Now Lefty mirrors and Righty follows you." : "Swap back! Righty mirrors again.");
@@ -1562,10 +1592,16 @@ function finish() {
   setTimeout(() => { try { $("win").showModal(); } catch (e) {} $("next").focus(); }, 520);
 }
 function undo() { if (!hist.length || $("win").open) return;
+  if (W.twist === "coop") { $("hint").textContent = "No undo when you play together: your friend's move may depend on yours."; return; }
   if (W.twist === "endless" || W.twist === "oneshot") { $("hint").textContent = "No undo in this mode."; return; }
   if (mode === "daily") { $("hint").textContent = "No undo in the daily puzzle. You can restart, but the clock keeps running."; return; } won = false; S = hist.pop(); moves.pop(); refreshHint(); place(); snap(); }
 function reset() { if ($("win").open || (mode === "daily" && won)) return;
-  if (W.twist === "oneshot") { if (!osRun && os) { os.plan = []; renderOs(); } return; } won = false; hist = []; moves = []; S = init(P); look = [[0,1],[0,1]]; refreshHint(); place(); snap(); }
+  if (W.twist === "oneshot") { if (!osRun && os) { os.plan = []; renderOs(); } return; } won = false; hist = []; moves = [];
+  if (W.twist === "coop") { const ci = coopMe(), s0 = init(P); S = {pos: S.pos.slice(), m: 0, br: S.br.slice()}; S.pos[ci] = s0.pos[ci]; S.br[ci] = 0; }
+  else S = init(P);
+  look = [[0,1],[0,1]]; refreshHint(); place(); snap();
+  if (mode === "versus") toast("Restarted. Your moves keep counting.");
+}
 function useHint() {
   if (tab !== "play" || won || $("win").open || hintLeft > 0) return;
   if (mode || W.twist) { $("hint").textContent = "Hints are off in challenges and modes."; return; }
@@ -2212,6 +2248,7 @@ const TWISTS = {
   swap: {name: "Swap", tag: "Switch", desc: "Every 5 moves Lefty and Righty swap roles: suddenly Lefty mirrors and Righty follows you. Plan around the switch."},
   echo: {name: "Echo", tag: "Delay", desc: "Righty does your previous move, one turn late. Every move you make now is Righty's next move."},
   oneshot: {name: "One Shot", tag: "Plan", desc: "Look at the level for 10 seconds. Then the mazes go dark: type all your moves and play them in one go."},
+  coop: {name: "Together", tag: "Co-op", vsOnly: true, desc: "Two players, one level: each moves one character, straight. Open doors for each other."},
   endless: {name: "Endless Mirror", tag: "Survive", desc: "Level after level, each a bit harder, with a move limit. Go over it and you lose one of your 3 lives. How far do you get?"}};
 const swapped = () => Math.floor(hist.length / 5) % 2 === 1;
 function modeWorld(twist, diff, seed) {
@@ -2233,7 +2270,7 @@ function finishMode() {
   place(); setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 520);
 }
 function renderModes() {
-  $("mcards").innerHTML = Object.entries(TWISTS).map(([k, t]) => `<div class="card mcard"><div class="row"><h3>${t.name}</h3><span class="tag">${t.tag}</span></div><p>${t.desc}</p>
+  $("mcards").innerHTML = Object.entries(TWISTS).filter(([, t]) => !t.vsOnly).map(([k, t]) => `<div class="card mcard"><div class="row"><h3>${t.name}</h3><span class="tag">${t.tag}</span></div><p>${t.desc}</p>
     ${k === "endless" ? `<p class="note">Your best: ${save.endlessBest ? `${save.endlessBest.n} levels` : "not played yet"}</p><div class="row"><button class="btn2 go" type="button" data-mode="endless">Start</button></div>`
       : `<div class="row"><div class="seg" role="radiogroup" aria-label="Difficulty" data-diff="${k}">${Object.entries(VS_DIFF).map(([dk, d]) => `<button type="button" role="radio" data-d="${dk}" aria-checked="${(modeDiff[k] || "easy") === dk}">${d.name}</button>`).join("")}</div><button class="btn2 go" type="button" data-mode="${k}">Play</button></div>`}</div>`).join("");
   const rows = endRows.slice().sort((a, b) => b.n - a.n || a.ms - b.ms).slice(0, 30);
@@ -2356,9 +2393,11 @@ function vsWorld(r) {
   const key = `vs-${r.code}-${r.round}`;
   if (!cache[key]) {
     const d = VS_DIFF[r.diff] || VS_DIFF.easy;
-    const tw = TWISTS[r.twist] ? r.twist : null, echo = tw === "echo";
-    const lv = genLevel(key, Object.assign({}, d.cfg, echo ? {echo: true, pairs: 0} : {})) || genLevel(key + "-b", {n: 5, dens: .2, min: 4, max: 20, echo});
-    lv.hint = (tw ? TWISTS[tw].name + ": " + TWISTS[tw].desc + " " : "") + "Fewest moves wins, on a tie the fastest. The see-through characters are your friends.";
+    const tw = TWISTS[r.twist] ? r.twist : null, echo = tw === "echo", coop = tw === "coop";
+    const lv = genLevel(key, Object.assign({}, d.cfg, echo ? {echo: true, pairs: 0} : coop ? {pairs: d.cfg.pairs ? 2 : 1, ice: 0} : {})) || genLevel(key + "-b", {n: 5, dens: .2, min: 4, max: 20, echo});
+    if (coop) lv.min = coopMin(parse(lv)) || lv.min;
+    lv.hint = coop ? "Together: each of you moves one character, straight (no mirror). Stand on a button to open the door of the same colour for your friend. Both on the exit to win."
+      : (tw ? TWISTS[tw].name + ": " + TWISTS[tw].desc + " " : "") + "Fewest moves wins (restarts keep counting), on a tie the fastest. The see-through characters are your friends.";
     cache[key] = {id: "vs", mode: "versus", twist: tw, name: "Versus", th: WORLDS[hashStr(key) % WORLDS.length].th, levels: [lv]};
   }
   return cache[key];
@@ -2400,6 +2439,7 @@ function vsWatch(code) {
     vs.room = sn.data();
     const r = vs.room;
     if (r.state === "play" && r.round !== vsLoadedRound && r.players[uid]) vsStartRound();
+    if (mode === "versus" && r.state === "play") { coopSync(); blkCheck(); }
     if (mode === "versus") { renderGhosts(); vsStatus(); }
     if (tab === "versus") renderVs();
   }, () => {});
@@ -2415,19 +2455,21 @@ async function vsLeave() {
 }
 async function vsStart() {
   if (!vs || !vs.room || vs.room.host !== uid) return;
+  if ($("vstwist").value === "coop" && Object.keys(vs.room.players || {}).length !== 2) { toast("Together is for exactly 2 players."); return; }
   try { await vs.ref.update({round: (vs.room.round || 0) + 1, diff: $("vsdiff").value, twist: $("vstwist").value, state: "play", startAt: Date.now() + 3000}); }
   catch (e) { toast("Couldn't start the round."); }
 }
 function vsStartRound() {
   const r = vs.room; vsLoadedRound = r.round;
   try { $("win").close(); } catch (e) {}
-  runT0 = r.startAt; runEnd = 0; vsPushed = "";
+  runT0 = r.startAt; runEnd = 0; vsPushed = ""; vsTot = 0; blkLeft = BLOCKS; blkSeen = {};
+  for (const [id, p] of Object.entries(r.players || {})) blkSeen[id] = p && p.round === r.round ? vsNum(p.blk) : 0;
   if (r.twist === "endless") { startEndless(`vs-${r.code}-${r.round}`, true); mode = "versus"; }
   else { mode = "versus"; load(vsWorld(r), 0); }
   runT0 = r.startAt;
-  vsPushNow({round: r.round, pos: S.pos, moves: 0, lvl: 0, done: false, ms: 0});
+  vsPushNow({round: r.round, pos: S.pos, br: S.br, moves: 0, lvl: 0, blk: 0, done: false, ms: 0});
   startTick(); show("play");
-  toast(r.twist === "endless" ? `Round ${r.round}: Endless Mirror starts in 3 seconds. Most levels wins!` : `Round ${r.round}${TWISTS[r.twist] ? ` (${TWISTS[r.twist].name})` : ""} starts in 3 seconds. Fewest moves wins!`);
+  toast(r.twist === "coop" ? `Round ${r.round}: play together! You are ${coopMe() ? "Righty" : "Lefty"}. Starts in 3 seconds.` : r.twist === "endless" ? `Round ${r.round}: Endless Mirror starts in 3 seconds. Most levels wins!` : `Round ${r.round}${TWISTS[r.twist] ? ` (${TWISTS[r.twist].name})` : ""} starts in 3 seconds. Fewest moves wins!`);
 }
 function vsPushNow(fields) {
   if (!vs) return;
@@ -2439,16 +2481,80 @@ function vsPushNow(fields) {
 function vsPush() {
   if (mode !== "versus" || !vs || won) return;
   const end = W.twist === "endless" && en;
-  const j = S.pos.join(",") + "/" + hist.length + "/" + (end ? en.n : ""); if (j === vsPushed) return;
-  vsPushed = j; vsPushNow(end ? {pos: S.pos, moves: en.n, lvl: en.n} : {pos: S.pos, moves: hist.length});
+  const j = S.pos.join(",") + "/" + S.br.join(",") + "/" + vsTot + "/" + (end ? en.n : ""); if (j === vsPushed) return;
+  vsPushed = j; vsPushNow(end ? {pos: S.pos, moves: en.n, lvl: en.n} : {pos: S.pos, br: S.br, moves: vsTot});
+}
+// Together (co-op): the host moves Lefty, the other player moves Righty; each sends their own figure, the other one comes from the room
+let vsTot = 0;
+// fewest team moves: either character can move each turn
+function coopMin(p) {
+  const key = s => s.pos + "/" + s.br, s0 = init(p), seen = new Set([key(s0)]);
+  let q = [s0], d = 0;
+  while (q.length && d < 80) {
+    const nq = [];
+    for (const s of q) { if (atExits(p, s)) return d; for (let i = 0; i < 2; i++) for (const [dx, dy] of DIRS) { const t = stepOne(p, s, i, dx, dy).s, k = key(t); if (!seen.has(k)) { seen.add(k); nq.push(t); } } }
+    q = nq; d++;
+  }
+  return 0;
+}
+const coopMe = () => vs && vs.room && vs.room.host === uid ? 0 : 1;
+const coopFriend = () => { if (!vs || !vs.room) return null; const e = Object.entries(vs.room.players || {}).find(([id, p]) => id !== uid && p && p.round === vs.room.round); return e ? e[1] : null; };
+const coopTotal = () => vsTot + vsNum((coopFriend() || {}).moves);
+function coopSync() {
+  if (W.twist !== "coop" || !S) return;
+  const f = coopFriend(), o = 1 - coopMe();
+  if (!f || !Array.isArray(f.pos)) return;
+  const k = f.pos[o], b = Array.isArray(f.br) ? vsNum(f.br[o]) : 0;
+  if (!Number.isInteger(k) || k < 0 || k >= P.rows * P.cols || (k === S.pos[o] && b === S.br[o])) { showCount(); return; }
+  S = {pos: S.pos.slice(), m: S.m, br: S.br.slice()}; S.pos[o] = k; S.br[o] = b;
+  if (!won && atExits(P, S)) { finish(); }
+  place(true);
+}
+// Blocks: in a Versus round you can drop a short wall in front of everyone else's characters
+const BLOCKS = 2, BLOCK_MS = 6000;
+let blkLeft = 0, blkSeen = {};
+function blkUse() {
+  if (mode !== "versus" || !vs || !vs.room || won || W.twist === "coop" || blkLeft <= 0) return;
+  if (runT0 > Date.now()) { toast("Wait for the start."); return; }
+  blkLeft--; vsPushNow({blk: BLOCKS - blkLeft}); markBlk();
+  toast("Block sent! Your friends get a wall in their way for 6 seconds.");
+}
+function markBlk() {
+  const b = $("blkb"), on = mode === "versus" && W.twist !== "coop" && W.twist !== "oneshot";
+  b.hidden = !on; if (!on) return;
+  $("blkn").textContent = blkLeft; b.disabled = blkLeft <= 0 || won;
+}
+function blkCheck() {
+  if (W.twist === "coop" || !vs || !vs.room) return;
+  for (const [id, p] of Object.entries(vs.room.players || {})) {
+    if (id === uid || !p || p.round !== vs.room.round) continue;
+    const n = Math.min(BLOCKS, vsNum(p.blk)), seen = blkSeen[id] || 0;
+    for (let i = seen; i < n; i++) blkHit(String(p.nick || "A friend").slice(0, 20));
+    blkSeen[id] = Math.max(seen, n);
+  }
+}
+function blkHit(who) {
+  if (won || vsMeDone() || !P) return;
+  const best = bestDir(P, S), order = best >= 0 ? [best, 0, 1, 2, 3] : [0, 1, 2, 3];
+  for (const d of order) for (let i = 0; i < 2; i++) {
+    const [mx, my] = W.twist === "coop" ? DIRS[d] : dirFor(i, S.m, ...DIRS[d]), b = P.B[i];
+    const x = S.pos[i] % P.cols + mx, y = Math.floor(S.pos[i] / P.cols) + my, k = y * P.cols + x;
+    if (x < 0 || y < 0 || x >= P.cols || y >= P.rows || !".P~".includes(b.cells[k]) || b.walls.has(k) || k === S.pos[i]) continue;
+    const p0 = P, cell = $(i ? "gr" : "gl").children[k];
+    b.walls.add(k); if (cell) cell.classList.add("blk");
+    setTimeout(() => { if (P === p0) { b.walls.delete(k); if (cell) cell.classList.remove("blk"); if (hintLeft > 0) refreshHint(); } }, BLOCK_MS);
+    toast(`⛔ ${who} blocked you! A wall is in your way for 6 seconds.`);
+    return;
+  }
 }
 const vsMeDone = () => !!(vs && vs.room && vs.room.players[uid] && vs.room.players[uid].round === vs.room.round && vs.room.players[uid].done);
 function finishVersus() {
   runEnd = Date.now(); clearInterval(tick); showCount();
-  const n = hist.length, ms = Math.max(0, runEnd - runT0);
-  vsPushNow({pos: S.pos, moves: n, done: true, ms});
-  $("wstars").innerHTML = ""; $("wt").textContent = "Finished!";
-  $("wmsg").textContent = `${n} moves in ${fmtMs(ms)}. Waiting for the others...`;
+  const n = vsTot, ms = Math.max(0, runEnd - runT0);
+  vsPushNow({pos: S.pos, br: S.br, moves: n, done: true, ms});
+  $("wstars").innerHTML = "";
+  if (W.twist === "coop") { $("wt").textContent = "You did it together!"; $("wmsg").textContent = `Both on the exit in ${coopTotal()} moves together (goal ${W.levels[0].min}), in ${fmtMs(ms)}.`; }
+  else { $("wt").textContent = "Finished!"; $("wmsg").textContent = `${n} ${n === 1 ? "move" : "moves"} in ${fmtMs(ms)}. Waiting for the others...`; }
   $("next").textContent = "See the results"; $("again").hidden = true;
   setTimeout(() => { try { $("win").showModal(); } catch (e) {} }, 520);
 }
@@ -2460,6 +2566,7 @@ const vsRanked = r => Object.entries(r.players || {}).filter(([, p]) => p && p.r
 const vsUnit = (r, n) => r && r.twist === "endless" ? `${n} ${n === 1 ? "level" : "levels"}` : `${n} ${n === 1 ? "move" : "moves"}`;
 function vsStatus() {
   if (!vs || !vs.room || mode !== "versus") return;
+  if (W.twist === "coop") { const f = coopFriend(); $("hint").textContent = f ? `You are ${coopMe() ? "Righty" : "Lefty"}, ${f.nick || "your friend"} is ${coopMe() ? "Lefty" : "Righty"}. Stand on buttons to open doors for each other.` : "Your friend left the room."; return; }
   const all = vsRanked(vs.room), others = all.filter(p => p.id !== uid);
   if (others.length && W.twist !== "oneshot") $("hint").textContent = others.map(p => `${p.nick}: ${vsUnit(vs.room, p.moves)}${p.done ? " (finished)" : ""}`).join("  ·  ");
   if (won && all.length > 1 && all.every(p => p.done)) {
@@ -2469,7 +2576,7 @@ function vsStatus() {
   }
 }
 function renderGhosts() {
-  const on = mode === "versus" && vs && vs.room;
+  const on = mode === "versus" && vs && vs.room && W.twist !== "coop";
   const ps = on ? Object.entries(vs.room.players || {}).filter(([id, p]) => id !== uid && p && p.round === vs.room.round && Array.isArray(p.pos) && !(W.twist === "endless" && en && vsNum(p.lvl) !== en.n)) : [];
   const ids = new Set(ps.map(([id]) => id));
   document.querySelectorAll(".fig.ghost").forEach(g => { if (!ids.has(g.dataset.u)) g.remove(); });
@@ -2513,12 +2620,13 @@ function renderVs() {
   const host = r.host === uid, n = Object.keys(r.players || {}).length, inRound = r.state === "play";
   const ranked = vsRanked(r), allDone = inRound && ranked.length > 0 && ranked.every(p => p.done);
   const people = Object.entries(r.players || {}).map(([id, p]) => `<li>${esc(String(p.nick || "Player").slice(0, 20))}${crown(p)}${id === r.host ? " (host)" : ""}${id === uid ? " (you)" : ""}</li>`).join("");
-  const res = inRound ? `<h3>Round ${r.round}: ${allDone ? "results" : "playing"}</h3><div class="board-rank">${ranked.map((p, i) => `<div class="rk${p.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(p.nick)}${crown(p)}<small>${p.done ? fmtMs(p.ms) : "still playing"}</small></span><span class="sc">${vsUnit(r, p.moves)}</span></div>`).join("")}</div>` : "";
+  const res = inRound && r.twist === "coop" ? `<h3>Round ${r.round}: together</h3><p>${allDone ? `You made it together in <b>${ranked.reduce((a, p) => a + p.moves, 0)} moves</b> (${fmtMs(Math.max(...ranked.map(p => p.ms)))}).` : `Playing: ${ranked.reduce((a, p) => a + p.moves, 0)} moves so far.`}</p>`
+    : inRound ? `<h3>Round ${r.round}: ${allDone ? "results" : "playing"}</h3><div class="board-rank">${ranked.map((p, i) => `<div class="rk${p.id === uid ? " me" : ""}"><span class="n">${i + 1}</span><span class="who">${esc(p.nick)}${crown(p)}<small>${p.done ? fmtMs(p.ms) : "still playing"}</small></span><span class="sc">${vsUnit(r, p.moves)}</span></div>`).join("")}</div>` : "";
   const mine = r.players[uid];
   el.innerHTML = `<div class="card"><div class="row"><h3>Room ${esc(r.code)}</h3><button class="btn2" type="button" data-vs="copy">Copy invite link</button></div>
     <p class="note">Invite your friends below, or send them the code <b>${esc(r.code)}</b> or the invite link.</p><ul class="vsppl">${people}</ul>
     ${vsFriends(r)}
-    ${host ? `<div class="row"><label>Mode <select id="vstwist"><option value="">Normal</option>${Object.entries(TWISTS).map(([k, t]) => `<option value="${k}"${r.twist === k ? " selected" : ""}>${t.name}</option>`).join("")}</select></label></div><div class="row"><label>Difficulty <select id="vsdiff">${Object.entries(VS_DIFF).map(([k, d]) => `<option value="${k}"${r.diff === k ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><button class="btn2 go" type="button" data-vs="start"${n < 2 ? " disabled" : ""}>${inRound ? "New round" : "Start"}</button></div>${n < 2 ? `<p class="note">Waiting for a friend to join...</p>` : ""}`
+    ${host ? `<div class="row"><label>Mode <select id="vstwist"><option value="">Normal</option><option value="coop"${r.twist === "coop" ? " selected" : ""}>Together (co-op, 2 players)</option>${Object.entries(TWISTS).filter(([k]) => k !== "coop").map(([k, t]) => `<option value="${k}"${r.twist === k ? " selected" : ""}>${t.name}</option>`).join("")}</select></label></div><div class="row"><label>Difficulty <select id="vsdiff">${Object.entries(VS_DIFF).map(([k, d]) => `<option value="${k}"${r.diff === k ? " selected" : ""}>${d.name}</option>`).join("")}</select></label><button class="btn2 go" type="button" data-vs="start"${n < 2 ? " disabled" : ""}>${inRound ? "New round" : "Start"}</button></div>${n < 2 ? `<p class="note">Waiting for a friend to join...</p>` : ""}`
       : `<p class="note">${inRound ? "The host can start a new round at any time." : "Waiting for the host to start..."}</p>`}
     ${inRound && mine && mine.round === r.round && !mine.done ? `<div class="row"><button class="btn2 go" type="button" data-vs="play">Back to the game</button></div>` : ""}
     ${res}<div class="row"><button class="btn2" type="button" data-vs="leave">${host ? "Close room" : "Leave room"}</button></div></div>`;
@@ -2615,6 +2723,7 @@ $("undo").addEventListener("click", undo);
 $("reset").addEventListener("click", reset);
 $("hintb").addEventListener("click", useHint);
 $("lvls").addEventListener("click", () => show("worlds"));
+$("blkb").addEventListener("click", blkUse);
 $("pad").addEventListener("click", e => { const b = e.target.closest("button"); if (b) move(+b.dataset.d); });
 $("wcards").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
@@ -2673,6 +2782,7 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyZ" || e.code === "Backspace") { e.preventDefault(); undo(); }
   else if (e.code === "KeyR") reset();
   else if (e.code === "KeyH") useHint();
+  else if (e.code === "KeyB") blkUse();
 });
 let sx = null, sy = 0;
 const stage = $("stage");

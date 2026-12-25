@@ -536,8 +536,8 @@ const HINT_MOVES = 3, HINTS_PER_DAY = 2, COINS_PER_STAR = 5, DAILY_COINS = 15, R
 const WORD_ANSWERS = "ready enemy froze steal rural admit match spend scale reply crash pause uncle knife swing swept ditch purge sheet whale cramp sunny anger radio naive exist metro slope audio stale pence prime stand adopt pinch sorry truth merit draft slept slide delay clone drink maybe index story study harsh eagle click smoke taste trend twist grand tough error price drank delta stare burnt shown grade rough meant fully fluid petty charm award month fault pedal comic arena train cheap cough drown crawl dusty tempt grown width fizzy cream yield score query trace skirt scene chief image ahead punch shift heard owner along chose lover third tooth arose knock drain onion apply spray extra smart there table cloud loose irate fetch glory patch plant smile every tight guard curry heart south angel sword panel hotel layer steep bound moral steer steel front toast essay split alien night label plain erase valid speak apart saint inner learn visit sheer stake prize batch watch begun throw liver cheer cease freak disco store piece alter bunch wheel strip child empty flown burst since tiger robot guide crowd which amber fatal grant loyal sugar mouth newly force mania slice arrow issue raise rival funny reign found track phase joint scarf print choir dirty drill flesh argue habit green smash agent march curve first wreck glove topic realm boost beach woken troop lucky frank decay media known check shove stuck video fever spike noise frame badly enjoy blast nurse elect opera lobby flood north fussy asset dodge treat solve thief space below spent total sober beast trial still exact suite logic enter grasp piano vocal blind white wrote paint dense agree civil limit reuse trunk thick drift field party sworn curly trade ocean slang alike block level sense steam sadly tutor relax terse graph actor given basic rabid grave metal amuse spare queue alarm brief blown blade refer sweet worse black tenth small forty might stamp hence broke pupil grain large urban range penny pulse offer brake acorn handy mouse proof queen slash worst radar witty stood clash vowel trick stall title movie crack skill stock dance jolly smith fresh fairy craft shame these royal carry prove diner leave stone often about hello flush paste shook laugh flame tower idiom rigid drama lemon sound fuzzy mercy shirt fleet mimic human brave shaky aloud equip crown quick spill vouch music shape union heavy weary pound drove sport sheep under older other clock floor thank imply allow eager above sixth chain crisp rhyme sweep pizza three whole cheat skull plate brush dream forth shake judge shone plane shock nasty fudge would scare unite shelf ghost coach cycle quota value cubic quiet unify today pride bench colon shoot stunt local storm brick scope shout power optic novel flash ratio arise frown great brown stick trash hardy risky sharp daily board float array photo maize vinyl sleep spout sniff teeth ample wrath stark prose align squad valve their abide shall apple juice jelly cause whose swamp waste genre equal furry build timer cover grind eight wrist river stair magic teach dozen thumb early crazy worry fancy tribe snail eaten doubt close risen beard guest staff broad house those twice chord thing fifty point unity clean badge scrap alert chair trail mayor faint prone digit crush relay paper alive earth after chalk amend break await ought serve could sweat shade spoil peace climb court alone fruit pilot polar model brand order threw count oddly rapid cheek legal tense wound mount farce noble nerve until reach begin upper verse claim sneak outer minor angry tread blink began quite ozone orbit straw weird gnome start truck cloth acute spite deter elite organ screw renew stiff stray motto coast adult least happy marry noisy hasty drawn built razor reset creep smell utter light input abuse react brain seven short final ruler cruel lodge awake place depth motor pitch stuff spoke incur vital dealt sauce meter solar birth messy event hairy worth water flour shine think token chart usual route share group forum adapt theme swore merge havoc silly awful taken giant quest faith angle while youth stack stage chunk comma swear false lunch ideal panic state diary laser clear wrong woman truly vague avoid catch hurry sight voice shell spell quote money super world aware fewer prior never drive fight bring sixty right trust young solid venue irony merry touch blame album hobby snack blood write horse proud women phone lower grace style alpha chuck lyric rusty again shiny witch blank chest major upset round flute entry fence cider cable infer later occur fifth crude amaze bread aside annoy cliff where lousy groan weigh stole honey chase".split(" ");
 const wordFor = d => { const [y, m, dd] = String(d).split("-").map(Number); const n = Math.round(Date.UTC(y, m - 1, dd) / 864e5); return WORD_ANSWERS[((n % WORD_ANSWERS.length) + WORD_ANSWERS.length) % WORD_ANSWERS.length]; };
 const SHOP = [
- {id:"h1", name:"1 hint token", desc:"Shows the best next 3 moves.", price:15, give:1},
- {id:"h5", name:"5 hint tokens", desc:"Value pack: 1 token free.", price:60, give:5}
+ {id:"h1", name:"1 hint token", desc:"Shows the best next 3 moves.", price:40, give:1},
+ {id:"h5", name:"5 hint tokens", desc:"Value pack: save 50 coins.", price:150, give:5}
 ];
 const PACKS = [
  {id:"c1", coins:250, eur:"0.99", name:"Handful of coins"},
@@ -617,22 +617,35 @@ const atExits = (p, s) => s.pos[0] === p.B[0].exit && s.pos[1] === p.B[1].exit;
 const dirFor = (i, m, dx, dy) => i === 0 ? [dx, dy] : m ? [dx, -dy] : [-dx, dy];
 function openDoors(p, s) { return [0, 1].map(i => { const t = new Set(), b = p.B[1 - i].buttons[s.pos[1 - i]]; if (b) t.add(b); return t; }); }
 // echo: Righty does the move you made one turn earlier (s.e holds that waiting move)
+// move one figure i in board direction (ddx, ddy): returns its new cell (or -1), whether it slid, and its crumbled tiles
+function figMove(p, s, i, ddx, ddy, open) {
+  const b = p.B[i];
+  const free = k0 => { const x = k0 % p.cols, y = Math.floor(k0 / p.cols), nx = x + ddx, ny = y + ddy, k = ny * p.cols + nx;
+    if (nx < 0 || ny < 0 || nx >= p.cols || ny >= p.rows || b.walls.has(k)) return -1;
+    if (k in b.crack && (s.br[i] >> b.crack[k]) & 1) return -1;
+    const d = b.doors[k]; if (d && !open[i].has(d)) return -1; return k; };
+  let k = free(s.pos[i]), n, sl = false, br = s.br[i];
+  if (k < 0) return {k: -1, sl, br, rot: false};
+  while (b.ice.has(k) && (n = free(k)) >= 0) { k = n; sl = true; }
+  if (s.pos[i] in b.crack) br |= 1 << b.crack[s.pos[i]];
+  return {k, sl, br, rot: b.rot.has(k)};
+}
+// co-op: only figure i moves, straight in the arrow's direction
+function stepOne(p, s, i, dx, dy) {
+  const r = figMove(p, s, i, dx, dy, openDoors(p, s)), pos = s.pos.slice(), br = s.br.slice();
+  if (r.k >= 0) { pos[i] = r.k; br[i] = r.br; }
+  const moved = [false, false], slid = [false, false]; moved[i] = r.k >= 0; slid[i] = r.sl;
+  return {s: {pos, m: s.m, br}, moved, slid, flip: false};
+}
 function step(p, s, dx, dy, echo) {
   const open = openDoors(p, s), pos = [], moved = [], slid = [], br = s.br.slice();
   let flip = false;
   for (let i = 0; i < 2; i++) {
     let inp = [dx, dy];
     if (echo && i === 1) { if (s.e == null || s.e < 0) { pos.push(s.pos[i]); moved.push(false); slid.push(false); continue; } inp = DIRS[s.e]; }
-    const b = p.B[i], [ddx, ddy] = dirFor(i, s.m, inp[0], inp[1]);
-    const free = k0 => { const x = k0 % p.cols, y = Math.floor(k0 / p.cols), nx = x + ddx, ny = y + ddy, k = ny * p.cols + nx;
-      if (nx < 0 || ny < 0 || nx >= p.cols || ny >= p.rows || b.walls.has(k)) return -1;
-      if (k in b.crack && (s.br[i] >> b.crack[k]) & 1) return -1;
-      const d = b.doors[k]; if (d && !open[i].has(d)) return -1; return k; };
-    let k = free(s.pos[i]), n, sl = false; const ok = k >= 0;
-    if (ok) while (b.ice.has(k) && (n = free(k)) >= 0) { k = n; sl = true; }
-    if (ok && s.pos[i] in b.crack) br[i] |= 1 << b.crack[s.pos[i]];
-    if (ok && b.rot.has(k)) flip = true;
-    pos.push(ok ? k : s.pos[i]); moved.push(ok); slid.push(sl);
+    const r = figMove(p, s, i, ...dirFor(i, s.m, inp[0], inp[1]), open), ok = r.k >= 0;
+    if (ok) { br[i] = r.br; if (r.rot) flip = true; }
+    pos.push(ok ? r.k : s.pos[i]); moved.push(ok); slid.push(r.sl);
   }
   const ns = {pos, m: flip ? s.m ^ 1 : s.m, br};
   if (echo) ns.e = DIRS.findIndex(q => q[0] === dx && q[1] === dy);
@@ -697,5 +710,5 @@ const DAILY_CFG = [
   {n:7,dens:.22,ice:.25,pairs:1,min:14,max:24,what:"ice and doors"}];
 const RACE_LEVELS = 5, RACE_SLACK = 3;
 
-module.exports = { PASS, PASS_PTS, SKIP_PRICE, SEASONS, seasonId, seasonFor, passGive, passNeed, WORLDS, FIGS, COLORS, FREE_COLORS, COLOR_PRICE, WORLD_BONUS, SHOP, PACKS, COINS_PER_STAR, DAILY_COINS, RACE_COINS, WORD_COINS, WORD_ANSWERS, wordFor, DIRS, DAILY_CFG, RACE_LEVELS, RACE_SLACK,
+module.exports = { PASS, PASS_PTS, SKIP_PRICE, SEASONS, seasonId, seasonFor, passGive, passNeed, WORLDS, FIGS, COLORS, FREE_COLORS, COLOR_PRICE, WORLD_BONUS, SHOP, PACKS, COINS_PER_STAR, DAILY_COINS, RACE_COINS, WORD_COINS, WORD_ANSWERS, wordFor, DIRS, stepOne, DAILY_CFG, RACE_LEVELS, RACE_SLACK,
   parse, init, step, atExits, genLevel, hashStr };
